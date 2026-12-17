@@ -674,7 +674,7 @@ html[data-theme="dark"] .fchip[aria-pressed="true"]{color:#06201d}
 
 /* ── 오늘의 공짜 레이더 ───────────────────────────────── */
 .rdr-list{display:flex;flex-direction:column;gap:0;min-width:0}
-.rdr{display:flex;gap:9px;padding:9px 0;border-top:1px solid var(--line2);min-width:0}
+.rdr{display:flex;gap:6px;padding:9px 0;border-top:1px solid var(--line2);min-width:0}
 .rdr:first-child{border-top:0;padding-top:2px}
 .rdr-dd{flex:0 0 48px;align-self:flex-start;text-align:center;border-radius:9px;background:var(--card2);border:1px solid var(--line);padding:5px 2px;font-size:10.5px;font-weight:850;color:var(--ink2);font-variant-numeric:tabular-nums;white-space:nowrap}
 .rdr-dd.soon{background:var(--warn-soft);border-color:transparent;color:var(--warn)}
@@ -689,6 +689,26 @@ html[data-theme="dark"] .fchip[aria-pressed="true"]{color:#06201d}
 .rdr-hint b{font-weight:850;margin-right:3px}
 .rdr-f{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px}
 .rdr-f .btn{margin-left:auto}
+.rdr-ck{flex:0 0 auto;display:flex;align-items:flex-start;padding-top:1px;cursor:pointer}
+.rdr-ck input{flex:0 0 auto;width:17px;height:17px;margin:0;accent-color:var(--brand);cursor:pointer}
+.rdr.on .rdr-dd{background:var(--brand);border-color:var(--brand);color:#fff}
+html[data-theme="dark"] .rdr.on .rdr-dd{color:#06201d}
+/* 일괄 응모 액션 바 */
+.rdr-bar{margin:0 0 9px;border:1px solid var(--line);border-radius:12px;background:var(--card2);padding:8px 9px;display:flex;flex-direction:column;gap:7px;min-width:0}
+.rdr-bar-h{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.rdr-bar-h .t{font-size:11.5px;font-weight:800;color:var(--ink2);line-height:1.45;min-width:0;overflow-wrap:anywhere}
+.rdr-bar-h .t b{color:var(--brand-ink);font-variant-numeric:tabular-nums}
+.rdr-bar-h .t .m{color:var(--muted);font-weight:700}
+.rdr-bar-h .lnk{margin-left:auto;border:0;background:none;color:var(--brand-ink);font-size:11px;font-weight:800;padding:3px 5px;border-radius:7px;white-space:nowrap;cursor:pointer}
+.rdr-bar-h .lnk:hover{background:var(--brand-soft)}
+.rdr-bar-b{display:flex;gap:6px;flex-wrap:wrap;min-width:0}
+.rdr-bar-b .btn{flex:1 1 100%;min-width:0;min-height:34px;height:auto;padding:6px 9px;font-size:12px;line-height:1.35;white-space:normal;text-align:center}
+.rdr-bar-b .btn:disabled{opacity:.5}
+.rdr-bar-empty{font-size:11px;color:var(--muted);font-weight:700;margin:0;line-height:1.5}
+@media (min-width:520px){ .rdr-bar-b .btn{flex:1 1 0;white-space:nowrap} }
+.rdr-conf{margin:8px 0 0;padding-left:17px;font-size:12px;line-height:1.6;color:var(--ink2);font-weight:650}
+.rdr-conf li{margin:2px 0;overflow-wrap:anywhere}
+.rdr-conf .m{color:var(--muted);font-weight:800;font-size:11px}
 
 /* ── modal / sheet ───────────────────────────────────── */
 .mask{
@@ -2259,7 +2279,8 @@ var RADAR_SEED_ROWS = [
 ];
 var RADAR = {
   items:[], base:'', status:'idle', fetchedAt:0, note:'',
-  filter:'all', hideDone:false, loading:false, error:'', expand:false
+  filter:'all', hideDone:false, loading:false, error:'', expand:false,
+  sel:{}                                  /* 일괄 응모용 선택 (id → true) */
 };
 
 function radarSeedItems(){
@@ -2375,14 +2396,133 @@ function radarBadgeCls(dd){
   if(m && +m[1]<=3) return 'soon';
   return '';
 }
-function radarInner(){
-  var items = RADAR.items || [];
-  var done = items.filter(function(it){ return !!radarMatch(it); }).length;
-  var list = items.filter(function(it){
+/* ── 일괄 응모 (선택 체크 → 복사 / 열고 담기) ─────────── */
+function radarList(){
+  return (RADAR.items||[]).filter(function(it){
     if(RADAR.filter!=='all' && it.category!==RADAR.filter) return false;
     if(RADAR.hideDone && radarMatch(it)) return false;
     return true;
   });
+}
+function radarPicker(){
+  var sel = RADAR.sel || {};
+  var picked = (RADAR.items||[]).filter(function(it){ return !!sel[it.id]; });
+  if(picked.length) return {items:picked, picked:true};
+  return {items:radarList().filter(function(it){ return !radarMatch(it); }), picked:false};
+}
+function radarBarHTML(){
+  var t = radarPicker(), n = t.items.length;
+  var all = radarList();
+  var allOn = all.length>0 && all.every(function(it){ return !!(RADAR.sel||{})[it.id]; });
+  var dis = n ? '' : ' disabled';
+  return '<div class="rdr-bar" id="rdrBar">'
+    + '<div class="rdr-bar-h">'
+    +   '<span class="t">대상 <b>'+n+'건</b><span class="m"> · '+(t.picked?'선택한 항목':'미응모 기준')+'</span></span>'
+    +   '<button type="button" class="lnk" data-act="radar-pick-all">'+(allOn?'선택 해제':'필터 전체 선택')+'</button>'
+    + '</div>'
+    + '<div class="rdr-bar-b">'
+    +   '<button type="button" class="btn sm primary" data-act="radar-batch-copy"'+dis+'>🤖 피클 일괄응모 복사 ('+n+'건)</button>'
+    +   '<button type="button" class="btn sm" data-act="radar-batch-open"'+dis+'>🚀 한 번에 열기·담기 ('+n+'건)</button>'
+    + '</div>'
+    + (n ? '' : '<p class="rdr-bar-empty">항목을 체크하거나 필터를 바꾸면 대상이 잡혀요.</p>')
+    + '</div>';
+}
+function radarRefreshBar(){
+  var el = $('#rdrBar');
+  if(!el) return;
+  var box = document.createElement('div');
+  box.innerHTML = radarBarHTML();
+  el.parentNode.replaceChild(box.firstChild, el);
+}
+function radarBatchPrompt(t){
+  var n = t.items.length;
+  var out = [(t.picked
+    ? '아래 오늘의 공짜 레이더에서 고른 '+n+'건을 로그인 없이 바로 되는 것부터 한 번에 응모해 주고 결과 알려줘:'
+    : '아래 오늘의 공짜 레이더 미응모 '+n+'건을 로그인 없이 바로 되는 것부터 한 번에 응모해 주고 결과 알려줘:'), ''];
+  t.items.forEach(function(it,i){
+    var dl = radarDeadline(it);
+    out.push((i+1)+'. ['+radarKind(it)+' · '+String(it.dday||'—')+(dl?' · 마감 '+md(dl):'')+'] '+it.title);
+    var meta = [];
+    if(it.source) meta.push(it.source);
+    if(it.prize) meta.push('경품: '+it.prize);
+    if(meta.length) out.push('   '+meta.join(' · '));
+    if((it.tags||[]).length) out.push('   참고: '+it.tags.join(' · '));
+    if(it.hint) out.push('   정답 힌트: '+it.hint);
+    out.push('   '+normURL(it.url));
+    out.push('');
+  });
+  return out.join('\n').replace(/\n+$/,'')+'\n';
+}
+function copyLegacy(txt){
+  try{
+    var ta = document.createElement('textarea');
+    ta.value = txt; ta.setAttribute('readonly','');
+    ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.left = '-1000px';
+    document.body.appendChild(ta);
+    ta.select();
+    try{ ta.setSelectionRange(0, ta.value.length); }catch(e){}
+    var ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+    return ok;
+  }catch(e){ return false; }
+}
+function copyText(txt){
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    return navigator.clipboard.writeText(txt).then(function(){ return true; }).catch(function(){ return copyLegacy(txt); });
+  }
+  return Promise.resolve(copyLegacy(txt));
+}
+function radarBatchCopy(){
+  var t = radarPicker();
+  if(!t.items.length){ toast('일괄 대상이 없어요 — 응모할 항목을 체크해 주세요'); return; }
+  var txt = radarBatchPrompt(t);
+  copyText(txt).then(function(ok){
+    if(ok){ toast(t.items.length+'건 응모 요청을 복사했어요! 피클 채팅에 붙여넣기 해 주세요'); return; }
+    openSheet({
+      title:'복사하지 못했어요',
+      sub:'아래 내용을 길게 눌러 전체 선택한 뒤 복사해 주세요',
+      body:'<textarea id="rdrCopyTa" readonly style="width:100%;min-height:210px;font-family:inherit;font-size:12px;line-height:1.5;border:1px solid var(--line);border-radius:10px;padding:9px;background:var(--card2);color:var(--ink)">'+esc(txt)+'</textarea>',
+      submit:'닫기',
+      onSubmit:function(){ closeSheet(); }
+    });
+  });
+}
+function radarBatchOpen(){
+  var t = radarPicker();
+  if(!t.items.length){ toast('일괄 대상이 없어요 — 응모할 항목을 체크해 주세요'); return; }
+  var n = t.items.length;
+  var list = '<ol class="rdr-conf">' + t.items.slice(0,8).map(function(it){
+    return '<li>'+esc(it.title)+(it.dday?' <span class="m">'+esc(it.dday)+'</span>':'')+'</li>';
+  }).join('') + '</ol>' + (n>8 ? '<p class="note" style="font-size:11.5px">외 '+(n-8)+'건</p>' : '');
+  openSheet({
+    title: n+'건을 한 번에 열고 담을까요?',
+    sub: who(S.author)+' 몫으로 응모 완료 기록에 담기고, 원문 폼 '+n+'개가 새 탭으로 열려요',
+    body: '<p class="note" style="font-size:12px">브라우저가 팝업을 막으면 일부 폼만 열릴 수 있어요 — 주소창 오른쪽의 팝업 차단을 풀어 주세요.</p>'+list,
+    submit: '열고 담기',
+    onSubmit: function(){ closeSheet(); radarBatchRun(t.items); }
+  });
+}
+function radarBatchRun(items){
+  var now = Date.now(), blocked = 0;
+  items.forEach(function(it){
+    var url = normURL(it.url);
+    if(url){
+      var w = null;
+      try{ w = window.open(url, '_blank'); }catch(e){ w = null; }
+      if(w){ try{ w.opener = null; }catch(e){} } else blocked++;
+    }
+    radarRecordItem(it, now);
+  });
+  RADAR.sel = {};
+  renderAll();
+  toast(items.length+'건 원문 폼을 열고 '+who(S.author)+' 몫으로 담았어요');
+  if(blocked) setTimeout(function(){ toast('브라우저 팝업 차단을 허용하면 여러 폼이 한 번에 열려요'); }, 400);
+}
+function radarInner(){
+  var items = RADAR.items || [];
+  var done = items.filter(function(it){ return !!radarMatch(it); }).length;
+  var list = radarList();
+  var sel = RADAR.sel || {};
   var stTxt = RADAR.status==='live' ? ('실시간 · '+(new Date(RADAR.fetchedAt)).getHours()+':'+pad((new Date(RADAR.fetchedAt)).getMinutes()))
     : (RADAR.status==='loading' ? '불러오는 중…'
       : (RADAR.status==='cache' ? '저장된 목록' : (RADAR.base ? RADAR.base.slice(5).replace('-','.')+' 기준' : '기본 목록')));
@@ -2403,6 +2543,7 @@ function radarInner(){
       }).join('')
     + '<button type="button" class="fchip" aria-pressed="'+(RADAR.hideDone?'true':'false')+'" data-act="radar-hide-done">안 담은 것만</button>'
     + '</div>';
+  h += radarBarHTML();
   if(RADAR.note) h += '<p class="note" style="margin-bottom:8px">'+esc(RADAR.note)+'</p>';
   if(!list.length){
     h += '<div class="empty">조건에 맞는 레이더 항목이 없어요.</div>';
@@ -2413,8 +2554,10 @@ function radarInner(){
       var linked = radarMatch(it);
       var dl = radarDeadline(it);
       var kind = radarKind(it);
+      var on = !!sel[it.id];
       var tags = (it.tags||[]).slice(0,2).map(function(t){ return '<span class="chip line">'+esc(t)+'</span>'; }).join('');
-      h += '<div class="rdr" data-id="'+esc(it.id)+'">'
+      h += '<div class="rdr'+(on?' on':'')+'" data-id="'+esc(it.id)+'">'
+        +   '<label class="rdr-ck"><input type="checkbox" data-act="radar-pick" data-id="'+esc(it.id)+'"'+(on?' checked':'')+' aria-label="'+esc(it.title)+' 일괄 응모 대상으로 선택"></label>'
         +   '<span class="rdr-dd '+radarBadgeCls(it.dday)+'">'+esc(it.dday||'—')+'</span>'
         +   '<div class="rdr-b">'
         +     '<p class="rdr-t"><b>'+esc(it.title)+'</b>'+(linked?' <span class="chip ok">담음</span>':'')+'</p>'
@@ -2436,7 +2579,7 @@ function radarInner(){
         + (RADAR.expand ? '접기' : '전체 '+list.length+'건 보기') + '</button>';
     }
   }
-  h += '<p class="note" style="margin-top:9px">출처 <b>today-radar.github.io</b> · <b>응모하기</b>를 누르면 원문 응모 폼이 새 탭으로 열리고, 내 이벤트에 <b>응모 완료</b>로 함께 기록돼요. 정답·마감은 원문이 우선이에요.</p>';
+  h += '<p class="note" style="margin-top:9px">출처 <b>today-radar.github.io</b> · 체크해서 여러 건을 한 번에 응모하거나 복사할 수 있어요. <b>응모하기</b>를 누르면 원문 응모 폼이 새 탭으로 열리고, 내 이벤트에 <b>응모 완료</b>로 함께 기록돼요. 정답·마감은 원문이 우선이에요.</p>';
   h += '</div>';
   return h;
 }
@@ -2448,58 +2591,66 @@ function refreshRadarCard(){
   if(!el) return;
   el.innerHTML = radarInner();
 }
-function radarGo(id){
-  var it = (RADAR.items||[]).filter(function(x){ return x.id===id; })[0];
-  if(!it){ toast('레이더 항목을 찾지 못했어요'); return; }
-  var url = normURL(it.url);
-  if(url) window.open(url, '_blank', 'noopener');
+function radarMemoOf(it){
+  var bits = [];
+  if((it.tags||[]).length) bits.push(it.tags.join(' · '));
+  if(it.hint) bits.push(it.hint);
+  return bits.join(' · ');
+}
+/* 항목 1건을 현재 작성자 몫으로 응모 완료 기록 — radarGo·일괄 모두 이 함수를 쓴다 */
+function radarRecordItem(it, now){
+  now = now || Date.now();
   var linked = radarMatch(it);
-  var now = Date.now();
-  var kind = radarKind(it);
-  var dl = radarDeadline(it);
-  var memoBits = [];
-  if((it.tags||[]).length) memoBits.push(it.tags.join(' · '));
-  if(it.hint) memoBits.push(it.hint);
   if(linked){
     linked.applied = true;
     linked.appliedAt = linked.appliedAt || TODAY;
     linked.updatedAt = now;
     linked.radarId = it.id;
     if(it.hint && String(linked.memo||'').indexOf(it.hint)<0){
-      linked.memo = (linked.memo ? linked.memo + ' · ' : '') + memoBits.join(' · ');
+      linked.memo = (linked.memo ? linked.memo + ' · ' : '') + radarMemoOf(it);
     }
-    saveLocal(); pushEvent(linked); renderAll();
-    toast('원문 폼을 열었어요 · 이미 응모 기록이 있어요');
-    return;
+    saveLocal(); pushEvent(linked);
+    return linked;
   }
+  var kind = radarKind(it);
+  var memo = radarMemoOf(it);
   var ev = {
     id: 'ev-radar-'+String(it.id).replace(/[^\w-]/g,''),
     author: S.author,
     title: it.title,
     org: radarOrg(it),
     kind: kind,
-    deadline: dl,
+    deadline: radarDeadline(it),
     announce: '',
     prize: it.prize || '',
-    url: url,
+    url: normURL(it.url),
     applied: true,
     appliedAt: TODAY,
     received: false,
     receivedAt: '',
-    memo: (memoBits.length ? memoBits.join(' · ') : '레이더에서 응모'),
+    memo: (memo ? memo : '레이더에서 응모'),
     radarId: it.id,
     createdAt: now, updatedAt: now
   };
   var ex = findEvent(ev.id);
   if(ex){
-    ex.applied = true; ex.appliedAt = ex.appliedAt || TODAY; ex.updatedAt = now;
+    ex.applied = true; ex.appliedAt = ex.appliedAt || TODAY; ex.updatedAt = now; ex.radarId = ex.radarId || it.id;
     saveLocal(); pushEvent(ex);
-  }else{
-    DB.events.unshift(ev);
-    saveLocal(); pushEvent(ev);
+    return ex;
   }
+  DB.events.unshift(ev);
+  saveLocal(); pushEvent(ev);
+  return ev;
+}
+function radarGo(id){
+  var it = (RADAR.items||[]).filter(function(x){ return x.id===id; })[0];
+  if(!it){ toast('레이더 항목을 찾지 못했어요'); return; }
+  var url = normURL(it.url);
+  if(url) window.open(url, '_blank', 'noopener');
+  var linked = radarMatch(it);
+  radarRecordItem(it, Date.now());
   renderAll();
-  toast('원문 폼을 열었어요 · 이벤트에 응모 완료로 담았어요');
+  toast(linked ? '원문 폼을 열었어요 · 이미 응모 기록이 있어요' : '원문 폼을 열었어요 · 이벤트에 응모 완료로 담았어요');
 }
 
 /* ═════════════════════════════════════════════════════════
@@ -3912,6 +4063,23 @@ function handleAct(act, el){
     case 'radar-hide-done': RADAR.hideDone = !RADAR.hideDone; refreshRadarCard(); break;
     case 'radar-more': RADAR.expand = !RADAR.expand; refreshRadarCard(); break;
     case 'radar-go': radarGo(el.getAttribute('data-id')); break;
+    case 'radar-pick':
+      var pid = el.getAttribute('data-id');
+      RADAR.sel = RADAR.sel || {};
+      if(el.checked) RADAR.sel[pid] = true; else delete RADAR.sel[pid];
+      var prow = el.closest('.rdr');
+      if(prow) prow.classList.toggle('on', !!el.checked);
+      radarRefreshBar();
+      break;
+    case 'radar-pick-all':
+      var plist = radarList(), psel = RADAR.sel || {};
+      var pAll = plist.length>0 && plist.every(function(x){ return !!psel[x.id]; });
+      RADAR.sel = {};
+      if(!pAll) plist.forEach(function(x){ RADAR.sel[x.id] = true; });
+      refreshRadarCard();
+      break;
+    case 'radar-batch-copy': radarBatchCopy(); break;
+    case 'radar-batch-open': radarBatchOpen(); break;
     case 'ev-open': openEventForm(el.getAttribute('data-id')); break;
     case 'fin-side': openSideForm(); break;
     case 'tx-kind': S.txKind = el.getAttribute('data-v') || 'all'; renderFinance(); break;
