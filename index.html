@@ -885,8 +885,8 @@ html[data-theme="dark"] .toast{background:#e9eff8;color:#0a101c}
 
       <form class="lg-form" id="loginForm" novalidate>
         <label class="fld">
-          <span>아이디</span>
-          <input type="text" id="loginId" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="아이디를 입력하세요">
+          <span>아이디 또는 이메일</span>
+          <input type="text" id="loginId" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="pingping 또는 이메일">
         </label>
         <label class="fld">
           <span>비밀번호</span>
@@ -992,12 +992,15 @@ html[data-theme="dark"] .toast{background:#e9eff8;color:#0a101c}
    예: "https://pingping-xxxx-default-rtdb.asia-southeast1.firebasedatabase.app"
    ═════════════════════════════════════════════════════════ */
 var FIREBASE_CONFIG = {
-  databaseURL: "https://pingping-7274b-default-rtdb.firebaseio.com"
+  apiKey: "AIzaSyBcOD2ET62wvNOKsWwjVCg_Hzyxb62AhlI",
+  authDomain: "pingping-7274b.firebaseapp.com",
+  databaseURL: "https://pingping-7274b-default-rtdb.firebaseio.com",
+  projectId: "pingping-7274b",
+  appId: "1:733241981772:web:be6af29623ed6ba495ade9"
 };
 
 var DB_ROOT = 'pingping';                 /* DB 안에서 쓸 폴더 이름 */
-var PW_HASH = '57404ced97ff37292a164d550af5a437fa5b70a0ca4b88c62caa126197bcd510'; /* sha256('pingping270110') */
-var LOGIN_ID = 'pingping';
+var FB_AUTH_KEY = 'pp_fb_auth';
 var DB_KEY = 'pp_db_v1';
 var SESSION_KEY = 'pp_session';
 var URL_KEY = 'pp_db_url';
@@ -1329,9 +1332,64 @@ function dbURL(){
   if(u === null || u === undefined) u = (FIREBASE_CONFIG && FIREBASE_CONFIG.databaseURL) || '';
   return String(u).trim().replace(/\/+$/,'');
 }
+function fbAuthGet(){
+  try{ return JSON.parse(ssGet(FB_AUTH_KEY) || 'null'); }catch(e){ return null; }
+}
+function fbAuthSet(a){
+  if(!a){ ssDel(FB_AUTH_KEY); return; }
+  ssSet(FB_AUTH_KEY, JSON.stringify(a));
+}
+function fbToken(){
+  var a = fbAuthGet();
+  return (a && a.idToken) ? a.idToken : '';
+}
+function fbSignIn(email, pw){
+  var key = (FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey) || '';
+  if(!key) return Promise.reject(new Error('Firebase apiKey가 설정되지 않았어요.'));
+  return fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=' + encodeURIComponent(key), {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({email:email, password:pw, returnSecureToken:true})
+  }).then(function(r){ return r.json().then(function(d){ return {ok:r.ok, data:d}; }); })
+    .then(function(res){
+      if(!res.ok || !res.data || !res.data.idToken){
+        var code = res.data && res.data.error && res.data.error.message || '';
+        if(/INVALID_LOGIN_CREDENTIALS|INVALID_PASSWORD|EMAIL_NOT_FOUND/.test(code)) throw new Error('아이디(이메일) 또는 비밀번호가 맞지 않아요.');
+        if(/TOO_MANY_ATTEMPTS/.test(code)) throw new Error('시도가 너무 많아요. 잠시 후 다시 해 주세요.');
+        throw new Error('로그인에 실패했어요. (' + (code||'AUTH_ERROR') + ')');
+      }
+      var exp = Date.now() + (Number(res.data.expiresIn||3600) - 120) * 1000;
+      fbAuthSet({idToken:res.data.idToken, refreshToken:res.data.refreshToken||'', expiresAt:exp, email:res.data.email||email});
+      return res.data;
+    });
+}
+function fbRefresh(){
+  var a = fbAuthGet();
+  var key = (FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey) || '';
+  if(!a || !a.refreshToken || !key) return Promise.resolve(false);
+  return fetch('https://securetoken.googleapis.com/v1/token?key=' + encodeURIComponent(key), {
+    method:'POST',
+    headers:{'Content-Type':'application/x-www-form-urlencoded'},
+    body:'grant_type=refresh_token&refresh_token=' + encodeURIComponent(a.refreshToken)
+  }).then(function(r){ return r.json().then(function(d){ return {ok:r.ok, data:d}; }); })
+    .then(function(res){
+      if(!res.ok || !res.data || !res.data.id_token) return false;
+      var exp = Date.now() + (Number(res.data.expires_in||3600) - 120) * 1000;
+      fbAuthSet({idToken:res.data.id_token, refreshToken:res.data.refresh_token||a.refreshToken, expiresAt:exp, email:a.email||''});
+      return true;
+    }).catch(function(){ return false; });
+}
+function ensureFreshToken(){
+  var a = fbAuthGet();
+  if(!a) return Promise.resolve(false);
+  if(a.expiresAt && Date.now() < a.expiresAt) return Promise.resolve(true);
+  return fbRefresh();
+}
 function api(path){
   path = String(path||'').replace(/^\/+|\/+$/g,'');
-  return dbURL() + '/' + DB_ROOT + (path ? '/'+path : '') + '.json';
+  var url = dbURL() + '/' + DB_ROOT + (path ? '/'+path : '') + '.json';
+  var tok = fbToken();
+  return tok ? (url + '?auth=' + encodeURIComponent(tok)) : url;
 }
 function setSync(status, note){
   SYNC.status = status;
@@ -1383,31 +1441,37 @@ function connectSync(){
   SYNC.base = dbURL();
   if(!SYNC.base){ setSync('off'); return; }
   setSync('connecting');
-  var ctrl = window.AbortController ? new AbortController() : null;
-  var timer = setTimeout(function(){ if(ctrl) ctrl.abort(); }, 9000);
-  fetch(api(''), {cache:'no-store', signal:ctrl?ctrl.signal:undefined, headers:{'Accept':'application/json'}})
-    .then(function(r){
-      if(!r.ok) throw new Error('HTTP '+r.status);
-      return r.json();
-    })
-    .then(function(data){
-      clearTimeout(timer);
-      if(data && typeof data==='object'){
-        adoptRemote(data);
-        setSync('live');
-      }else{
-        /* 빈 DB → 이 브라우저 데이터를 올린다 */
-        pushAll().then(function(ok){
-          setSync(ok?'live':'error');
-        });
-      }
-      openStream();
-    })
-    .catch(function(err){
-      clearTimeout(timer);
-      setSync('error', err && err.message ? err.message : '연결 실패');
-      openStream();
-    });
+  ensureFreshToken().then(function(){
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var timer = setTimeout(function(){ if(ctrl) ctrl.abort(); }, 9000);
+    fetch(api(''), {cache:'no-store', signal:ctrl?ctrl.signal:undefined, headers:{'Accept':'application/json'}})
+      .then(function(r){
+        if(r.status===401) return fbRefresh().then(function(ok){ if(!ok) throw new Error('인증이 만료되었어요'); return fetch(api(''), {cache:'no-store', headers:{'Accept':'application/json'}}); });
+        return r;
+      })
+      .then(function(r){
+        if(!r.ok) throw new Error('HTTP '+r.status);
+        return r.json();
+      })
+      .then(function(data){
+        clearTimeout(timer);
+        if(data && typeof data==='object'){
+          adoptRemote(data);
+          setSync('live');
+        }else{
+          /* 빈 DB → 이 브라우저 데이터를 올린다 */
+          pushAll().then(function(ok){
+            setSync(ok?'live':'error');
+          });
+        }
+        openStream();
+      })
+      .catch(function(err){
+        clearTimeout(timer);
+        setSync('error', err && err.message ? err.message : '연결 실패');
+        openStream();
+      });
+  });
 }
 function openStream(){
   if(!SYNC.base || !window.EventSource) return;
@@ -1519,7 +1583,12 @@ function push(path, obj){
   if(!dbURL()) return Promise.resolve(false);
   var opts = {method: obj==null?'DELETE':'PUT', cache:'no-store'};
   if(obj!=null){ opts.headers = {'Content-Type':'application/json'}; opts.body = JSON.stringify(obj); }
-  return fetch(api(path), opts).then(function(r){
+  return ensureFreshToken().then(function(){
+    return fetch(api(path), opts);
+  }).then(function(r){
+    if(r.status===401) return fbRefresh().then(function(ok){ if(!ok) throw new Error('HTTP 401'); return fetch(api(path), opts); });
+    return r;
+  }).then(function(r){
     if(!r.ok) throw new Error('HTTP '+r.status);
     setSync('live');
     return true;
@@ -1550,8 +1619,13 @@ function dbPayload(){
 }
 function pushAll(){
   if(!dbURL()) return Promise.resolve(false);
-  return fetch(api(''), {method:'PUT', headers:{'Content-Type':'application/json'}, cache:'no-store', body:JSON.stringify(dbPayload())})
-    .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return true; })
+  var body = JSON.stringify(dbPayload());
+  return ensureFreshToken().then(function(){
+    return fetch(api(''), {method:'PUT', headers:{'Content-Type':'application/json'}, cache:'no-store', body:body});
+  }).then(function(r){
+    if(r.status===401) return fbRefresh().then(function(ok){ if(!ok) throw new Error('HTTP 401'); return fetch(api(''), {method:'PUT', headers:{'Content-Type':'application/json'}, cache:'no-store', body:body}); });
+    return r;
+  }).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return true; })
     .catch(function(err){ setSync('error', err && err.message ? err.message : '저장 실패'); return false; });
 }
 function pushEvent(e){
@@ -1646,6 +1720,7 @@ function showLogin(){
 }
 function logout(){
   ssDel(SESSION_KEY);
+  ssDel(FB_AUTH_KEY);
   ssDel(VKEY_SESSION);
   VK = null;
   resetDBV();
@@ -1668,18 +1743,21 @@ function doLogin(ev){
   if(ev) ev.preventDefault();
   var id = ($('#loginId').value||'').trim();
   var pw = $('#loginPw').value||'';
-  if(!id || !pw){ loginError('아이디와 비밀번호를 모두 입력해 주세요.'); return; }
-  var hash = sha256(pw);
-  if(id.toLowerCase()===LOGIN_ID && hash===PW_HASH){
-    $('#loginErr').classList.remove('on');
-    ssSet(SESSION_KEY, JSON.stringify({at:Date.now()}));
-    var lbtn = $('#loginBtn');
-    if(lbtn){ lbtn.disabled = true; lbtn.textContent = '여는 중…'; }
-    (vaultOK() ? vaultKeyFromPassword(pw).catch(function(){ return null; }) : Promise.resolve(null))
-      .then(function(){ showApp(); });
-  }else{
-    loginError('아이디 또는 비밀번호가 맞지 않아요.');
-  }
+  if(!id || !pw){ loginError('아이디(이메일)와 비밀번호를 모두 입력해 주세요.'); return; }
+  var email = id.indexOf('@')>=0 ? id : (id.toLowerCase() + '@naver.com');
+  $('#loginErr').classList.remove('on');
+  var lbtn = $('#loginBtn');
+  if(lbtn){ lbtn.disabled = true; lbtn.textContent = '로그인 중…'; }
+  fbSignIn(email, pw)
+    .then(function(){
+      ssSet(SESSION_KEY, JSON.stringify({at:Date.now()}));
+      return vaultOK() ? vaultKeyFromPassword(pw).catch(function(){ return null; }) : null;
+    })
+    .then(function(){ showApp(); })
+    .catch(function(err){
+      if(lbtn){ lbtn.disabled = false; lbtn.textContent = '로그인'; }
+      loginError(err && err.message ? err.message : '아이디 또는 비밀번호가 맞지 않아요.');
+    });
 }
 function initLogin(){
   applyTheme(currentTheme());
