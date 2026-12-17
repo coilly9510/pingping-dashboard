@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<title>핑핑 — 이벤트 · 재정 · 공모주</title>
-<meta name="description" content="혜진 님과 성수핑 님의 이벤트·재정목표·공모주 통합 대시보드">
+<title>핑핑 — 이벤트 · 자산관리 · 공모주 · 이사계획</title>
+<meta name="description" content="혜진 님과 성수핑 님의 이벤트·부부 자산관리·공모주·이사계획 통합 대시보드">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230f766e'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23fff'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%23fff' stroke-width='2' opacity='.6'/%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%23fff' stroke-width='2' opacity='.3'/%3E%3C/svg%3E">
 <script>
 /* 첫 페인트 전에 테마 확정 (깜빡임 방지) */
@@ -777,6 +777,58 @@ html[data-theme="dark"] .toast{background:#e9eff8;color:#0a101c}
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}
 }
+/* ── 부부 통합 자산관리 · 이사계획 (v2) ─────────────────── */
+.kpis.ten{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media (max-width:1100px){ .kpis.ten{grid-template-columns:repeat(3,minmax(0,1fr))} }
+@media (max-width:760px){ .kpis.ten{grid-template-columns:repeat(2,minmax(0,1fr))} }
+.dot.joint{background:var(--brand2)}
+.chip.joint{background:var(--brand-soft);color:var(--brand-ink)}
+.finbar i.joint{background:var(--brand2)}
+.clickrow{cursor:pointer;transition:background .12s}
+.clickrow:hover{background:var(--card2)}
+.cfr{display:grid;grid-template-columns:74px minmax(0,1fr) 92px;align-items:center;gap:8px;margin-bottom:7px;min-width:0}
+.cfr .l{font-size:11px;font-weight:800;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cfr .v{font-size:11.5px;font-weight:850;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cfb{height:9px;border-radius:999px;background:var(--card3);overflow:hidden;min-width:0}
+.cfb i{display:block;height:100%;border-radius:999px;background:var(--brand);transition:width .3s}
+.cfb i.danger{background:var(--danger)} .cfb i.s{background:var(--s)} .cfb i.ok{background:var(--ok)}
+.cfb i.h{background:var(--h)} .cfb i.warn{background:var(--warn)}
+.flowstrip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
+@media (max-width:640px){ .flowstrip{grid-template-columns:repeat(2,minmax(0,1fr))} }
+.flowbox{background:var(--card2);border:1px solid var(--line);border-radius:11px;padding:9px 10px;min-width:0}
+.flowbox .lb{display:block;font-size:10px;font-weight:800;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.flowbox .v{display:block;font-size:15px;font-weight:850;letter-spacing:-0.035em;font-variant-numeric:tabular-nums;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:640px){ .flowbox .v{font-size:13.5px} }
+.mtable-wrap{overflow-x:auto;min-width:0;-webkit-overflow-scrolling:touch}
+.mtable{width:100%;border-collapse:collapse;font-size:11.5px;min-width:560px}
+.mtable th,.mtable td{padding:7px 6px;text-align:right;border-bottom:1px solid var(--line2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.mtable th{font-size:10.5px;font-weight:800;color:var(--muted)}
+.mtable td:first-child,.mtable th:first-child{text-align:left}
+.mtable tbody tr.now td{background:var(--brand-soft)}
+.mtable tbody tr.now td:first-child{color:var(--brand-ink);font-weight:850}
+.ddhero{display:grid;grid-template-columns:auto minmax(0,1.4fr);gap:16px;align-items:center;min-width:0}
+@media (max-width:700px){ .ddhero{grid-template-columns:minmax(0,1fr)} }
+.ddnum{font-size:40px;font-weight:900;letter-spacing:-0.06em;line-height:1;color:var(--brand);font-variant-numeric:tabular-nums}
+.mvbox{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;min-width:0}
+@media (max-width:640px){ .mvbox{grid-template-columns:minmax(0,1fr)} }
+.prefrow{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line2);min-width:0}
+.prefrow:first-child{border-top:0}
+.prefrow .t{font-size:12.5px;font-weight:750;min-width:0;flex:1 1 auto;overflow-wrap:anywhere;cursor:pointer}
+.prefrow.off .t{text-decoration:line-through;color:var(--muted)}
+.audrow{display:flex;align-items:baseline;gap:7px;padding:7px 0;border-top:1px dashed var(--line2);font-size:11.5px;min-width:0}
+.audrow:first-child{border-top:0}
+.audrow .w{font-weight:850;color:var(--ink2);flex:0 0 auto}
+.audrow .d{min-width:0;flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink2);font-weight:650}
+.audrow .t{flex:0 0 auto;color:var(--muted);font-weight:700;font-size:10.5px;font-variant-numeric:tabular-nums}
+.rec-foot .acts .lk{white-space:nowrap}
+@media (max-width:560px){
+  .tabs button{padding:0 8px;font-size:11.5px;gap:4px}
+  .tabs button .ic{display:none}
+  .subtabs{flex-wrap:wrap}
+  .subtabs button{flex:1 1 30%;font-size:11px;padding:0 3px}
+  .cfr{grid-template-columns:62px minmax(0,1fr) 80px;gap:6px}
+  .ddnum{font-size:34px}
+}
 </style>
 </head>
 <body>
@@ -829,7 +881,7 @@ html[data-theme="dark"] .toast{background:#e9eff8;color:#0a101c}
         </button>
       </div>
       <h1 class="lg-title" id="lgTitle">다시 오셨네요</h1>
-      <p class="lg-sub">이벤트와 재정목표를 한 곳에서.<br>혜진 님과 성수핑 님의 생활 장부예요.</p>
+      <p class="lg-sub">이벤트 · 자산관리 · 공모주 · 이사계획을 한 곳에서.<br>혜진 님과 성수핑 님이 함께 쓰는 살림 장부예요.</p>
 
       <form class="lg-form" id="loginForm" novalidate>
         <label class="fld">
@@ -866,18 +918,21 @@ html[data-theme="dark"] .toast{background:#e9eff8;color:#0a101c}
         <span class="logo" aria-hidden="true">
           <svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="3.2" fill="currentColor"/><circle cx="16" cy="16" r="8" fill="none" stroke="currentColor" stroke-width="2" opacity=".6"/><circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="2" opacity=".28"/></svg>
         </span>
-        <div><b>핑핑</b><span class="bsub">이벤트 · 재정 · 공모주</span></div>
+        <div><b>핑핑</b><span class="bsub">이벤트 · 자산 · 공모주 · 이사</span></div>
       </div>
 
       <nav class="tabs" id="tabs" role="tablist" aria-label="화면 전환">
         <button type="button" role="tab" data-tab="events" class="on" aria-selected="true">
           <svg class="ic sm"><use href="#i-gift"/></svg>이벤트 <span class="cnt" id="tabCntEvents">0</span>
         </button>
-        <button type="button" role="tab" data-tab="finance" aria-selected="false">
-          <svg class="ic sm"><use href="#i-target"/></svg>재정목표
+        <button type="button" role="tab" data-tab="assets" aria-selected="false">
+          <svg class="ic sm"><use href="#i-coins"/></svg>자산관리
         </button>
         <button type="button" role="tab" data-tab="ipo" aria-selected="false">
           <svg class="ic sm"><use href="#i-chart"/></svg>공모주 <span class="cnt" id="tabCntIpo">0</span>
+        </button>
+        <button type="button" role="tab" data-tab="move" aria-selected="false">
+          <svg class="ic sm"><use href="#i-target"/></svg>이사계획
         </button>
       </nav>
 
@@ -913,12 +968,13 @@ html[data-theme="dark"] .toast{background:#e9eff8;color:#0a101c}
 
   <main class="wrap">
     <section class="tabpane" id="tab-events" role="tabpanel" aria-label="이벤트"></section>
-    <section class="tabpane" id="tab-finance" role="tabpanel" aria-label="재정목표" hidden></section>
+    <section class="tabpane" id="tab-assets" role="tabpanel" aria-label="자산관리" hidden></section>
     <section class="tabpane" id="tab-ipo" role="tabpanel" aria-label="공모주" hidden></section>
+    <section class="tabpane" id="tab-move" role="tabpanel" aria-label="이사계획" hidden></section>
   </main>
 
   <footer class="footer">
-    핑핑 · 이벤트 · 재정목표 · 공모주를 한 장에 &nbsp;·&nbsp; <span id="footSync">이 브라우저에 저장 중</span>
+    핑핑 · 이벤트 · 자산관리 · 공모주 · 이사계획을 한 장에 &nbsp;·&nbsp; <span id="footSync">이 브라우저에 저장 중</span>
   </footer>
 </div>
 
@@ -1144,8 +1200,8 @@ function emptyFinance(){
     debts:[], inflows:[], txs:[]
   };
 }
-function emptyDB(){ return {version:1, events:[], ipo:{records:[]}, finance:emptyFinance(), meta:{updatedAt:0}}; }
-function seedDB(){ return {version:1, events:seedEvents(), ipo:{records:[]}, finance:emptyFinance(), meta:{updatedAt:0}}; }
+function emptyDB(){ return {version:1, events:[], ipo:{records:[]}, finance:emptyFinance(), vault:{single:{}}, meta:{updatedAt:0}}; }
+function seedDB(){ return {version:1, events:seedEvents(), ipo:{records:[]}, finance:emptyFinance(), vault:{single:{}}, meta:{updatedAt:0}}; }
 
 /* ═════════════════════════════════════════════════════════
    4. 상태 · 저장
@@ -1159,7 +1215,10 @@ var S = {
   q:'',
   status:'all',
   sort:'deadline',
-  finTab:'debt',
+  finTab:'tx',
+  assetTab:'summary',
+  cashMonth:'',
+  closeY:0,
   txKind:'all',
   ipoTab:'schedule',
   ipoCal:{ y:new Date().getFullYear(), m:new Date().getMonth() },
@@ -1251,11 +1310,12 @@ function normDB(raw){
   out.finance.inflows = asList(fin.inflows).map(function(o){ return normItem(o,'inflow'); });
   out.finance.txs = asList(fin.txs).map(function(o){ return normItem(o,'tx'); });
   out.ipo = {records: asList((raw.ipo||{}).records).map(function(o){ return normIpoRec(o); }).filter(function(r){ return r.name; })};
+  out.vault = (raw.vault && typeof raw.vault==='object') ? raw.vault : {single:{}};
   out.meta = {updatedAt:Number((raw.meta||{}).updatedAt)||0};
   return out;
 }
 function findEvent(id){ return DB.events.filter(function(e){ return e.id===id; })[0] || null; }
-function findDebt(id){ return DB.finance.debts.filter(function(d){ return d.id===id; })[0] || null; }
+function findDebt(id){ return findLoan(id); }
 function findInflow(id){ return DB.finance.inflows.filter(function(d){ return d.id===id; })[0] || null; }
 function findTx(id){ return DB.finance.txs.filter(function(d){ return d.id===id; })[0] || null; }
 function inView(o){ return S.view==='all' || o.author===S.view; }
@@ -1385,6 +1445,10 @@ function applyPatch(path, data){
   var p = path.split('/').filter(Boolean);
   if(!p.length) return;
   var now = Date.now();
+  if(p[0]==='vault'){
+    applyVaultPatch(p, data);
+    return;
+  }
   if(p[0]==='events' && p[1]){
     DB.events = DB.events.filter(function(e){ return e.id!==p[1]; });
     if(data) DB.events.push(normItem(Object.assign({id:p[1]}, data, {id:p[1]}), 'event'));
@@ -1445,9 +1509,10 @@ function adoptRemote(raw){
   DB.finance.inflows = mergeList(DB.finance.inflows, r.finance.inflows);
   DB.finance.txs = mergeList(DB.finance.txs, r.finance.txs);
   DB.ipo.records = mergeList(DB.ipo.records, (r.ipo && r.ipo.records) || []);
+  DB.vault = mergeVault(DB.vault, r.vault);
   DB.meta = r.meta || DB.meta;
   saveLocal();
-  renderAll();
+  if(VK) decryptVaultAll(); else renderAll();
 }
 function markRecent(id){ RECENT[id] = Date.now(); }
 function push(path, obj){
@@ -1471,6 +1536,7 @@ function listToMap(arr){
 function dbPayload(){
   return {
     version: DB.version || 1,
+    vault: DB.vault || {single:{}},
     events: listToMap(DB.events),
     ipo: {records: listToMap(DB.ipo.records)},
     finance: {
@@ -1551,9 +1617,24 @@ function showApp(){
   $('#login').style.display = 'none';
   $('#app').hidden = false;
   applyTheme(currentTheme());
+  var lbtn = $('#loginBtn');
+  if(lbtn){ lbtn.disabled = false; lbtn.textContent = '로그인'; }
   renderAll();
   setSync(dbURL()?'connecting':'off');
-  connectSync();
+  openVault().then(function(){ connectSync(); });
+}
+function openVault(){
+  var p = VK ? Promise.resolve(VK) : vaultKeyFromSession().catch(function(){
+    if(ssGet(SESSION_KEY)){
+      ssDel(SESSION_KEY);
+      setTimeout(function(){ showLogin(); toast('다시 로그인해 주세요'); }, 30);
+    }
+    return null;
+  });
+  return p.then(function(){
+    if(!VK) return false;
+    return decryptVaultAll();
+  }).catch(function(){ return false; });
 }
 function showLogin(){
   $('#app').hidden = true;
@@ -1565,6 +1646,9 @@ function showLogin(){
 }
 function logout(){
   ssDel(SESSION_KEY);
+  ssDel(VKEY_SESSION);
+  VK = null;
+  resetDBV();
   closeStream();
   SYNC.base=''; setSync('off');
   showLogin();
@@ -1589,7 +1673,10 @@ function doLogin(ev){
   if(id.toLowerCase()===LOGIN_ID && hash===PW_HASH){
     $('#loginErr').classList.remove('on');
     ssSet(SESSION_KEY, JSON.stringify({at:Date.now()}));
-    showApp();
+    var lbtn = $('#loginBtn');
+    if(lbtn){ lbtn.disabled = true; lbtn.textContent = '여는 중…'; }
+    (vaultOK() ? vaultKeyFromPassword(pw).catch(function(){ return null; }) : Promise.resolve(null))
+      .then(function(){ showApp(); });
   }else{
     loginError('아이디 또는 비밀번호가 맞지 않아요.');
   }
@@ -1634,7 +1721,8 @@ function renderAll(){
   renderChrome();
   if(S.tab==='events') renderEvents();
   else if(S.tab==='ipo') renderIpo();
-  else renderFinance();
+  else if(S.tab==='move') renderMove();
+  else renderAssets();
   renderBanner();
 }
 function renderChrome(){
@@ -1656,8 +1744,9 @@ function renderChrome(){
   var ci = $('#tabCntIpo');
   if(ci) ci.textContent = String(ipoVisibleRecords().length);
   $('#tab-events').hidden = S.tab!=='events';
-  $('#tab-finance').hidden = S.tab!=='finance';
+  $('#tab-assets').hidden = S.tab!=='assets';
   $('#tab-ipo').hidden = S.tab!=='ipo';
+  $('#tab-move').hidden = S.tab!=='move';
 }
 function eventStats(list){
   var st = {total:list.length, applied:0, wait:0, received:0, soon:0, thisMonth:0, announceSoon:0};
@@ -1972,7 +2061,7 @@ function aggFin(view){
   var emG = sumOrNull(rows.map(function(r){ return r.emG; }));
   var sv = sumOrNull(rows.map(function(r){ return r.sv; }));
   var svG = sumOrNull(rows.map(function(r){ return r.svG; }));
-  var debts = DB.finance.debts.filter(inView);
+  var debts = allLoans().filter(function(d){ return view==='all' || d.owner===view; });
   var debt = sumOrNull(debts.map(function(d){ return d.balance; }));
   var net = (em==null && sv==null && debt==null) ? null : (em||0)+(sv||0)-(debt||0);
   return {em:em, emG:emG, sv:sv, svG:svG, debt:debt, net:net, debts:debts, rows:rows, authors:authors};
@@ -1990,7 +2079,7 @@ function renderFinance(){
   var dLeft = daysTo(svD);
   var h = '';
   h += '<div class="page-head">'
-     +   '<div><h1>재정목표</h1><div class="sub">'+esc(viewLabel())+' 비상금·저축·대출을 한 장에</div></div>'
+     +   '<div><h1>재정목표 장부</h1><div class="sub">'+esc(viewLabel())+' 비상금·저축·부업·입출금</div></div>'
      +   '<div class="acts"><button type="button" class="btn primary sm" data-act="fin-scalar" data-f="em"><svg class="ic sm"><use href="#i-plus"/></svg>금액 넣기</button></div>'
      + '</div>';
 
@@ -1998,13 +2087,12 @@ function renderFinance(){
   var sideSub = side.sideN
     ? (side.sideN+'건'+(side.ipoN?' · 공모주 '+sgnWon(side.ipoSum)+' '+side.ipoN+'건':''))
     : (side.ipoN ? ('공모주만 '+sgnWon(side.ipoSum)+' '+side.ipoN+'건') : '부업 수입 기록 없음');
-  h += '<div class="kpis five">'
+  h += '<div class="kpis">'
      + finKpi('비상금','wallet', g.em, (g.emG!=null?'목표 '+fmt(g.emG)+'원':'목표 미설정'), emP, '', 'em')
      + finKpi('저축 목표','target', g.sv, (g.svG!=null?'목표 '+fmt(g.svG)+'원':'목표 미설정')+(dLeft!=null?' · '+dLabel(dLeft):''), svP, 's', 'sv')
      + finKpi('부업','briefcase', side.sideN ? side.sideSum : null, sideSub, null, '', 'side')
-     + finKpi('총 대출 잔액','bank', g.debt, (g.debts.length?g.debts.length+'건':'등록된 대출 없음'), null, 'debt', 'debt')
-     + finKpi('순자산','coins', g.net, '비상금 + 저축 − 대출', null, 'main', '')
-     + '</div>';
+     + '</div>'
+     + '<p class="note" style="margin:-4px 0 12px">대출·순자산은 <b>자산관리</b> 탭에서 부부 합산으로 봐요.</p>';
 
   h += '<div class="splitcard">' + splitCard(g) + cashCard() + '</div>';
 
@@ -2015,18 +2103,18 @@ function renderFinance(){
      + '</div>'
      + '<div class="card-b">'
      +   '<div class="fin-tabs" role="tablist" aria-label="재정 장부 종류">'
-     +     finTabBtn('debt','대출', DB.finance.debts.filter(inView).length)
      +     finTabBtn('inflow','들어올 돈', DB.finance.inflows.filter(inView).length)
      +     finTabBtn('tx','입출금 기록', DB.finance.txs.filter(inView).length)
      +   '</div>'
      +   financeBody()
      + '</div></div>';
 
-  $('#tab-finance').innerHTML = h;
+  var host = $('#finLegacyBox') || $('#tab-finance');
+  if(host) host.innerHTML = h;
 }
 function finKpi(label, icon, val, sub, pct, cls, field){
   var act = (field==='em'||field==='sv') ? 'data-act="fin-scalar" data-f="'+field+'"'
-    : (field==='debt' ? 'data-act="fin-tab" data-kind="debt"'
+    : (field==='debt' ? 'data-act="asset-tab" data-v="housing"'
     : (field==='side' ? 'data-act="fin-side"' : ''));
   var v;
   if(val==null){
@@ -2095,7 +2183,7 @@ function cashCard(){
   return h;
 }
 function financeBody(){
-  if(S.finTab==='debt') return debtList();
+  if(S.finTab==='debt') return '<div class="empty">대출 관리는 <b>자산관리 → 주거·대출</b>로 옮겼어요.</div>';
   if(S.finTab==='inflow') return inflowList();
   return txList();
 }
@@ -3825,7 +3913,7 @@ function openTxForm(id){
     efVal = t.effect.on==='debt' ? ('debt:'+t.effect.id) : t.effect.on;
   }
   var efOpts = [['','반영 안 함 (기록만)'],['em','비상금'],['sv','저축']].concat(
-    DB.finance.debts.map(function(d){ return ['debt:'+d.id, '대출 · '+d.name]; })
+    allLoans().map(function(d){ return ['debt:'+d.id, '대출 · '+d.name]; })
   );
   var body = '<div class="fld-set">'
     + fld('날짜', dateInput('date', t?t.date:TODAY))
@@ -3886,9 +3974,9 @@ function applyTxEffect(ef, amount, dir, author){
   }else if(ef.on==='debt'){
     var d = findDebt(ef.id);
     if(d){
+      var bd = {balance: d.balance};
       d.balance = Math.max(0, (d.balance||0)+delta);
-      d.updatedAt = Date.now();
-      pushFin('debts', d);
+      saveVaultItem('loans', normLoan(d), 'edit', bd);
     }
   }
 }
@@ -3919,7 +4007,13 @@ function openSettings(){
     + '<li>상단에 뜬 <b>databaseURL</b>(https://…firebasedatabase.app)을 위 칸에 붙여 넣어요.</li>'
     + '<li>두 사람이 같은 주소를 넣으면 폰·PC·성수핑 님 화면이 실시간으로 맞춰져요.</li>'
     + '</ol></div>'
-    + '<p class="note">⚠️ 테스트 모드는 주소를 아는 사람이 읽고 쓸 수 있어요. 개인적인 금액이 쌓이면 Firebase 규칙에서 <b>인증된 사용자만</b> 허용하도록 바꿔 주세요.</p>';
+    + '<div class="formnote" style="margin-top:4px"><b>백업 · 복구</b>'
+    + '<div class="chips" style="margin-top:7px">'
+    +   '<button type="button" class="btn sm" data-act="backup-export">JSON 내보내기</button>'
+    +   '<button type="button" class="btn sm" data-act="backup-restore">JSON 복구</button>'
+    + '</div></div>'
+    + '<p class="note"><b>보안</b> — 자산·수입·지출·저축·주거·이사 데이터는 로그인 비밀번호에서 만든 키로 암호화(AES-GCM)해 DB에 저장해요. 공개 DB를 열어도 금액은 보이지 않아요.'
+    + ' 다만 지금 Firebase 규칙이 <b>테스트 모드</b>라 주소를 아는 사람이 <b>덮어쓸 수</b>는 있어요. Firebase 콘솔 → Realtime Database → 규칙에서 인증된 사용자만 허용하도록 바꾸면 막을 수 있어요.</p>';
   openSheet({
     title: '동기화 설정',
     sub: '같은 DB 주소를 넣은 기기끼리 실시간으로 맞춰져요',
@@ -3997,6 +4091,7 @@ function gotoDay(ds){
 }
 function handleAct(act, el){
   var row, id;
+  if(handleV2Act(act, el)) return;
   switch(act){
     case 'settings': openSettings(); break;
     case 'sync-retry': connectSync(); break;
@@ -4119,10 +4214,1978 @@ function handleAct(act, el){
   }
 }
 function openFinAdd(kind){
-  if(kind==='debt') openDebtForm();
+  if(kind==='debt') openLoanForm();
   else if(kind==='inflow') openInflowForm();
   else openTxForm();
 }
+/* ═════════════════════════════════════════════════════════
+   11. 부부 통합 자산관리 — vault(암호화 저장)
+   ─────────────────────────────────────────────────────────
+   자산·수입·지출·저축·주거·이사 데이터는 공개 DB에 금액이
+   그대로 보이지 않도록, 로그인 비밀번호에서 PBKDF2로 파생한
+   키로 AES-GCM 암호화해 pingping/vault 아래에 저장합니다.
+   (공개 저장소 index.html 에는 금액을 넣지 않습니다)
+   ═════════════════════════════════════════════════════════ */
+var VAULT_SALT = 'pingping-vault-v1';
+var VAULT_ITER = 150000;
+var VKEY_SESSION = 'pp_vk';
+var VK = null;
+var VCOLS = ['assets','income','fixed','saving','variable','loans','audit','snapshots'];
+var VSINGLES = ['housing','move','support','settings'];
+var OWNER_NAMES = {seongsu:'성수핑', hyejin:'혜진', joint:'공동'};
+var ASSET_CATS = ['현금','주거자산','장기저축','투자자산','퇴직연금','정기예금','연금','지원금'];
+var EXP_CATS = ['주거','보험','구독','통신','취미','교통','자동차','미용','생활','기타'];
+var VAR_CATS = ['식비','외식','쇼핑','여행','경조사','생활용품','교통','의료','교육','기타'];
+var INC_KINDS = ['급여','상여금','성과급','부업','기타'];
+var MOVE_ST = ['검토중','공고 대기','신청 예정','신청 완료','서류 제출','당첨','미선정','제외'];
+var MOVE_ORG = ['SH','LH','GH','서울시','기타'];
+
+function b64enc(buf){
+  var b = new Uint8Array(buf), s = '';
+  for(var i=0;i<b.length;i++) s += String.fromCharCode(b[i]);
+  return btoa(s);
+}
+function b64dec(txt){
+  var bin = atob(txt), b = new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++) b[i] = bin.charCodeAt(i);
+  return b;
+}
+function vaultOK(){ return !!(window.crypto && window.crypto.subtle && window.TextEncoder); }
+function vaultKeyFromPassword(pw){
+  if(!vaultOK()) return Promise.reject(new Error('이 브라우저는 암호화를 지원하지 않아요'));
+  var enc = new TextEncoder();
+  return crypto.subtle.importKey('raw', enc.encode(String(pw)), {name:'PBKDF2'}, false, ['deriveKey'])
+    .then(function(base){
+      return crypto.subtle.deriveKey(
+        {name:'PBKDF2', salt:enc.encode(VAULT_SALT), iterations:VAULT_ITER, hash:'SHA-256'},
+        base, {name:'AES-GCM', length:256}, true, ['encrypt','decrypt']);
+    })
+    .then(function(key){
+      return crypto.subtle.exportKey('raw', key).then(function(raw){
+        ssSet(VKEY_SESSION, b64enc(raw));
+        return crypto.subtle.importKey('raw', raw, {name:'AES-GCM'}, false, ['encrypt','decrypt']);
+      });
+    })
+    .then(function(k){ VK = k; return k; });
+}
+function vaultKeyFromSession(){
+  var v = ssGet(VKEY_SESSION);
+  if(!v || !vaultOK()) return Promise.reject(new Error('다시 로그인해 주세요'));
+  return crypto.subtle.importKey('raw', b64dec(v), {name:'AES-GCM'}, false, ['encrypt','decrypt'])
+    .then(function(k){ VK = k; return k; });
+}
+function vaultEncrypt(obj){
+  if(!VK) return Promise.reject(new Error('잠금 키가 없어요'));
+  var iv = crypto.getRandomValues(new Uint8Array(12));
+  return crypto.subtle.encrypt({name:'AES-GCM', iv:iv}, VK, new TextEncoder().encode(JSON.stringify(obj)))
+    .then(function(ct){ return {e:1, i:b64enc(iv), d:b64enc(ct)}; });
+}
+function vaultDecrypt(rec){
+  if(!VK || !rec || typeof rec!=='object' || !rec.i || !rec.d) return Promise.resolve(null);
+  return crypto.subtle.decrypt({name:'AES-GCM', iv:b64dec(rec.i)}, VK, b64dec(rec.d))
+    .then(function(buf){ return JSON.parse(new TextDecoder().decode(buf)); });
+}
+
+/* ── 작은 도구 ─────────────────────────────────────────── */
+function ownerOK(o){ return !!OWNER_NAMES[o]; }
+function ownerName(o){ return OWNER_NAMES[o] || '혜진'; }
+function ownerCls(o){ return o==='seongsu' ? 's' : (o==='hyejin' ? 'h' : 'joint'); }
+function ownerChip(o){ return '<span class="chip '+ownerCls(o)+'">'+esc(ownerName(o))+'</span>'; }
+function ymNow(){ return TODAY.slice(0,7); }
+function ymLabel(ym){ return ym ? (ym.slice(0,4)+'년 '+Number(ym.slice(5,7))+'월') : ''; }
+function ymShort(ym){ return ym ? (Number(ym.slice(5,7))+'월') : ''; }
+function ymAdd(ym, n){
+  var y = Number(String(ym).slice(0,4)), m = Number(String(ym).slice(5,7))-1+n;
+  y += Math.floor(m/12); m = ((m%12)+12)%12;
+  return y+'-'+(m<9?'0':'')+(m+1);
+}
+function dateOK(v){ return /^\d{4}-\d{2}-\d{2}$/.test(String(v||'')); }
+function ymOK(v){ return /^\d{4}-\d{2}$/.test(String(v||'')); }
+function sumNums(arr){
+  var s = 0, any = false;
+  (arr||[]).forEach(function(v){ var n = toNum(v); if(n!=null){ s += n; any = true; } });
+  return any ? s : 0;
+}
+function pct(a,b){ return (b ? Math.round(a/b*1000)/10 : 0); }
+function wonOr(n){ return n==null ? '—' : fmt(n)+'원'; }
+function dShort(s){ return dateOK(s) ? (s.slice(2,4)+'.'+s.slice(5,7)+'.'+s.slice(8,10)) : ''; }
+function tag(txt, cls){ return '<span class="chip '+(cls||'line')+'">'+esc(txt)+'</span>'; }
+function byOrder(a,b){
+  return (a.order||0)-(b.order||0) || String(a.createdAt||'').localeCompare(String(b.createdAt||'')) ||
+    String(a.name||'').localeCompare(String(b.name||''));
+}
+
+/* ── 정규화 ───────────────────────────────────────────── */
+function vId(p){ return p+'-'+uid(); }
+function baseRec(o){
+  o = o || {};
+  return {
+    id: String(o.id || vId('v')),
+    createdAt: Number(o.createdAt) || Date.now(),
+    updatedAt: Number(o.updatedAt) || Date.now(),
+    updatedBy: normAuthor(o.updatedBy || o.owner || o.payer || S.author)
+  };
+}
+function normAsset(o){
+  o = o || {}; var b = baseRec(o);
+  return {
+    id:b.id, owner: ownerOK(o.owner)?o.owner:'hyejin',
+    name: String(o.name||'자산').slice(0,60),
+    cat: ASSET_CATS.indexOf(o.cat)>=0 ? o.cat : '현금',
+    amount: toNum(o.amount),
+    liquid: o.liquid==='no' ? 'no' : 'yes',
+    inst: String(o.inst||'').slice(0,40),
+    maturity: dateOK(o.maturity) ? o.maturity : '',
+    memo: String(o.memo||'').slice(0,240),
+    order: Number(o.order)||0, createdAt:b.createdAt, updatedAt:b.updatedAt, updatedBy:b.updatedBy
+  };
+}
+function normIncome(o){
+  o = o || {}; var b = baseRec(o);
+  return {
+    id:b.id, owner: ownerOK(o.owner)?o.owner:'hyejin',
+    name: String(o.name||'급여').slice(0,50),
+    kind: INC_KINDS.indexOf(o.kind)>=0 ? o.kind : '급여',
+    amount: toNum(o.amount),
+    from: ymOK(o.from) ? o.from : '2026-12',
+    on: o.on!==false,
+    memo: String(o.memo||'').slice(0,200),
+    order: Number(o.order)||0, createdAt:b.createdAt, updatedAt:b.updatedAt, updatedBy:b.updatedBy
+  };
+}
+function normFixed(o){
+  o = o || {}; var b = baseRec(o);
+  var paid = {}, src = (o.paid && typeof o.paid==='object') ? o.paid : {};
+  Object.keys(src).forEach(function(k){ var n = toNum(src[k]); if(ymOK(k) && n!=null) paid[k] = n; });
+  return {
+    id:b.id, owner: ownerOK(o.owner)?o.owner:'hyejin',
+    cat: EXP_CATS.indexOf(o.cat)>=0 ? o.cat : '기타',
+    name: String(o.name||'지출').slice(0,50),
+    amount: toNum(o.amount), paid: paid,
+    from: ymOK(o.from) ? o.from : '2026-12',
+    annual: !!o.annual,
+    on: o.on!==false,
+    memo: String(o.memo||'').slice(0,200),
+    order: Number(o.order)||0, createdAt:b.createdAt, updatedAt:b.updatedAt, updatedBy:b.updatedBy
+  };
+}
+function normSaving(o){
+  o = o || {}; var b = baseRec(o);
+  return {
+    id:b.id, owner: ownerOK(o.owner)?o.owner:'hyejin',
+    name: String(o.name||'저축').slice(0,50),
+    amount: toNum(o.amount),
+    from: ymOK(o.from) ? o.from : '2026-12',
+    on: o.on!==false,
+    memo: String(o.memo||'').slice(0,200),
+    order: Number(o.order)||0, createdAt:b.createdAt, updatedAt:b.updatedAt, updatedBy:b.updatedBy
+  };
+}
+function normVariable(o){
+  o = o || {}; var b = baseRec(o);
+  return {
+    id:b.id, date: dateOK(o.date) ? o.date : TODAY,
+    amount: toNum(o.amount),
+    cat: VAR_CATS.indexOf(o.cat)>=0 ? o.cat : '기타',
+    payer: ownerOK(o.payer) ? o.payer : 'hyejin',
+    memo: String(o.memo||'').slice(0,160),
+    createdAt:b.createdAt, updatedAt:b.updatedAt, updatedBy:b.updatedBy
+  };
+}
+function normLoan(o){
+  o = o || {}; var b = baseRec(o);
+  return {
+    id:b.id, owner: ownerOK(o.owner)?o.owner:'seongsu',
+    name: String(o.name||'대출').slice(0,60),
+    org: String(o.org||'').slice(0,40),
+    balance: toNum(o.balance), rate: rateNum(o.rate), monthly: toNum(o.monthly),
+    maturity: dateOK(o.maturity) ? o.maturity : '',
+    memo: String(o.memo||'').slice(0,200),
+    order: Number(o.order)||0, createdAt:b.createdAt, updatedAt:b.updatedAt, updatedBy:b.updatedBy
+  };
+}
+function normAudit(o){
+  o = o || {};
+  return {
+    id: String(o.id||vId('ad')), at: Number(o.at)||Date.now(),
+    by: normAuthor(o.by), act: String(o.act||'edit'), col: String(o.col||''),
+    name: String(o.name||''), before: o.before||null, after: o.after||null
+  };
+}
+function normSnapshot(o){
+  o = o || {};
+  return {
+    id: String(o.id || ('sn-'+String(o.month||ymNow()))), month: ymOK(o.month)?o.month:ymNow(),
+    at: Number(o.at)||Date.now(), by: normAuthor(o.by),
+    income: toNum(o.income), fixed: toNum(o.fixed), variable: toNum(o.variable),
+    saving: toNum(o.saving), left: toNum(o.left), note: String(o.note||'')
+  };
+}
+function normApp(o){
+  o = o || {}; var b = baseRec(o);
+  return {
+    id:b.id,
+    name: String(o.name||'청약').slice(0,80),
+    org: MOVE_ORG.indexOf(o.org)>=0 ? o.org : '기타',
+    appliedAt: dateOK(o.appliedAt) ? o.appliedAt : '',
+    period: String(o.period||'').slice(0,60),
+    status: MOVE_ST.indexOf(o.status)>=0 ? o.status : '검토중',
+    docDue: dateOK(o.docDue) ? o.docDue : '',
+    announceAt: dateOK(o.announceAt) ? o.announceAt : '',
+    moveIn: /^\d{4}-\d{2}$/.test(o.moveIn||'') ? o.moveIn : '',
+    deposit: toNum(o.deposit), rent: toNum(o.rent),
+    qualify: String(o.qualify||'').slice(0,300),
+    url: String(o.url||'').slice(0,300),
+    docSent: !!o.docSent,
+    memo: String(o.memo||'').slice(0,300),
+    order: Number(o.order)||0, createdAt:b.createdAt, updatedAt:b.updatedAt, updatedBy:b.updatedBy
+  };
+}
+function normCand(o){
+  o = o || {}; var b = baseRec(o);
+  return {
+    id:b.id,
+    name: String(o.name||'검토 대상').slice(0,80),
+    org: MOVE_ORG.indexOf(o.org)>=0 ? o.org : '기타',
+    status: MOVE_ST.indexOf(o.status)>=0 ? o.status : '검토중',
+    when: String(o.when||'').slice(0,60),
+    url: String(o.url||'').slice(0,300),
+    memo: String(o.memo||'').slice(0,300),
+    order: Number(o.order)||0, createdAt:b.createdAt, updatedAt:b.updatedAt, updatedBy:b.updatedBy
+  };
+}
+function normPref(o){
+  o = o || {};
+  return { id:String(o.id||vId('pf')), text:String(o.text||'').slice(0,140), on:o.on!==false, order:Number(o.order)||0 };
+}
+function normHousing(o){
+  o = o || {};
+  return {
+    address: String(o.address||'').slice(0,80),
+    deposit: toNum(o.deposit),
+    endDate: dateOK(o.endDate) ? o.endDate : '',
+    selfFundItemId: String(o.selfFundItemId||''),
+    memo: String(o.memo||'').slice(0,240),
+    updatedAt: Number(o.updatedAt)||0, updatedBy: normAuthor(o.updatedBy||'seongsu')
+  };
+}
+function normMove(o){
+  o = o || {};
+  return {
+    target: dateOK(o.target) ? o.target : '',
+    extraFund: toNum(o.extraFund),
+    depositReturn: toNum(o.depositReturn),
+    applications: asList(o.applications).map(normApp),
+    candidates: asList(o.candidates).map(normCand),
+    prefs: asList(o.prefs).map(normPref),
+    memo: String(o.memo||'').slice(0,300),
+    updatedAt: Number(o.updatedAt)||0, updatedBy: normAuthor(o.updatedBy||'seongsu')
+  };
+}
+function normSupport(o){
+  o = o || {};
+  return {
+    seongsuFather: toNum(o.seongsuFather), seongsuMother: toNum(o.seongsuMother),
+    hyejinMother: toNum(o.hyejinMother),
+    memo: String(o.memo||'').slice(0,240),
+    updatedAt: Number(o.updatedAt)||0, updatedBy: normAuthor(o.updatedBy||'seongsu')
+  };
+}
+function normSettings(o){
+  o = o || {};
+  return {
+    startMonth: ymOK(o.startMonth) ? o.startMonth : '2026-12',
+    memo: String(o.memo||'').slice(0,200),
+    updatedAt: Number(o.updatedAt)||0
+  };
+}
+function vaultNorm(col, o){
+  if(col==='assets') return normAsset(o);
+  if(col==='income') return normIncome(o);
+  if(col==='fixed') return normFixed(o);
+  if(col==='saving') return normSaving(o);
+  if(col==='variable') return normVariable(o);
+  if(col==='loans') return normLoan(o);
+  if(col==='audit') return normAudit(o);
+  if(col==='snapshots') return normSnapshot(o);
+  if(col==='housing') return normHousing(o);
+  if(col==='move') return normMove(o);
+  if(col==='support') return normSupport(o);
+  if(col==='settings') return normSettings(o);
+  return o || {};
+}
+
+/* ── 메모리 상태 ──────────────────────────────────────── */
+var DBV = {
+  loaded:false,
+  assets:[], income:[], fixed:[], saving:[], variable:[], loans:[], audit:[], snapshots:[],
+  housing:normHousing({}), move:normMove({}), support:normSupport({}), settings:normSettings({})
+};
+function resetDBV(){
+  DBV = {
+    loaded:false,
+    assets:[], income:[], fixed:[], saving:[], variable:[], loans:[], audit:[], snapshots:[],
+    housing:normHousing({}), move:normMove({}), support:normSupport({}), settings:normSettings({})
+  };
+}
+function applyVaultRecord(col, id, obj){
+  var item = vaultNorm(col, obj||{});
+  item.id = item.id || id;
+  var arr = DBV[col];
+  if(!arr) return;
+  var i = -1;
+  for(var k=0;k<arr.length;k++){ if(arr[k].id===id){ i=k; break; } }
+  if(i>=0) arr[i] = item; else arr.push(item);
+  if(col==='audit') arr.sort(function(a,b){ return b.at-a.at; });
+  if(col==='variable') arr.sort(function(a,b){ return String(b.date).localeCompare(String(a.date)); });
+  if(col!=='audit' && col!=='variable' && col!=='snapshots') arr.sort(byOrder);
+  DBV.loaded = true;
+}
+function dropVaultRecord(col, id){
+  if(col==='single'){ return; }
+  var arr = DBV[col];
+  if(!arr) return;
+  DBV[col] = arr.filter(function(x){ return x.id!==id; });
+}
+
+/* ── 원격 → 로컬 ──────────────────────────────────────── */
+function vaultMapOf(col){
+  return (DB.vault && DB.vault[col]) || {};
+}
+function decryptVaultAll(){
+  resetDBV();
+  if(!VK){ return Promise.resolve(false); }
+  var jobs = [];
+  VCOLS.forEach(function(col){
+    var map = vaultMapOf(col);
+    Object.keys(map).forEach(function(id){
+      jobs.push(vaultDecrypt(map[id]).then(function(obj){
+        if(obj) applyVaultRecord(col, id, obj);
+      }).catch(function(){}));
+    });
+  });
+  VSINGLES.forEach(function(name){
+    var rec = (DB.vault && DB.vault.single) ? DB.vault.single[name] : null;
+    if(!rec) return;
+    jobs.push(vaultDecrypt(rec).then(function(obj){
+      if(obj) DBV[name] = vaultNorm(name, obj);
+    }).catch(function(){}));
+  });
+  return Promise.all(jobs).then(function(){
+    DBV.loaded = true;
+    renderAll();
+    return true;
+  });
+}
+function vaultPush(col, id, obj){
+  if(!VK) return Promise.resolve(false);
+  return vaultEncrypt(obj).then(function(rec){
+    DB.vault = DB.vault || {single:{}};
+    if(col==='single'){
+      DB.vault.single = DB.vault.single || {};
+      DB.vault.single[id] = rec;
+    }else{
+      DB.vault[col] = DB.vault[col] || {};
+      DB.vault[col][id] = rec;
+    }
+    saveLocal();
+    if(!dbURL()) return false;
+    return push('vault/'+(col==='single'?'single/':col+'/')+encodeURIComponent(id), rec);
+  }).catch(function(){ return false; });
+}
+function vaultDelete(col, id){
+  DB.vault = DB.vault || {single:{}};
+  if(col==='single'){ if(DB.vault.single) delete DB.vault.single[id]; }
+  else if(DB.vault[col]){ delete DB.vault[col][id]; }
+  saveLocal();
+  if(!dbURL()) return Promise.resolve(false);
+  return push('vault/'+(col==='single'?'single/':col+'/')+encodeURIComponent(id), null);
+}
+function auditBrief(o){
+  if(!o) return null;
+  var out = {}, keys = ['name','amount','balance','owner','cat','status','date','from','text','deposit','rent'];
+  keys.forEach(function(k){ if(o[k]!=null && o[k]!=='') out[k] = o[k]; });
+  return out;
+}
+function logAudit(act, col, name, before, after){
+  var rec = normAudit({id:vId('ad'), at:Date.now(), by:S.author, act:act, col:col, name:name||'',
+    before: auditBrief(before), after: auditBrief(after)});
+  DBV.audit.unshift(rec);
+  if(DBV.audit.length>400) DBV.audit.length = 400;
+  return vaultPush('audit', rec.id, rec);
+}
+function colLabel(col){
+  return {assets:'자산', income:'수입', fixed:'고정지출', saving:'저축·투자', variable:'변동지출',
+    loans:'대출', housing:'주거', move:'이사계획', support:'지원금', settings:'설정'}[col] || col;
+}
+function saveVaultItem(col, item, mode, before){
+  item.updatedAt = Date.now();
+  item.updatedBy = S.author;
+  applyVaultRecord(col, item.id, item);
+  saveLocal();
+  logAudit(mode, col, item.name || item.title || '', before, item);
+  return vaultPush(col, item.id, item).then(function(){ renderAll(); return true; });
+}
+function removeVaultItem(col, id, name, before){
+  dropVaultRecord(col, id);
+  saveLocal();
+  logAudit('del', col, name||'', before, null);
+  return vaultDelete(col, id).then(function(){ renderAll(); return true; });
+}
+function saveVaultSingle(name, obj){
+  obj.updatedAt = Date.now();
+  obj.updatedBy = S.author;
+  DBV[name] = vaultNorm(name, obj);
+  saveLocal();
+  return vaultPush('single', name, DBV[name]).then(function(){ renderAll(); return true; });
+}
+
+/* ── 계산 ─────────────────────────────────────────────── */
+function allLoans(){ return DBV.loans || []; }
+function findLoan(id){ return allLoans().filter(function(x){ return x.id===id; })[0] || null; }
+function cAll(month){
+  month = month || ymNow();
+  var per = {seongsu:0, hyejin:0, joint:0}, cnt = {seongsu:0, hyejin:0, joint:0};
+  DBV.assets.forEach(function(a){
+    if(a.amount==null || !ownerOK(a.owner)) return;
+    per[a.owner] += a.amount; cnt[a.owner]++;
+  });
+  var inc = DBV.income.filter(function(x){ return x.on!==false && (!x.from || x.from<=month); });
+  var incT = sumNums(inc.map(function(x){ return x.amount; }));
+  var fix = DBV.fixed.filter(function(x){ return x.on!==false && (!x.from || x.from<=month); });
+  var fixT = sumNums(fix.map(function(x){ return x.amount; }));
+  var fixActual = 0, fixAny = false;
+  fix.forEach(function(x){
+    var p = x.paid ? x.paid[month] : null;
+    if(p!=null){ fixActual += (Number(p)||0); fixAny = true; }
+  });
+  var sav = DBV.saving.filter(function(x){ return x.on!==false && (!x.from || x.from<=month); });
+  var savT = sumNums(sav.map(function(x){ return x.amount; }));
+  var vars = DBV.variable.filter(function(v){ return String(v.date||'').slice(0,7)===month; });
+  var varT = sumNums(vars.map(function(v){ return v.amount; }));
+  var loanT = sumNums(allLoans().map(function(d){ return d.balance; }));
+  var intT = sumNums(allLoans().map(function(d){ return d.monthly; }));
+  var netsum = sumNums(DBV.assets.map(function(a){ return a.amount; }));
+  var available = incT - fixT - savT;
+  return {
+    month:month, per:per, cnt:cnt, net:netsum,
+    inc:inc, incT:incT, fixed:fix, fixT:fixT, fixActual:fixActual, fixAny:fixAny,
+    sav:sav, savT:savT, vars:vars, varT:varT,
+    loans:allLoans(), loanT:loanT, intT:intT,
+    available:available, left: available - varT
+  };
+}
+function housingInfo(){
+  var hs = DBV.housing || normHousing({});
+  var loans = allLoans();
+  var debtT = sumNums(loans.map(function(d){ return d.balance; }));
+  var item = DBV.assets.filter(function(a){ return a.id===hs.selfFundItemId; })[0] ||
+             DBV.assets.filter(function(a){ return a.cat==='주거자산'; })[0] || null;
+  var self = item ? item.amount : null;
+  var expected = hs.deposit!=null ? (hs.deposit - debtT) : null;
+  var houseFixed = sumNums(DBV.fixed.filter(function(f){
+    return f.cat==='주거' && f.on!==false;
+  }).map(function(f){ return f.amount; }));
+  return {hs:hs, loans:loans, debtT:debtT, item:item, self:self, expected:expected,
+    fixed:houseFixed, ratio: hs.deposit ? Math.round(debtT/hs.deposit*1000)/10 : null,
+    intT: sumNums(loans.map(function(d){ return d.monthly; }))};
+}
+function catSums(list, catKey, amtKey){
+  var out = {};
+  (list||[]).forEach(function(x){
+    var k = x[catKey] || '기타', n = toNum(x[amtKey]);
+    if(n==null) return;
+    out[k] = (out[k]||0) + n;
+  });
+  return out;
+}
+function snapshotOf(month){
+  return (DBV.snapshots||[]).filter(function(s){ return s.month===month; })[0] || null;
+}
+
+/* ── 공용 HTML 조각 ───────────────────────────────────── */
+function kpiBox(label, icon, val, sub, cls, attrs){
+  var h = '<div class="kpi acc '+(cls||'')+'"'+(attrs?' '+attrs+' role="button" tabindex="0" style="cursor:pointer"':'')+'>';
+  h += '<div class="k"><svg class="ic"><use href="#i-'+icon+'"/></svg>'+esc(label)+'</div>';
+  h += '<div class="v '+(cls==='s'?'s':(cls==='h'?'h':(cls==='joint'?'main':'main')))+'">'
+     + (val==null ? '<span class="dash">—</span>' : fmt(val)+'<small>원</small>') + '</div>';
+  h += '<div class="s">'+esc(sub||'')+'</div></div>';
+  return h;
+}
+function eBtn(act, attrs, label){
+  return '<button type="button" class="iconbtn xs" data-act="'+act+'"'+(attrs||'')+' aria-label="'+esc(label||'수정')+'" title="'+esc(label||'수정')+'"><svg class="ic"><use href="#i-edit"/></svg></button>';
+}
+function dBtn(act, attrs, label){
+  return '<button type="button" class="iconbtn xs danger" data-act="'+act+'"'+(attrs||'')+' aria-label="'+esc(label||'삭제')+'" title="'+esc(label||'삭제')+'"><svg class="ic"><use href="#i-trash"/></svg></button>';
+}
+function vrow(opt){
+  opt = opt || {};
+  return '<div class="frow clickrow" data-id="'+esc(opt.id||'')+'" data-act="'+esc(opt.editAct||'')+'" role="button" tabindex="0">'
+    + '<span class="dot '+(opt.dot||'')+'" style="margin-left:5px"></span>'
+    + '<div class="nm">'+(opt.title||'')+((opt.tags&&opt.tags.length)?'<div class="tagline">'+opt.tags.join('')+'</div>':'')+'</div>'
+    + '<div class="amt '+(opt.amtCls||'')+'">'+(opt.amt||'<span class="dash">—</span>')+(opt.amtNote?'<small>'+opt.amtNote+'</small>':'')+'</div>'
+    + '<div class="fdel">'+(opt.delAct?dBtn(opt.delAct,''):'')+'</div>'
+    + '</div>';
+}
+function barRow(label, val, max, cls){
+  var w = max>0 ? Math.max(0, Math.min(100, Math.round(val/max*100))) : 0;
+  return '<div class="cfr"><span class="l">'+esc(label)+'</span>'
+    + '<div class="cfb"><i class="'+(cls||'')+'" style="width:'+w+'%"></i></div>'
+    + '<span class="v">'+fmt(val)+'</span></div>';
+}
+function flowBox(label, val, cls){
+  return '<div class="flowbox"><span class="lb">'+esc(label)+'</span>'
+    + '<span class="v" style="color:'+(cls==='danger'?'var(--danger)':cls==='s'?'var(--s)':cls==='ok'?'var(--ok)':cls==='h'?'var(--h)':'var(--brand)')+'">'
+    + (val==null?'—':fmt(val)+'원')+'</span></div>';
+}
+function monthNav(month, actPrev, actNext, actNow){
+  return '<div class="fin-toolbar" style="margin-bottom:8px">'
+    + '<button type="button" class="iconbtn xs" data-act="'+actPrev+'" aria-label="이전 달"><svg class="ic"><use href="#i-left"/></svg></button>'
+    + '<span class="k"><b>'+esc(ymLabel(month))+'</b></span>'
+    + '<button type="button" class="iconbtn xs" data-act="'+actNext+'" aria-label="다음 달"><svg class="ic"><use href="#i-right"/></svg></button>'
+    + '<button type="button" class="btn sm ghost" data-act="'+actNow+'" style="min-height:26px;font-size:11px;padding:0 8px">이번 달</button>'
+    + '</div>';
+}
+
+/* ═════════════════════════════════════════════════════════
+   11-B. 자산관리 화면
+   ═════════════════════════════════════════════════════════ */
+var ASSET_TABS = [['summary','자산 요약'],['cash','월간 수입·지출'],['detail','상세 자산'],['housing','주거·대출'],['saving','저축·목표'],['close','결산']];
+function renderAssets(){
+  var pane = $('#tab-assets');
+  if(!pane) return;
+  var known = ASSET_TABS.some(function(t){ return t[0]===S.assetTab; });
+  if(!known) S.assetTab = 'summary';
+  var h = '';
+  h += '<div class="page-head"><div><h1>자산관리</h1>'
+     + '<div class="sub">부부 합산 기준 · '+esc(fullD(TODAY))+' · 모든 금액은 원 단위로 저장해요</div></div>'
+     + '<div class="acts">'
+     +   '<button type="button" class="btn sm" data-act="csv-menu"><svg class="ic sm"><use href="#i-link"/></svg>CSV</button>'
+     +   '<button type="button" class="btn primary sm" data-act="asset-add"><svg class="ic sm"><use href="#i-plus"/></svg>항목 추가</button>'
+     + '</div></div>';
+  h += '<div class="subtabs" role="tablist" aria-label="자산관리 구분">'
+     + ASSET_TABS.map(function(t){
+         var on = S.assetTab===t[0];
+         return '<button type="button" role="tab" data-act="asset-tab" data-v="'+t[0]+'" class="'+(on?'on':'')+'" aria-selected="'+(on?'true':'false')+'">'+t[1]+'</button>';
+       }).join('')
+     + '</div>';
+  h += '<div id="assetBody"></div>';
+  pane.innerHTML = h;
+  var body = $('#assetBody');
+  if(!body) return;
+  if(S.assetTab==='summary') body.innerHTML = assetSummaryHTML();
+  else if(S.assetTab==='cash') body.innerHTML = assetCashHTML();
+  else if(S.assetTab==='detail') body.innerHTML = assetDetailHTML();
+  else if(S.assetTab==='housing') body.innerHTML = assetHousingHTML();
+  else if(S.assetTab==='saving'){ body.innerHTML = assetSavingHTML(); renderFinance(); }
+  else body.innerHTML = assetCloseHTML();
+}
+
+/* ── 자산 요약 ────────────────────────────────────────── */
+function assetSummaryHTML(){
+  var m = ymNow(), c = cAll(m);
+  var total = c.net;
+  var h = '';
+  h += '<div class="kpis ten">'
+    + kpiBox('부부 합산 순자산','coins', total, '성수핑 + 혜진 + 공동', 'main', '')
+    + kpiBox('성수핑 순자산','users', c.per.seongsu, c.cnt.seongsu+'개 항목', 's', 'data-act="asset-tab" data-v="detail"')
+    + kpiBox('혜진 순자산','users', c.per.hyejin, c.cnt.hyejin+'개 항목', 'h', 'data-act="asset-tab" data-v="detail"')
+    + kpiBox('공동자산','wallet', c.per.joint, '공동 비상금', 'joint', 'data-act="asset-tab" data-v="detail"')
+    + kpiBox('월 합산 고정수입','briefcase', c.incT, c.inc.length+'개 항목', 'main', 'data-act="asset-tab" data-v="cash"')
+    + kpiBox('월 소비성 고정지출','bank', c.fixT, c.fixed.length+'개 항목', 'warn', 'data-act="asset-tab" data-v="cash"')
+    + kpiBox('월 저축·투자','target', c.savT, c.sav.length+'개 항목', 's', 'data-act="asset-tab" data-v="saving"')
+    + kpiBox('월 변동지출','cal', c.varT, ymShort(m)+' 기록 '+c.vars.length+'건', 'h', 'data-act="asset-tab" data-v="cash"')
+    + kpiBox('월 가용자금','coins', c.available, '변동지출 반영 후', 'main', 'data-act="asset-tab" data-v="cash"')
+    + kpiBox('총 대출잔액','bank', c.loanT, '전세대출 '+c.loans.length+'건', 'warn', 'data-act="asset-tab" data-v="housing"')
+    + '</div>';
+
+  var seg = [['혜진', c.per.hyejin, 'h'], ['성수핑', c.per.seongsu, 's'], ['공동', c.per.joint, 'joint']];
+  h += '<div class="splitcard">';
+  h += '<div class="card"><div class="card-h"><h2>개인별 · 공동 자산 비교</h2><span class="card-sub">'+wonOr(total)+'</span></div><div class="card-b">'
+    + '<div class="finbar">' + (total
+        ? seg.map(function(s){ return '<i class="'+s[2]+'" style="width:'+pct(s[1],total)+'%"></i>'; }).join('')
+        : '<i class="empty"></i>') + '</div>'
+    + '<div class="finbar-l">'
+    +   seg.map(function(s){ return '<span>'+s[0]+' <b>'+pct(s[1],total)+'%</b></span>'; }).join('')
+    + '</div>'
+    + '<div class="split-rows">'
+    + '<span>구분</span><span class="v">금액</span><span class="v">비중</span>'
+    + seg.map(function(s){
+        return '<span>'+s[0]+'</span><span class="v">'+fmt(s[1])+'</span><span class="v">'+pct(s[1],total)+'%</span>';
+      }).join('')
+    + '</div>'
+    + '<p class="note" style="margin-top:9px">공동자산은 한 번만 합산해요. 부모님 지원금은 아래 참고 카드로만 보여주고 자산에 더하지 않아요.</p>'
+    + '</div></div>';
+
+  h += '<div class="card"><div class="card-h"><h2>월 현금흐름</h2><span class="card-sub">'+esc(ymShort(m))+'</span></div><div class="card-b">'
+    + '<div class="cfr"><span class="l">수입</span><div class="cfb"><i style="width:100%"></i></div><span class="v">'+fmt(c.incT)+'</span></div>'
+    + barRow('소비성 지출', c.fixT, c.incT, 'danger')
+    + barRow('저축·투자', c.savT, c.incT, 's')
+    + barRow('변동지출', c.varT, c.incT, 'h')
+    + barRow('가용자금', c.available, c.incT, 'ok')
+    + '<dl style="margin-top:8px">'
+    + '<div class="kv"><dt>수입 − 고정 − 저축</dt><dd>'+wonOr(c.available)+'</dd></div>'
+    + '<div class="kv"><dt>변동지출 차감 후</dt><dd>'+wonOr(c.left)+'</dd></div>'
+    + '<div class="kv"><dt>연간 예상(12개월 동일)</dt><dd>'+wonOr(c.available*12)+'</dd></div>'
+    + '</dl>'
+    + '<p class="note" style="margin-top:8px">저축·투자는 현금이 줄어도 <b>순자산은 줄지 않아요</b> — 소비성 지출과 따로 계산해요.</p>'
+    + '</div></div>';
+  h += '</div>';
+
+  h += '<div class="splitcard">' + supportCard() + auditCard(6) + '</div>';
+
+  h += '<div class="card"><div class="card-h"><h2>이번 달 지출 구성</h2><span class="card-sub">고정 + 변동</span></div><div class="card-b">'
+    + catBarsHTML(m) + '</div></div>';
+  return h;
+}
+function supportCard(){
+  var s = DBV.support || normSupport({});
+  var dad = s.seongsuFather, mom = s.seongsuMother, hmo = s.hyejinMother;
+  var sum = sumNums([dad, mom]);
+  return '<div class="card"><div class="card-h"><h2>부모님 지원금 (참고)</h2>'
+    + '<span class="card-sub">자산 중복 합산 없음</span>'
+    + '<button type="button" class="iconbtn xs" data-act="support-edit" aria-label="수정" title="수정"><svg class="ic"><use href="#i-edit"/></svg></button>'
+    + '</div><div class="card-b">'
+    + '<dl>'
+    + '<div class="kv"><dt>성수핑 아버지</dt><dd>'+wonOr(dad)+'</dd></div>'
+    + '<div class="kv"><dt>성수핑 어머니</dt><dd>'+wonOr(mom)+'</dd></div>'
+    + '<div class="kv"><dt>성수핑 부모님 합계</dt><dd><b>'+wonOr(sum)+'</b></dd></div>'
+    + '<div class="kv"><dt>혜진 어머니</dt><dd>'+wonOr(hmo)+'</dd></div>'
+    + '</dl>'
+    + '<p class="note" style="margin-top:8px">성수핑 부모님 지원금은 <b>OK저축은행 정기예금에 포함</b>된 금액이라 별도 자산으로 더하지 않아요. 혜진 어머니 지원금도 혜진 자산 합계에 이미 들어 있어요.</p>'
+    + '</div></div>';
+}
+function auditCard(limit){
+  var list = (DBV.audit||[]).slice(0, limit||6);
+  var h = '<div class="card"><div class="card-h"><h2>최근 수정 이력</h2>'
+    + '<button type="button" class="iconbtn xs" data-act="asset-tab" data-v="close" aria-label="전체 이력" title="전체 이력"><svg class="ic"><use href="#i-right"/></svg></button>'
+    + '</div><div class="card-b">';
+  if(!list.length){
+    h += '<div class="empty" style="padding:14px 0">아직 수정 이력이 없어요.<br>금액을 고치면 누가·언제 바꿨는지 여기에 남아요.</div>';
+  }else{
+    list.forEach(function(a){
+      h += '<div class="audrow"><span class="w">'+esc(who(a.by))+'</span>'
+        + '<span class="d">'+esc(colLabel(a.col))+' '+esc(a.act==='add'?'추가':a.act==='del'?'삭제':'수정')+' · '+esc(a.name||'')+'</span>'
+        + '<span class="t">'+esc(mdShort(a.at))+'</span></div>';
+    });
+  }
+  return h + '</div></div>';
+}
+function mdShort(at){
+  var d = new Date(Number(at)||Date.now());
+  return (d.getMonth()+1)+'.'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes());
+}
+function catBarsHTML(month){
+  var c = cAll(month);
+  var sums = {};
+  c.fixed.forEach(function(f){ var n = toNum(f.amount); if(n!=null) sums[f.cat] = (sums[f.cat]||0)+n; });
+  c.vars.forEach(function(v){ var n = toNum(v.amount); if(n!=null) sums[v.cat] = (sums[v.cat]||0)+n; });
+  var keys = Object.keys(sums).sort(function(a,b){ return sums[b]-sums[a]; });
+  if(!keys.length) return '<div class="empty" style="padding:14px 0">이번 달 지출 기록이 없어요.</div>';
+  var total = sumNums(keys.map(function(k){ return sums[k]; }));
+  var max = sums[keys[0]];
+  var h = '<div class="finbar-l" style="margin-bottom:9px"><span>이번 달 지출 합계</span><b>'+wonOr(total)+'</b></div>';
+  keys.forEach(function(k){
+    var w = max>0 ? Math.round(sums[k]/max*100) : 0;
+    h += '<div class="cfr"><span class="l">'+esc(k)+'</span><div class="cfb"><i class="danger" style="width:'+w+'%"></i></div>'
+      + '<span class="v">'+fmt(sums[k])+' <span class="muted" style="font-weight:700">'+pct(sums[k],total)+'%</span></span></div>';
+  });
+  return h;
+}
+
+/* ── 월간 수입·지출 ───────────────────────────────────── */
+function assetCashHTML(){
+  var m = S.cashMonth || ymNow(), c = cAll(m);
+  var h = '';
+  h += monthNav(m, 'cash-prev', 'cash-next', 'cash-now');
+  h += '<div class="flowstrip">'
+    + flowBox('월 수입', c.incT, 'brand')
+    + flowBox('소비성 고정지출', c.fixT, 'danger')
+    + flowBox('예정 저축·투자', c.savT, 's')
+    + flowBox('변동지출 전 가용자금', c.available, 'ok')
+    + '</div>';
+  h += '<p class="note" style="margin:-2px 0 12px">'+esc(ymLabel(m))+' 기준 · 고정지출과 반복 저축은 매달 자동으로 불러와요. 항목을 누르면 바로 고칠 수 있어요.</p>';
+
+  /* 수입 */
+  h += '<div class="card" style="margin-bottom:14px"><div class="taskhead"><h2>월 고정수입</h2>'
+    + '<span class="chip line">'+wonOr(c.incT)+'</span><div class="sp"></div>'
+    + '<button type="button" class="btn primary sm" data-act="inc-add"><svg class="ic sm"><use href="#i-plus"/></svg>수입 추가</button></div>'
+    + '<div class="card-b">';
+  if(!c.inc.length) h += '<div class="empty" style="padding:14px 0">등록된 수입이 없어요. <b>수입 추가</b>로 급여·상여금·부업 수입을 넣어 주세요.</div>';
+  c.inc.forEach(function(x){
+    h += vrow({id:x.id, dot:ownerCls(x.owner), editAct:'inc-edit', delAct:'inc-del',
+      title: esc(x.name)+' '+ownerChip(x.owner),
+      tags: [tag(x.kind, 'line')].concat(x.from && x.from!==DBV.settings.startMonth ? [tag(x.from+'부터','line')] : []).concat(x.memo?['<span>'+esc(x.memo)+'</span>']:[]),
+      amt: fmt(x.amount), amtNote:'원'});
+  });
+  h += '</div></div>';
+
+  /* 고정지출 */
+  h += '<div class="card" style="margin-bottom:14px"><div class="taskhead"><h2>월 소비성 고정지출</h2>'
+    + '<span class="chip line">예상 '+wonOr(c.fixT)+'</span>'
+    + (c.fixAny ? '<span class="chip ok">실제 '+wonOr(c.fixActual)+'</span>' : '')
+    + '<div class="sp"></div>'
+    + '<button type="button" class="btn primary sm" data-act="fx-add"><svg class="ic sm"><use href="#i-plus"/></svg>지출 추가</button></div>'
+    + '<div class="card-b">';
+  if(!c.fixed.length) h += '<div class="empty" style="padding:14px 0">등록된 고정지출이 없어요.</div>';
+  ['seongsu','hyejin','joint'].forEach(function(o){
+    var arr = c.fixed.filter(function(f){ return f.owner===o; });
+    if(!arr.length) return;
+    h += '<div class="fintro" style="margin-top:8px"><span class="k">'+ownerName(o)+' · <b>'+arr.length+'</b>항목</span>'
+      + '<span class="chip">'+wonOr(sumNums(arr.map(function(f){ return f.amount; })))+'</span></div>';
+    arr.forEach(function(f){
+      var paid = f.paid ? f.paid[m] : null;
+      h += vrow({id:f.id, dot:ownerCls(f.owner), editAct:'fx-edit', delAct:'fx-del',
+        title: esc(f.name),
+        tags: [tag(f.cat,'line')]
+          .concat(f.annual?[tag('연 환산','warn')]:[])
+          .concat(paid!=null?[tag('실제 '+fmt(paid)+'원','ok')]:[])
+          .concat(f.memo?['<span>'+esc(f.memo)+'</span>']:[]),
+        amt: fmt(f.amount), amtNote:'원'});
+    });
+  });
+  h += '<p class="note" style="margin-top:10px">보험 3종(일반·운전자·실비)은 각각 따로 넣고 <b>보험료 합계 항목은 만들지 않았어요</b> — 중복 계산을 막기 위해서예요. 자동차 보험료·자동차세는 연 납부액을 12로 나눈 월 환산 예산이라 실제 결제월에 또 더하지 않아요.</p>';
+  h += '</div></div>';
+
+  /* 저축·투자 */
+  h += '<div class="card" style="margin-bottom:14px"><div class="taskhead"><h2>월 저축·투자 납입</h2>'
+    + '<span class="chip line">'+wonOr(c.savT)+'</span><div class="sp"></div>'
+    + '<button type="button" class="btn primary sm" data-act="sv-add"><svg class="ic sm"><use href="#i-plus"/></svg>저축 추가</button></div>'
+    + '<div class="card-b">';
+  if(!c.sav.length) h += '<div class="empty" style="padding:14px 0">등록된 저축·투자 납입이 없어요.</div>';
+  ['seongsu','hyejin','joint'].forEach(function(o){
+    var arr = c.sav.filter(function(f){ return f.owner===o; });
+    if(!arr.length) return;
+    h += '<div class="fintro" style="margin-top:8px"><span class="k">'+ownerName(o)+' · <b>'+arr.length+'</b>항목</span>'
+      + '<span class="chip">'+wonOr(sumNums(arr.map(function(f){ return f.amount; })))+'</span></div>';
+    arr.forEach(function(s){
+      h += vrow({id:s.id, dot:ownerCls(s.owner), editAct:'sv-edit', delAct:'sv-del',
+        title: esc(s.name), tags: [tag('반복 납입','line')].concat(s.memo?['<span>'+esc(s.memo)+'</span>']:[]),
+        amt: fmt(s.amount), amtNote:'원'});
+    });
+  });
+  h += '</div></div>';
+
+  /* 변동지출 */
+  var byCat = catSums(c.vars, 'cat', 'amount');
+  h += '<div class="card"><div class="taskhead"><h2>변동지출</h2>'
+    + '<span class="chip line">'+esc(ymShort(m))+' '+wonOr(c.varT)+'</span><div class="sp"></div>'
+    + '<button type="button" class="btn primary sm" data-act="va-add"><svg class="ic sm"><use href="#i-plus"/></svg>지출 기록</button></div>'
+    + '<div class="card-b">';
+  if(!c.vars.length){
+    h += '<div class="empty" style="padding:14px 0">이 달 변동지출 기록이 없어요.<br>식비·외식·쇼핑·여행·경조사·생활용품을 날짜와 함께 남겨 보세요.</div>';
+  }else{
+    var keys = Object.keys(byCat).sort(function(a,b){ return byCat[b]-byCat[a]; });
+    h += '<div class="chips" style="margin-bottom:9px">'
+      + keys.map(function(k){ return '<span class="fchip" style="cursor:default">'+esc(k)+' <span class="n">'+fmt(byCat[k])+'</span></span>'; }).join('')
+      + '</div>';
+    c.vars.forEach(function(v){
+      h += vrow({id:v.id, dot:ownerCls(v.payer), editAct:'va-edit', delAct:'va-del',
+        title: esc(v.memo || v.cat),
+        tags: [tag(v.cat,'line'), tag(mdw(v.date),'line'), '<span>'+esc(who(v.payer))+' 결제</span>'],
+        amt: fmt(v.amount), amtCls:'debt', amtNote:'원'});
+    });
+  }
+  h += '</div></div>';
+  return h;
+}
+
+/* ── 상세 자산현황 ────────────────────────────────────── */
+function assetDetailHTML(){
+  var c = cAll();
+  var h = '';
+  h += '<div class="fin-toolbar"><span class="k">자산 <b>'+DBV.assets.length+'</b>개 · 합계 <b>'+wonOr(c.net)+'</b></span>'
+    + '<span style="flex:1 1 auto"></span>'
+    + '<button type="button" class="btn sm" data-act="csv-assets">CSV</button>'
+    + '<button type="button" class="btn primary sm" data-act="asset-add"><svg class="ic sm"><use href="#i-plus"/></svg>자산 추가</button></div>';
+  ['seongsu','hyejin','joint'].forEach(function(o){
+    var arr = DBV.assets.filter(function(a){ return a.owner===o; }).sort(byOrder);
+    if(!arr.length) return;
+    h += '<div class="fintro" style="margin-top:6px"><span class="k">'+ownerName(o)+' · <b>'+arr.length+'</b>개</span>'
+      + '<span class="chip">'+wonOr(sumNums(arr.map(function(a){ return a.amount; })))+'</span></div>';
+    h += '<div class="card" style="margin-bottom:12px"><div class="card-b" style="padding-top:4px">';
+    arr.forEach(function(a){
+      var tags = [tag(a.cat,'line')]
+        .concat(a.liquid==='no' ? [tag('현금화 어려움','warn')] : [tag('현금화 가능','ok')])
+        .concat(a.inst ? ['<span>'+esc(a.inst)+'</span>'] : [])
+        .concat(a.maturity ? [tag('만기 '+dShort(a.maturity),'line')] : [])
+        .concat(a.memo ? ['<span>'+esc(a.memo)+'</span>'] : []);
+      h += vrow({id:a.id, dot:ownerCls(a.owner), editAct:'asset-edit', delAct:'asset-del',
+        title: esc(a.name), tags: tags, amt: fmt(a.amount), amtNote:'원'});
+    });
+    h += '</div></div>';
+  });
+  if(!DBV.assets.length){
+    h += '<div class="card"><div class="card-b"><div class="empty">등록된 자산이 없어요.<br><b>자산 추가</b>로 통장·예금·투자·청약을 넣어 주세요.</div></div></div>';
+  }
+  /* 분류별 구성 */
+  var byCat = catSums(DBV.assets, 'cat', 'amount');
+  var keys = Object.keys(byCat).sort(function(a,b){ return byCat[b]-byCat[a]; });
+  if(keys.length){
+    h += '<div class="card"><div class="card-h"><h2>분류별 자산 구성</h2><span class="card-sub">'+wonOr(c.net)+'</span></div><div class="card-b">';
+    var max = byCat[keys[0]];
+    keys.forEach(function(k){
+      var w = max>0 ? Math.round(byCat[k]/max*100) : 0;
+      h += '<div class="cfr"><span class="l">'+esc(k)+'</span><div class="cfb"><i style="width:'+w+'%"></i></div>'
+        + '<span class="v">'+fmt(byCat[k])+'</span></div>';
+    });
+    h += '</div></div>';
+  }
+  return h;
+}
+
+/* ── 주거자산 및 대출 ─────────────────────────────────── */
+function assetHousingHTML(){
+  var hi = housingInfo();
+  var hs = hi.hs;
+  var d = daysTo(hs.endDate);
+  var h = '';
+  h += '<div class="card" style="margin-bottom:14px"><div class="card-h"><h2>주거</h2>'
+    + '<span class="card-sub">'+esc(hs.address||'거주지 미등록')+'</span>'
+    + '<button type="button" class="iconbtn xs" data-act="hs-edit" aria-label="주거 정보 수정" title="수정"><svg class="ic"><use href="#i-edit"/></svg></button>'
+    + '</div><div class="card-b">'
+    + '<div class="sumgrid">'
+    + '<div><span class="lb">전세보증금</span><span class="v">'+fmt(hs.deposit)+'</span></div>'
+    + '<div><span class="lb">전세대출</span><span class="v" style="color:var(--danger)">'+fmt(hi.debtT)+'</span></div>'
+    + '<div><span class="lb">자기자금</span><span class="v" style="color:var(--ok)">'+fmt(hi.self)+'</span></div>'
+    + '</div>'
+    + '<dl style="margin-top:10px">'
+    + '<div class="kv"><dt>대출 비율</dt><dd>'+(hi.ratio==null?'—':hi.ratio+'%')+'</dd></div>'
+    + '<div class="kv"><dt>월 전세대출 이자</dt><dd>'+wonOr(hi.intT)+'</dd></div>'
+    + '<div class="kv"><dt>연 전세대출 이자</dt><dd>'+wonOr(hi.intT*12)+'</dd></div>'
+    + '<div class="kv"><dt>월 주거 고정비</dt><dd>'+wonOr(hi.fixed)+'</dd></div>'
+    + '<div class="kv"><dt>연 주거 고정비</dt><dd>'+wonOr(hi.fixed*12)+'</dd></div>'
+    + '<div class="kv"><dt>계약 · 대출 만기</dt><dd>'+(hs.endDate?esc(mdw(hs.endDate))+(d!=null?' · '+dLabel(d):''):'—')+'</dd></div>'
+    + '</dl>'
+    + (hi.expected!=null && hi.self!=null && hi.expected!==hi.self
+        ? '<p class="note" style="color:var(--danger);margin-top:8px">보증금 '+fmt(hs.deposit)+'원 − 대출 '+fmt(hi.debtT)+'원 = '+fmt(hi.expected)+'원인데, 자기자금 자산 항목은 '+fmt(hi.self)+'원이에요. 상세 자산에서 맞춰 주세요.</p>'
+        : '<p class="note" style="margin-top:8px">순자산에는 <b>자기자금 자산 항목('+wonOr(hi.self)+')</b>이 들어가 있어요. 보증금 2억 5,000만원을 자산으로 또 더하지 않아 중복 계산이 없어요.</p>')
+    + '</div></div>';
+
+  h += '<div class="card" style="margin-bottom:14px"><div class="taskhead"><h2>대출</h2>'
+    + '<span class="chip line">합계 '+wonOr(hi.debtT)+'</span><div class="sp"></div>'
+    + '<button type="button" class="btn primary sm" data-act="loan-add"><svg class="ic sm"><use href="#i-plus"/></svg>대출 추가</button></div>'
+    + '<div class="card-b">';
+  if(!hi.loans.length) h += '<div class="empty" style="padding:14px 0">등록된 대출이 없어요.</div>';
+  hi.loans.forEach(function(l){
+    h += vrow({id:l.id, dot:ownerCls(l.owner), editAct:'loan-edit', delAct:'loan-del',
+      title: esc(l.name),
+      tags: [tag('잔액 '+fmt(l.balance)+'원','line')]
+        .concat(l.rate!=null?[tag('연 '+l.rate+'%','line')]:[])
+        .concat(l.monthly!=null?[tag('월 이자 '+fmt(l.monthly)+'원','line')]:[])
+        .concat(l.org?['<span>'+esc(l.org)+'</span>']:[])
+        .concat(l.maturity?[tag('만기 '+dShort(l.maturity),'warn')]:[]),
+      amt: fmt(l.monthly), amtCls:'debt', amtNote:'원/월'});
+  });
+  h += '<p class="note" style="margin-top:10px">월 이자는 실제 납부액 기준이에요(잔액 × 금리 ÷ 12와 조금 다를 수 있어요). 대출 금액은 암호화되어 저장되고, 예전 재정목표 장부의 대출 항목에서 옮겨 왔어요.</p>';
+  h += '</div></div>';
+
+  var ret = DBV.move ? DBV.move.depositReturn : null;
+  h += '<div class="card"><div class="card-h"><h2>보증금 반환 예정</h2><span class="card-sub">수입 아님</span></div><div class="card-b">'
+    + '<div class="sumgrid">'
+    + '<div><span class="lb">반환 예정액</span><span class="v">'+fmt(ret)+'</span></div>'
+    + '<div><span class="lb">반환 시점</span><span class="v">'+(hs.endDate?dShort(hs.endDate):'—')+'</span></div>'
+    + '<div><span class="lb">대출 상환 후</span><span class="v">'+fmt(ret!=null?ret-hi.debtT:null)+'</span></div>'
+    + '</div>'
+    + '<p class="note" style="margin-top:9px">반환 예정액은 <b>이사 일정과 연결된 기록</b>이에요. 새 수입이나 자산으로 다시 더하지 않아요.</p>'
+    + '</div></div>';
+  return h;
+}
+
+/* ── 저축·재정목표 ────────────────────────────────────── */
+function assetSavingHTML(){
+  var m = ymNow(), c = cAll(m);
+  var h = '';
+  h += '<div class="flowstrip">'
+    + flowBox('월 저축·투자', c.savT, 's')
+    + flowBox('연 예정 납입', c.savT*12, 's')
+    + flowBox('월 가용자금', c.available, 'ok')
+    + flowBox('연 예상 저축 여력', c.available*12, 'ok')
+    + '</div>';
+  h += '<div class="card" style="margin-bottom:14px"><div class="taskhead"><h2>저축·투자 납입계획</h2>'
+    + '<span class="chip line">'+wonOr(c.savT)+'</span><div class="sp"></div>'
+    + '<button type="button" class="btn primary sm" data-act="sv-add"><svg class="ic sm"><use href="#i-plus"/></svg>저축 추가</button></div>'
+    + '<div class="card-b">';
+  if(!c.sav.length) h += '<div class="empty" style="padding:14px 0">등록된 납입 계획이 없어요.</div>';
+  ['seongsu','hyejin','joint'].forEach(function(o){
+    var arr = c.sav.filter(function(f){ return f.owner===o; });
+    if(!arr.length) return;
+    h += '<div class="fintro" style="margin-top:8px"><span class="k">'+ownerName(o)+' · <b>'+arr.length+'</b>항목</span>'
+      + '<span class="chip">'+wonOr(sumNums(arr.map(function(f){ return f.amount; })))+'</span></div>';
+    arr.forEach(function(s){
+      h += vrow({id:s.id, dot:ownerCls(s.owner), editAct:'sv-edit', delAct:'sv-del', title: esc(s.name),
+        tags: [tag('반복 납입','line'), tag('연 '+(s.amount?fmt(s.amount*12):'—')+'원','line')],
+        amt: fmt(s.amount), amtNote:'원'});
+    });
+  });
+  h += '</div></div>';
+  h += '<div id="finLegacyBox" style="margin-top:18px"></div>';
+  return h;
+}
+
+/* ── 결산 ─────────────────────────────────────────────── */
+function assetCloseHTML(){
+  var y = S.closeY || Number(TODAY.slice(0,4));
+  var h = '';
+  h += '<div class="fin-toolbar">'
+    + '<button type="button" class="iconbtn xs" data-act="close-prev" aria-label="지난해"><svg class="ic"><use href="#i-left"/></svg></button>'
+    + '<span class="k"><b>'+y+'년</b> 월별 결산</span>'
+    + '<button type="button" class="iconbtn xs" data-act="close-next" aria-label="다음해"><svg class="ic"><use href="#i-right"/></svg></button>'
+    + '<button type="button" class="btn sm ghost" data-act="close-now" style="min-height:26px;font-size:11px;padding:0 8px">올해</button>'
+    + '<span style="flex:1 1 auto"></span>'
+    + '<button type="button" class="btn sm" data-act="csv-year">연간 CSV</button>'
+    + '</div>';
+
+  var tot = {i:0,f:0,v:0,s:0,l:0}, rows = '';
+  var cur = ymNow(), start = DBV.settings.startMonth || cur;
+  for(var m=1;m<=12;m++){
+    var ym = y+'-'+(m<10?'0':'')+m;
+    var noData = ym < start, future = ym > cur;
+    var sn = snapshotOf(ym), c = cAll(ym);
+    var inc = sn ? (sn.income||0) : c.incT;
+    var fix = sn ? (sn.fixed||0) : c.fixT;
+    var vv  = sn ? (sn.variable||0) : c.varT;
+    var sav = sn ? (sn.saving||0) : c.savT;
+    var left = inc - fix - vv - sav;
+    var netd = inc - fix - vv;
+    if(!noData && !future){ tot.i+=inc; tot.f+=fix; tot.v+=vv; tot.s+=sav; tot.l+=left; }
+    var isNow = ym===cur;
+    var cell = noData ? '—' : null;
+    rows += '<tr class="'+(isNow?'now':'')+'">'
+      + '<td>'+m+'월'+(future?'<span class="chip line" style="margin-left:4px">예정</span>':'')+(sn?'<span class="chip brand" style="margin-left:4px">마감</span>':'')+'</td>'
+      + '<td>'+(cell||fmt(inc))+'</td><td>'+(cell||fmt(fix))+'</td><td>'+(cell||fmt(vv))+'</td><td>'+(cell||fmt(sav))+'</td>'
+      + '<td>'+(cell||fmt(left))+'</td><td>'+(cell||fmt(netd))+'</td>'
+      + '<td>'+(noData||future ? '' : (sn?'<span class="muted">—</span>':'<button type="button" class="btn sm ghost" data-act="close-month" data-m="'+ym+'" style="min-height:24px;font-size:10.5px;padding:0 6px">마감</button>'))+'</td>'
+      + '</tr>';
+  }
+  h += '<div class="card" style="margin-bottom:14px"><div class="card-h"><h2>월별 수입 · 지출 · 저축</h2>'
+    + '<span class="card-sub">'+y+'년 합계 '+fmt(tot.i)+'원 수입</span></div><div class="card-b">'
+    + '<div class="mtable-wrap"><table class="mtable"><thead><tr>'
+    + '<th>월</th><th>수입</th><th>고정지출</th><th>변동지출</th><th>저축·투자</th><th>실제 잔여</th><th>순자산Δ</th><th>마감</th>'
+    + '</tr></thead><tbody>'+rows+'</tbody></table></div>'
+    + '<div class="sumgrid" style="margin-top:10px">'
+    + '<div><span class="lb">수입 합계</span><span class="v">'+fmt(tot.i)+'</span></div>'
+    + '<div><span class="lb">고정지출</span><span class="v">'+fmt(tot.f)+'</span></div>'
+    + '<div><span class="lb">변동지출</span><span class="v">'+fmt(tot.v)+'</span></div>'
+    + '</div>'
+    + '<p class="note" style="margin-top:8px"><b>순자산Δ</b>는 수입 − 고정 − 변동(남은 현금)이에요. 저축·투자로 넣은 금액은 순자산을 줄이지 않으니 <b>실제 잔여</b>와 구분해 보세요. 마감한 달은 그 시점 숫자로 고정돼요.</p>'
+    + '</div></div>';
+
+  h += '<div class="card" style="margin-bottom:14px"><div class="card-h"><h2>연간 예상 vs 실제</h2>'
+    + '<span class="card-sub">'+y+'년</span></div><div class="card-b">'
+    + annualCompareHTML(y) + '</div></div>';
+
+  h += '<div class="card" style="margin-bottom:14px"><div class="card-h"><h2>카테고리별 지출 비중</h2>'
+    + '<span class="card-sub">'+esc(ymShort(S.cashMonth||cur))+'</span></div><div class="card-b">'
+    + catBarsHTML(S.cashMonth||cur) + '</div></div>';
+
+  var all = (DBV.audit||[]).slice(0, 60);
+  h += '<div class="card"><div class="card-h"><h2>수정 이력</h2><span class="card-sub">최근 '+all.length+'건</span></div><div class="card-b">';
+  if(!all.length) h += '<div class="empty" style="padding:14px 0">아직 수정 이력이 없어요.</div>';
+  all.forEach(function(a){
+    var bf = a.before && a.before.amount!=null ? ' · '+fmt(a.before.amount)+'→' : '';
+    var af = a.after && a.after.amount!=null ? fmt(a.after.amount) : '';
+    h += '<div class="audrow"><span class="w">'+esc(who(a.by))+'</span>'
+      + '<span class="d">'+esc(colLabel(a.col))+' '+esc(a.act==='add'?'추가':a.act==='del'?'삭제':'수정')+' · '+esc(a.name||'')+(bf||af?' ('+(bf||'→ ')+af+')':'')+'</span>'
+      + '<span class="t">'+esc(mdShort(a.at))+'</span></div>';
+  });
+  h += '</div></div>';
+  return h;
+}
+function annualCompareHTML(y){
+  var cur = ymNow(), start = DBV.settings.startMonth || cur;
+  var c = cAll(cur);
+  var act = {inc:0, fix:0, vv:0, sav:0, avail:0}, mon = 0;
+  var fixedAny = false;
+  for(var i=1;i<=12;i++){
+    var ym = y+'-'+(i<10?'0':'')+i;
+    if(ym < start || ym > cur) continue;
+    mon++;
+    var sn = snapshotOf(ym), cc = cAll(ym);
+    var fix = sn ? (sn.fixed||0) : (cc.fixActual || cc.fixT);
+    if(!sn && cc.fixAny) fixedAny = true;
+    act.inc += sn ? (sn.income||0) : cc.incT;
+    act.fix += fix;
+    act.vv  += sn ? (sn.variable||0) : cc.varT;
+    act.sav += sn ? (sn.saving||0) : cc.savT;
+    act.avail += (sn ? (sn.income||0) : cc.incT) - fix - (sn ? (sn.saving||0) : cc.savT);
+  }
+  var exp = {inc:c.incT*12, fix:c.fixT*12, sav:c.savT*12, avail:c.available*12};
+  var h = '<div class="mtable-wrap"><table class="mtable"><thead><tr><th>구분</th><th>연간 예상 (12개월 동일)</th><th>실제 기록 ('+mon+'개월)</th></tr></thead><tbody>'
+    + '<tr><td>실수령 수입</td><td>'+fmt(exp.inc)+'</td><td>'+fmt(act.inc)+'</td></tr>'
+    + '<tr><td>소비성 고정지출</td><td>'+fmt(exp.fix)+'</td><td>'+fmt(act.fix)+(fixedAny?'':' <span class="muted">(예상액 기준)</span>')+'</td></tr>'
+    + '<tr><td>변동지출</td><td>—</td><td>'+fmt(act.vv)+'</td></tr>'
+    + '<tr><td>예정 저축·투자</td><td>'+fmt(exp.sav)+'</td><td>'+fmt(act.sav)+'</td></tr>'
+    + '<tr><td>변동지출 전 가용자금</td><td>'+fmt(exp.avail)+'</td><td>'+fmt(act.avail)+'</td></tr>'
+    + '</tbody></table></div>'
+    + '<p class="note" style="margin-top:8px">예상치는 <b>지금 금액이 12개월 그대로</b>라고 가정한 계획값이에요. 실제는 가계부를 시작한 '+esc(start)+'부터 이번 달까지 기록으로 세요.</p>';
+  return h;
+}
+
+/* ═════════════════════════════════════════════════════════
+   11-C. 이사계획 화면
+   ═════════════════════════════════════════════════════════ */
+function renderMove(){
+  var pane = $('#tab-move');
+  if(!pane) return;
+  var mv = DBV.move || normMove({});
+  var hi = housingInfo();
+  var d = daysTo(mv.target);
+  var h = '';
+  h += '<div class="page-head"><div><h1>이사계획</h1>'
+     + '<div class="sub">목표 이사일 '+esc(mv.target?fullD(mv.target):'미설정')+' · 청약·주거지원을 한 장에</div></div>'
+     + '<div class="acts"><button type="button" class="btn primary sm" data-act="mv-app-add"><svg class="ic sm"><use href="#i-plus"/></svg>청약 추가</button></div></div>';
+
+  h += '<div class="card" style="margin-bottom:14px"><div class="card-b">'
+    + '<div class="ddhero">'
+    +   '<div><div class="ddnum">'+(d==null?'—':dLabel(d))+'</div>'
+    +   '<div class="dim" style="margin-top:4px">'+esc(mv.target?fullD(mv.target):'목표일을 넣어 주세요')+'</div></div>'
+    +   '<div class="mvbox">'
+    +     '<div class="flowbox"><span class="lb">현재 전세 자기자금</span><span class="v" style="color:var(--ok)">'+fmt(hi.self)+'원</span></div>'
+    +     '<div class="flowbox"><span class="lb">추가 이사자금 예상</span><span class="v" style="color:var(--brand)">'+fmt(mv.extraFund)+'원</span>'
+    +       '<span class="lb" style="color:var(--muted);font-weight:700;margin-top:2px">목표·전망치 (자산 미포함)</span></div>'
+    +     '<div class="flowbox"><span class="lb">기존 대출잔액</span><span class="v" style="color:var(--danger)">'+fmt(hi.debtT)+'원</span></div>'
+    +   '</div>'
+    + '</div>'
+    + '<p class="note" style="margin-top:10px">추가 이사자금은 <b>계획값</b>이에요. 지금 보유자산에 더하지 않아요. 이사 후 확보 자기자금 예상은 '+wonOr(sumNums([hi.self, mv.extraFund]))+'이에요.</p>'
+    + '<div class="fin-toolbar" style="margin-top:8px"><button type="button" class="btn sm" data-act="mv-edit">이사 조건 수정</button></div>'
+    + '</div></div>';
+
+  /* 신청 현황 */
+  var apps = mv.applications.slice().sort(function(a,b){ return String(b.appliedAt).localeCompare(String(a.appliedAt)); });
+  h += '<div class="card" style="margin-bottom:14px"><div class="taskhead"><h2>신청한 청약·주거지원</h2>'
+    + '<span class="chip line">'+apps.length+'건</span><div class="sp"></div>'
+    + '<button type="button" class="btn sm" data-act="mv-app-add">+ 추가</button></div><div class="card-b">';
+  if(!apps.length) h += '<div class="empty" style="padding:14px 0">신청한 청약이 없어요.</div>';
+  apps.forEach(function(a){
+    var showDoc = a.org==='SH' || a.docSent;
+    var doc = !showDoc ? '' : (a.docSent
+      ? '<span class="chip ok">등기 서류 발송 확인</span>'
+      : '<span class="chip warn">등기 서류 발송 확인 전</span>');
+    h += '<div class="rec" style="margin-bottom:9px">'
+      + '<div class="rec-top"><span class="rec-name">'+esc(a.name)+'</span>'
+      +   tag(a.org,'brand') + tag(a.status, a.status==='당첨'?'ok':'line')
+      + '</div>'
+      + '<div class="rec-line">신청일 '+esc(a.appliedAt?mdw(a.appliedAt):'—')
+      +   (a.period?' · 신청기간 '+esc(a.period):'')
+      +   (a.announceAt?' · 발표 '+esc(md(a.announceAt)):'')
+      +   (a.moveIn?' · 입주 '+esc(a.moveIn):'')+'</div>'
+      + ((a.deposit!=null||a.rent!=null) ? '<div class="rec-line">'+(a.deposit!=null?'보증금 '+fmt(a.deposit)+'원 ':'')+(a.rent!=null?'월세 '+fmt(a.rent)+'원':'')+'</div>' : '')
+      + (a.memo?'<div class="rec-memo">'+esc(a.memo)+'</div>':'')
+      + '<div class="rec-foot">'+doc
+      +   '<span class="when">'+esc(a.qualify?('자격: '+a.qualify):'')+'</span>'
+      +   '<span class="acts">'
+      +     (showDoc ? '<button type="button" class="lk" data-act="mv-app-doc" data-id="'+esc(a.id)+'">'+(a.docSent?'발송 취소':'발송 확인')+'</button>' : '')
+      +     (a.url?'<a class="lk" href="'+esc(a.url)+'" target="_blank" rel="noopener noreferrer">공고</a>':'')
+      +     '<button type="button" class="lk" data-act="mv-app-edit" data-id="'+esc(a.id)+'">고치기</button>'
+      +     '<button type="button" class="lk danger" data-act="mv-app-del" data-id="'+esc(a.id)+'">삭제</button>'
+      +   '</span></div>'
+      + '</div>';
+  });
+  h += '<p class="note" style="margin-top:6px">SH 등기 서류는 <b>실제 발송 여부를 확인하기 전까지</b> 따로 표시해 두었어요. 보낸 게 확인되면 <b>발송 확인</b>을 눌러 주세요.</p>';
+  h += '</div></div>';
+
+  /* 추가 검토 대상 */
+  var cands = mv.candidates.slice().sort(byOrder);
+  h += '<div class="card" style="margin-bottom:14px"><div class="taskhead"><h2>앞으로 신청할 공고 (검토 대상)</h2>'
+    + '<span class="chip line">'+cands.length+'종</span><div class="sp"></div>'
+    + '<button type="button" class="btn sm" data-act="mv-cand-add">+ 추가</button></div><div class="card-b">';
+  if(!cands.length) h += '<div class="empty" style="padding:14px 0">검토 대상이 없어요.</div>';
+  cands.forEach(function(c){
+    h += '<div class="frow clickrow" data-id="'+esc(c.id)+'" data-act="mv-cand-edit" role="button" tabindex="0">'
+      + '<span class="dot joint" style="margin-left:5px"></span>'
+      + '<div class="nm">'+esc(c.name)+'<div class="tagline">'+tag(c.org,'line')+tag(c.status, c.status==='제외'?'line':(c.status==='신청 완료'?'ok':'warn'))
+      + (c.when?'<span>'+esc(c.when)+'</span>':'')+(c.memo?'<span>'+esc(c.memo)+'</span>':'')+'</div></div>'
+      + '<div class="amt">'+(c.url?'<a class="lk" href="'+esc(c.url)+'" target="_blank" rel="noopener noreferrer" data-act="noop">공고</a>':'')+'</div>'
+      + '<div class="fdel">'+dBtn('mv-cand-del','')+'</div></div>';
+  });
+  h += '</div></div>';
+
+  /* 선호 조건 */
+  var prefs = mv.prefs.slice().sort(byOrder);
+  h += '<div class="card" style="margin-bottom:14px"><div class="taskhead"><h2>부부 주택 선호 조건</h2>'
+    + '<span class="chip line">'+prefs.filter(function(p){ return p.on; }).length+'개 적용</span><div class="sp"></div>'
+    + '<button type="button" class="btn sm" data-act="mv-pref-add">+ 추가</button></div><div class="card-b">';
+  if(!prefs.length) h += '<div class="empty" style="padding:14px 0">선호 조건을 넣어 두면 공고를 고를 때 기준이 돼요.</div>';
+  prefs.forEach(function(p){
+    h += '<div class="prefrow'+(p.on?'':' off')+'">'
+      + '<button type="button" class="chk" data-act="mv-pref-toggle" data-id="'+esc(p.id)+'" aria-pressed="'+(p.on?'true':'false')+'" aria-label="조건 적용 여부"><svg class="ic"><use href="#i-check"/></svg></button>'
+      + '<span class="t" data-act="mv-pref-edit" data-id="'+esc(p.id)+'" role="button" tabindex="0">'+esc(p.text)+'</span>'
+      + dBtn('mv-pref-del','data-id="'+esc(p.id)+'"')
+      + '</div>';
+  });
+  h += '</div></div>';
+
+  /* 일정 */
+  var tl = moveTimeline(mv);
+  h += '<div class="card"><div class="card-h"><h2>당첨 · 서류 제출 일정</h2><span class="card-sub">'+tl.length+'개</span></div><div class="card-b">';
+  if(!tl.length) h += '<div class="empty" style="padding:14px 0">신청일에 발표일·서류 제출일을 넣으면 여기에 일정이 모여요.</div>';
+  else {
+    tl.slice(0,12).forEach(function(t){
+      var n = daysTo(t.d);
+      h += '<div class="frow"><span class="dot '+(n!=null&&n<=7?'h':'joint')+'" style="margin-left:5px"></span>'
+        + '<div class="nm">'+esc(t.t)+'<div class="tagline">'+tag(t.k,'line')+'</div></div>'
+        + '<div class="amt">'+esc(md(t.d))+(n!=null?'<small>'+dLabel(n)+'</small>':'')+'</div>'
+        + '<div class="fdel"></div></div>';
+    });
+  }
+  h += '</div></div>';
+  pane.innerHTML = h;
+}
+function moveTimeline(mv){
+  var out = [];
+  (mv.applications||[]).forEach(function(a){
+    if(a.appliedAt) out.push({d:a.appliedAt, k:'신청', t:a.name});
+    if(a.docDue) out.push({d:a.docDue, k:'서류 제출', t:a.name});
+    if(a.announceAt) out.push({d:a.announceAt, k:'발표', t:a.name});
+    if(a.moveIn) out.push({d:a.moveIn+'-01', k:'입주 예정', t:a.name});
+  });
+  out.sort(function(x,y){ return String(x.d).localeCompare(String(y.d)); });
+  var fut = out.filter(function(x){ var n = daysTo(x.d); return n!=null && n>=0; });
+  var past = out.filter(function(x){ var n = daysTo(x.d); return n!=null && n<0; });
+  return fut.concat(past.reverse());
+}
+
+/* ═════════════════════════════════════════════════════════
+   11-D. 입력 폼
+   ═════════════════════════════════════════════════════════ */
+function findAsset(id){ return DBV.assets.filter(function(x){ return x.id===id; })[0] || null; }
+function findIncome(id){ return DBV.income.filter(function(x){ return x.id===id; })[0] || null; }
+function findFixed(id){ return DBV.fixed.filter(function(x){ return x.id===id; })[0] || null; }
+function findSaving(id){ return DBV.saving.filter(function(x){ return x.id===id; })[0] || null; }
+function findVariable(id){ return DBV.variable.filter(function(x){ return x.id===id; })[0] || null; }
+function findApp(id){ return (DBV.move.applications||[]).filter(function(x){ return x.id===id; })[0] || null; }
+function findCand(id){ return (DBV.move.candidates||[]).filter(function(x){ return x.id===id; })[0] || null; }
+function findPref(id){ return (DBV.move.prefs||[]).filter(function(x){ return x.id===id; })[0] || null; }
+function nextOrder(arr){ var o = 0; (arr||[]).forEach(function(x){ o = Math.max(o, Number(x.order)||0); }); return o+1; }
+function ownerSel(cur){
+  return [['seongsu','성수핑'],['hyejin','혜진'],['joint','공동']].map(function(x){
+    return '<option value="'+x[0]+'"'+(x[0]===cur?' selected':'')+'>'+x[1]+'</option>';
+  }).join('');
+}
+function ownerField(cur){ return fld('소유자', '<select name="owner">'+ownerSel(cur)+'</select>'); }
+function monthInput(name, value){ return '<input type="month" name="'+name+'" value="'+esc(value||'')+'">'; }
+function switchHTML(name, on, text){
+  return '<label class="switch"><input type="checkbox" name="'+name+'"'+(on?' checked':'')+'> '+esc(text)+'</label>';
+}
+
+function openAssetForm(id){
+  var a = id ? findAsset(id) : null;
+  if(id && !a) return;
+  var isNew = !a;
+  var body = '<div class="fld-set">' + ownerField(a?a.owner:S.author)
+    + fld('분류', sel('cat', ASSET_CATS.map(function(c){ return [c,c]; }), a?a.cat:'현금'))
+    + '</div>'
+    + fld('항목명', input('name', a?a.name:'', '예: 파킹통장', 'maxlength="60" required'))
+    + fld('금액 (원)', input('amount', a?a.amount:'', '0', 'inputmode="numeric"'))
+    + '<div class="fld-set">'
+    + fld('현금화', sel('liquid', [['yes','가능'],['no','어려움']], a?a.liquid:'yes'))
+    + fld('금융기관', input('inst', a?a.inst:'', '예: 신한은행', 'maxlength="40"'))
+    + '</div>'
+    + fld('만기일', dateInput('maturity', a?a.maturity:''), '정기예금·청약처럼 만기가 있으면 넣어 주세요.')
+    + fld('메모', input('memo', a?a.memo:'', '예: 6개월 정기예금 · 부모님 지원금 포함', 'maxlength="200"'))
+    + '<p class="formnote">저장하면 부부 합산 순자산과 모든 합계가 바로 다시 계산돼요.</p>';
+  openSheet({
+    title: isNew ? '자산 추가' : '자산 수정', mode: isNew ? 'new' : 'edit',
+    sub: isNew ? '통장·예금·투자·청약을 항목별로 넣어 주세요' : (a.name||''),
+    body: body, submit: isNew ? '추가' : '저장',
+    extra: isNew ? '' : '<button type="button" class="btn danger" data-modal="del">삭제</button>',
+    onSubmit: function(form){
+      var v = vals(form);
+      if(!String(v.name||'').trim()){ sheetError('항목명을 넣어 주세요.'); return false; }
+      var amount = toNum(v.amount);
+      if(amount==null){ sheetError('금액을 넣어 주세요.'); return false; }
+      var now = Date.now();
+      var item = {
+        id: a?a.id:vId('as'), owner: isOwnerSel(v.owner), name: String(v.name).trim(),
+        cat: ASSET_CATS.indexOf(v.cat)>=0?v.cat:'현금', amount: amount,
+        liquid: v.liquid==='no'?'no':'yes', inst: String(v.inst||'').trim(),
+        maturity: v.maturity||'', memo: String(v.memo||'').trim(),
+        order: a?a.order:nextOrder(DBV.assets),
+        createdAt: a?a.createdAt:now, updatedAt: now
+      };
+      saveVaultItem('assets', normAsset(item), isNew?'add':'edit', a||null);
+      closeSheet(); renderAll(); toast(isNew?'자산을 추가했어요':'수정했어요');
+      return true;
+    }
+  });
+  bindDel(id, function(){ removeVaultItem('assets', a.id, a.name, a); toast('자산을 삭제했어요'); });
+}
+function isOwnerSel(v){ return ownerOK(v) ? v : 'hyejin'; }
+function bindDel(id, fn){
+  if(!id) return;
+  var modalRoot = $('#modalRoot');
+  if(!modalRoot) return;
+  var btn = modalRoot.querySelector('[data-modal="del"]');
+  if(!btn) return;
+  btn.addEventListener('click', function(){
+    closeSheet();
+    confirmDelete('이 항목을 삭제할까요?', '삭제하면 합계가 바로 다시 계산돼요. 되돌리려면 백업에서 복구할 수 있어요.', fn);
+  });
+}
+
+function openIncomeForm(id){
+  var x = id ? findIncome(id) : null;
+  if(id && !x) return;
+  var isNew = !x;
+  var body = '<div class="fld-set">' + ownerField(x?x.owner:S.author)
+    + fld('종류', sel('kind', INC_KINDS.map(function(k){ return [k,k]; }), x?x.kind:'급여'))
+    + '</div>'
+    + fld('항목명', input('name', x?x.name:'', '예: 급여 · 성과급 · 부업 수입', 'maxlength="50" required'))
+    + fld('월 금액 (원)', input('amount', x?x.amount:'', '0', 'inputmode="numeric"'))
+    + '<div class="fld-set">'
+    + fld('적용 시작월', monthInput('from', x?x.from:DBV.settings.startMonth))
+    + fld('사용', sel('on', [['1','포함'],['0','제외']], x&&x.on===false?'0':'1'))
+    + '</div>'
+    + fld('메모', input('memo', x?x.memo:'', '예: 세후 실수령액', 'maxlength="200"'))
+    + '<p class="formnote">금액을 고치면 월 가용자금과 연간 예상 수입이 함께 다시 계산돼요.</p>';
+  openSheet({
+    title: isNew ? '수입 추가' : '수입 수정', mode: isNew ? 'new' : 'edit',
+    sub: isNew ? '상여금·성과급·부업 수입도 따로 넣을 수 있어요' : (x.name||''),
+    body: body, submit: isNew ? '추가' : '저장',
+    extra: isNew ? '' : '<button type="button" class="btn danger" data-modal="del">삭제</button>',
+    onSubmit: function(form){
+      var v = vals(form);
+      if(!String(v.name||'').trim()){ sheetError('항목명을 넣어 주세요.'); return false; }
+      var now = Date.now();
+      var item = normIncome({
+        id: x?x.id:vId('in'), owner: isOwnerSel(v.owner), name:String(v.name).trim(),
+        kind: v.kind, amount: toNum(v.amount), from: v.from||DBV.settings.startMonth,
+        on: v.on!=='0', memo:String(v.memo||'').trim(),
+        order: x?x.order:nextOrder(DBV.income), createdAt: x?x.createdAt:now, updatedAt: now
+      });
+      saveVaultItem('income', item, isNew?'add':'edit', x||null);
+      closeSheet(); renderAll(); toast(isNew?'수입을 추가했어요':'수정했어요');
+      return true;
+    }
+  });
+  bindDel(id, function(){ removeVaultItem('income', x.id, x.name, x); toast('수입 항목을 삭제했어요'); });
+}
+
+function openFixedForm(id){
+  var f = id ? findFixed(id) : null;
+  if(id && !f) return;
+  var isNew = !f;
+  var m = ymNow();
+  var body = '<div class="fld-set">' + ownerField(f?f.owner:S.author)
+    + fld('카테고리', sel('cat', EXP_CATS.map(function(c){ return [c,c]; }), f?f.cat:'기타'))
+    + '</div>'
+    + fld('항목명', input('name', f?f.name:'', '예: 관리비 · 넷플릭스 · 자동차 보험료', 'maxlength="50" required'))
+    + '<div class="fld-set">'
+    + fld('예상 월 금액 (원)', input('amount', f?f.amount:'', '0', 'inputmode="numeric"'))
+    + fld('이번 달 실제 납부액', input('paidNow', (f&&f.paid&&f.paid[m]!=null)?f.paid[m]:'', '비우면 예상액만', 'inputmode="numeric"'))
+    + '</div>'
+    + '<div class="fld-set">'
+    + fld('적용 시작월', monthInput('from', f?f.from:DBV.settings.startMonth))
+    + fld('사용', sel('on', [['1','포함'],['0','제외']], f&&f.on===false?'0':'1'))
+    + '</div>'
+    + switchHTML('annual', f&&f.annual, '연 단위 비용이에요 (월 환산 예산으로 계산)')
+    + fld('메모', input('memo', f?f.memo:'', '예: 연 93만원 ÷ 12', 'maxlength="200"'))
+    + '<p class="formnote">예상 금액은 매달 자동으로 불러오고, 실제 납부액은 이번 달 기록으로 따로 남겨요.</p>';
+  openSheet({
+    title: isNew ? '고정지출 추가' : '고정지출 수정', mode: isNew ? 'new' : 'edit',
+    sub: isNew ? '매달 나가는 돈을 항목별로 넣어 주세요' : (f.name||''),
+    body: body, submit: isNew ? '추가' : '저장',
+    extra: isNew ? '' : '<button type="button" class="btn danger" data-modal="del">삭제</button>',
+    onSubmit: function(form){
+      var v = vals(form);
+      if(!String(v.name||'').trim()){ sheetError('항목명을 넣어 주세요.'); return false; }
+      var now = Date.now();
+      var paid = f && f.paid ? JSON.parse(JSON.stringify(f.paid)) : {};
+      var pv = toNum(v.paidNow);
+      if(pv==null) delete paid[m]; else paid[m] = pv;
+      var item = normFixed({
+        id: f?f.id:vId('fx'), owner: isOwnerSel(v.owner), cat: v.cat, name: String(v.name).trim(),
+        amount: toNum(v.amount), paid: paid, from: v.from||DBV.settings.startMonth,
+        annual: form.querySelector('[name=annual]').checked, on: v.on!=='0',
+        memo: String(v.memo||'').trim(), order: f?f.order:nextOrder(DBV.fixed),
+        createdAt: f?f.createdAt:now, updatedAt: now
+      });
+      saveVaultItem('fixed', item, isNew?'add':'edit', f||null);
+      closeSheet(); renderAll(); toast(isNew?'고정지출을 추가했어요':'수정했어요');
+      return true;
+    }
+  });
+  bindDel(id, function(){ removeVaultItem('fixed', f.id, f.name, f); toast('고정지출을 삭제했어요'); });
+}
+
+function openSavingForm(id){
+  var s = id ? findSaving(id) : null;
+  if(id && !s) return;
+  var isNew = !s;
+  var body = '<div class="fld-set">' + ownerField(s?s.owner:S.author)
+    + fld('적용 시작월', monthInput('from', s?s.from:DBV.settings.startMonth))
+    + '</div>'
+    + fld('항목명', input('name', s?s.name:'', '예: 청년도약계좌 · 연금저축', 'maxlength="50" required'))
+    + fld('월 납입액 (원)', input('amount', s?s.amount:'', '0', 'inputmode="numeric"'))
+    + switchHTML('on', !(s&&s.on===false), '매달 자동으로 불러오기')
+    + fld('메모', input('memo', s?s.memo:'', '', 'maxlength="200"'))
+    + '<p class="formnote">저축·투자는 소비성 지출과 따로 계산해요. 순자산은 줄지 않아요.</p>';
+  openSheet({
+    title: isNew ? '저축·투자 추가' : '저축·투자 수정', mode: isNew ? 'new' : 'edit',
+    sub: isNew ? '매달 넣는 돈을 항목별로' : (s.name||''),
+    body: body, submit: isNew ? '추가' : '저장',
+    extra: isNew ? '' : '<button type="button" class="btn danger" data-modal="del">삭제</button>',
+    onSubmit: function(form){
+      var v = vals(form);
+      if(!String(v.name||'').trim()){ sheetError('항목명을 넣어 주세요.'); return false; }
+      var now = Date.now();
+      var item = normSaving({
+        id: s?s.id:vId('sv'), owner: isOwnerSel(v.owner), name: String(v.name).trim(),
+        amount: toNum(v.amount), from: v.from||DBV.settings.startMonth,
+        on: form.querySelector('[name=on]').checked, memo: String(v.memo||'').trim(),
+        order: s?s.order:nextOrder(DBV.saving), createdAt: s?s.createdAt:now, updatedAt: now
+      });
+      saveVaultItem('saving', item, isNew?'add':'edit', s||null);
+      closeSheet(); renderAll(); toast(isNew?'저축 항목을 추가했어요':'수정했어요');
+      return true;
+    }
+  });
+  bindDel(id, function(){ removeVaultItem('saving', s.id, s.name, s); toast('저축 항목을 삭제했어요'); });
+}
+
+function openVariableForm(id){
+  var v0 = id ? findVariable(id) : null;
+  if(id && !v0) return;
+  var isNew = !v0;
+  var body = '<div class="fld-set">'
+    + fld('날짜', dateInput('date', v0?v0.date:TODAY))
+    + fld('금액 (원)', input('amount', v0?v0.amount:'', '0', 'inputmode="numeric"'))
+    + '</div>'
+    + '<div class="fld-set">'
+    + fld('카테고리', sel('cat', VAR_CATS.map(function(c){ return [c,c]; }), v0?v0.cat:'식비'))
+    + fld('결제자', '<select name="payer">'+ownerSel(v0?v0.payer:S.author)+'</select>')
+    + '</div>'
+    + fld('메모', input('memo', v0?v0.memo:'', '예: 장보기 · 점심', 'maxlength="120"'))
+    + '<p class="formnote">변동지출은 그 달 실제 잔여자금에서 빠져요.</p>';
+  openSheet({
+    title: isNew ? '변동지출 기록' : '변동지출 수정', mode: isNew ? 'new' : 'edit',
+    sub: isNew ? '식비·외식·쇼핑·여행·경조사·생활용품' : '',
+    body: body, submit: isNew ? '기록' : '저장',
+    extra: isNew ? '' : '<button type="button" class="btn danger" data-modal="del">삭제</button>',
+    onSubmit: function(form){
+      var v = vals(form);
+      var amount = toNum(v.amount);
+      if(amount==null || amount<=0){ sheetError('금액을 0보다 크게 넣어 주세요.'); return false; }
+      var now = Date.now();
+      var item = normVariable({
+        id: v0?v0.id:vId('va'), date: v.date||TODAY, amount: amount, cat: v.cat,
+        payer: isOwnerSel(v.payer), memo: String(v.memo||'').trim(),
+        createdAt: v0?v0.createdAt:now, updatedAt: now
+      });
+      saveVaultItem('variable', item, isNew?'add':'edit', v0||null);
+      closeSheet(); renderAll(); toast(isNew?'변동지출을 기록했어요':'수정했어요');
+      return true;
+    }
+  });
+  bindDel(id, function(){ removeVaultItem('variable', v0.id, v0.memo||v0.cat, v0); toast('기록을 삭제했어요'); });
+}
+
+function openLoanForm(id){
+  var l = id ? findLoan(id) : null;
+  if(id && !l) return;
+  var isNew = !l;
+  var body = '<div class="fld-set">' + ownerField(l?l.owner:'seongsu')
+    + fld('금융기관', input('org', l?l.org:'', '예: 신한은행', 'maxlength="40"'))
+    + '</div>'
+    + fld('대출명', input('name', l?l.name:'', '예: 신한 중기청 전세대출', 'maxlength="60" required'))
+    + '<div class="fld-set">'
+    + fld('잔액 (원)', input('balance', l?l.balance:'', '0', 'inputmode="numeric"'))
+    + fld('금리 (연 %)', input('rate', l?l.rate:'', '0.0', 'inputmode="decimal"'))
+    + '</div>'
+    + '<div class="fld-set">'
+    + fld('월 이자 (원)', input('monthly', l?l.monthly:'', '0', 'inputmode="numeric"'))
+    + fld('만기일', dateInput('maturity', l?l.maturity:''))
+    + '</div>'
+    + fld('메모', input('memo', l?l.memo:'', '', 'maxlength="200"'))
+    + '<p class="formnote">월 이자는 실제 납부액을 넣어 주세요. 잔액 × 금리 ÷ 12와 조금 다를 수 있어요.</p>';
+  openSheet({
+    title: isNew ? '대출 추가' : '대출 수정', mode: isNew ? 'new' : 'edit',
+    sub: isNew ? '전세대출·신용대출을 넣으면 총 대출잔액에 반영돼요' : (l.name||''),
+    body: body, submit: isNew ? '추가' : '저장',
+    extra: isNew ? '' : '<button type="button" class="btn danger" data-modal="del">삭제</button>',
+    onSubmit: function(form){
+      var v = vals(form);
+      if(!String(v.name||'').trim()){ sheetError('대출명을 넣어 주세요.'); return false; }
+      var now = Date.now();
+      var item = normLoan({
+        id: l?l.id:vId('ln'), owner: isOwnerSel(v.owner), org: String(v.org||'').trim(),
+        name: String(v.name).trim(), balance: toNum(v.balance), rate: rateNum(v.rate),
+        monthly: toNum(v.monthly), maturity: v.maturity||'', memo: String(v.memo||'').trim(),
+        order: l?l.order:nextOrder(DBV.loans), createdAt: l?l.createdAt:now, updatedAt: now
+      });
+      saveVaultItem('loans', item, isNew?'add':'edit', l||null);
+      closeSheet(); renderAll(); toast(isNew?'대출을 추가했어요':'수정했어요');
+      return true;
+    }
+  });
+  bindDel(id, function(){ removeVaultItem('loans', l.id, l.name, l); toast('대출을 삭제했어요'); });
+}
+
+function openHousingForm(){
+  var hs = DBV.housing || normHousing({});
+  var body = fld('거주지', input('address', hs.address, '예: 서울 관악구', 'maxlength="80"'))
+    + '<div class="fld-set">'
+    + fld('전세보증금 (원)', input('deposit', hs.deposit, '0', 'inputmode="numeric"'))
+    + fld('계약·대출 만기일', dateInput('endDate', hs.endDate))
+    + '</div>'
+    + fld('자기자금 자산 항목', '<select name="selfFundItemId">'
+        + '<option value="">자동 (분류가 주거자산인 항목)</option>'
+        + DBV.assets.map(function(a){
+            return '<option value="'+esc(a.id)+'"'+(a.id===hs.selfFundItemId?' selected':'')+'>'+esc(ownerName(a.owner)+' · '+a.name+' · '+fmt(a.amount)+'원')+'</option>';
+          }).join('')
+        + '</select>', '순자산에 들어가는 자기자금 항목을 지정하면 보증금과 겹치지 않게 확인해 드려요.')
+    + fld('메모', input('memo', hs.memo, '', 'maxlength="240"'))
+    + '<p class="formnote">보증금 총액과 대출은 순자산에 따로 더하지 않아요. 자기자금 항목만 자산으로 계산해요.</p>';
+  openSheet({
+    title: '주거 정보 수정', sub: '전세보증금·만기·자기자금 연결', mode: 'edit',
+    body: body, submit: '저장',
+    onSubmit: function(form){
+      var v = vals(form);
+      saveVaultSingle('housing', normHousing({
+        address: v.address, deposit: toNum(v.deposit), endDate: v.endDate||'',
+        selfFundItemId: v.selfFundItemId||'', memo: v.memo
+      }));
+      closeSheet(); renderAll(); toast('주거 정보를 저장했어요');
+      return true;
+    }
+  });
+}
+
+function openSupportForm(){
+  var s = DBV.support || normSupport({});
+  var body = '<div class="fld-set">'
+    + fld('성수핑 아버지 (원)', input('seongsuFather', s.seongsuFather, '0', 'inputmode="numeric"'))
+    + fld('성수핑 어머니 (원)', input('seongsuMother', s.seongsuMother, '0', 'inputmode="numeric"'))
+    + '</div>'
+    + fld('혜진 어머니 (원)', input('hyejinMother', s.hyejinMother, '0', 'inputmode="numeric"'))
+    + fld('메모', input('memo', s.memo, '', 'maxlength="240"'))
+    + '<p class="formnote">여기 금액은 <b>참고용</b>이에요. 자산 합계에 자동으로 더하지 않아요.</p>';
+  openSheet({
+    title: '부모님 지원금 메모', sub: '자금 출처 확인용 참고 항목', mode: 'edit',
+    body: body, submit: '저장',
+    onSubmit: function(form){
+      var v = vals(form);
+      saveVaultSingle('support', normSupport({
+        seongsuFather: toNum(v.seongsuFather), seongsuMother: toNum(v.seongsuMother),
+        hyejinMother: toNum(v.hyejinMother), memo: v.memo
+      }));
+      closeSheet(); renderAll(); toast('저장했어요');
+      return true;
+    }
+  });
+}
+
+function openMoveForm(){
+  var mv = DBV.move || normMove({});
+  var body = '<div class="fld-set">'
+    + fld('목표 이사일', dateInput('target', mv.target))
+    + fld('추가 이사자금 예상 (원)', input('extraFund', mv.extraFund, '0', 'inputmode="numeric"'))
+    + '</div>'
+    + fld('보증금 반환 예정액 (원)', input('depositReturn', mv.depositReturn, '0', 'inputmode="numeric"'), '수입이 아니라 반환 예정 기록이에요.')
+    + fld('메모', input('memo', mv.memo, '', 'maxlength="300"'))
+    + '<p class="formnote">추가 이사자금은 계획값이에요. 현재 자산에 더하지 않아요.</p>';
+  openSheet({
+    title: '이사 조건 수정', sub: '목표일·추가 이사자금', mode: 'edit',
+    body: body, submit: '저장',
+    onSubmit: function(form){
+      var v = vals(form);
+      var mv2 = JSON.parse(JSON.stringify(DBV.move));
+      mv2.target = v.target||''; mv2.extraFund = toNum(v.extraFund);
+      mv2.depositReturn = toNum(v.depositReturn); mv2.memo = v.memo||'';
+      saveVaultSingle('move', normMove(mv2));
+      closeSheet(); renderAll(); toast('이사 조건을 저장했어요');
+      return true;
+    }
+  });
+}
+
+function openAppForm(id){
+  var a = id ? findApp(id) : null;
+  if(id && !a) return;
+  var isNew = !a;
+  var body = fld('사업명', input('name', a?a.name:'', '예: SH 보증금지원형 장기안심주택', 'maxlength="80" required'))
+    + '<div class="fld-set">'
+    + fld('기관', sel('org', MOVE_ORG.map(function(o){ return [o,o]; }), a?a.org:'SH'))
+    + fld('신청 상태', sel('status', MOVE_ST.map(function(s){ return [s,s]; }), a?a.status:'신청 완료'))
+    + '</div>'
+    + '<div class="fld-set">'
+    + fld('신청일', dateInput('appliedAt', a?a.appliedAt:TODAY))
+    + fld('신청기간', input('period', a?a.period:'', '예: 2026.12.10~12.16', 'maxlength="60"'))
+    + '</div>'
+    + '<div class="fld-set">'
+    + fld('서류 제출일', dateInput('docDue', a?a.docDue:''))
+    + fld('발표일', dateInput('announceAt', a?a.announceAt:''))
+    + '</div>'
+    + '<div class="fld-set">'
+    + fld('입주 예정 (연-월)', monthInput('moveIn', a?a.moveIn:''))
+    + fld('예상 보증금 (원)', input('deposit', a&&a.deposit!=null?a.deposit:'', '0', 'inputmode="numeric"'))
+    + '</div>'
+    + '<div class="fld-set">'
+    + fld('예상 월세 (원)', input('rent', a&&a.rent!=null?a.rent:'', '0', 'inputmode="numeric"'))
+    + fld('공고문 링크', input('url', a?a.url:'', 'https://...', 'inputmode="url" maxlength="300"'))
+    + '</div>'
+    + fld('신청 자격', input('qualify', a?a.qualify:'', '예: 혼인 7년 이내 무주택', 'maxlength="300"'))
+    + fld('메모', input('memo', a?a.memo:'', '', 'maxlength="300"'))
+    + switchHTML('docSent', a&&a.docSent, 'SH 등기 서류 실제 발송 확인됨');
+  openSheet({
+    title: isNew ? '청약 추가' : '청약 수정', mode: isNew ? 'new' : 'edit',
+    sub: isNew ? '공고문 링크·신청기간·서류 제출·발표일을 적어 두세요' : (a.name||''),
+    body: body, submit: isNew ? '추가' : '저장',
+    extra: isNew ? '' : '<button type="button" class="btn danger" data-modal="del">삭제</button>',
+    onSubmit: function(form){
+      var v = vals(form);
+      if(!String(v.name||'').trim()){ sheetError('사업명을 넣어 주세요.'); return false; }
+      var mv = JSON.parse(JSON.stringify(DBV.move));
+      var now = Date.now();
+      var item = normApp({
+        id: a?a.id:vId('ap'), name: String(v.name).trim(), org: v.org, status: v.status,
+        appliedAt: v.appliedAt||'', period: v.period||'', docDue: v.docDue||'',
+        announceAt: v.announceAt||'', moveIn: v.moveIn||'',
+        deposit: toNum(v.deposit), rent: toNum(v.rent), qualify: v.qualify||'',
+        url: normURL(v.url), docSent: form.querySelector('[name=docSent]').checked,
+        memo: v.memo||'', order: a?a.order:nextOrder(mv.applications),
+        createdAt: a?a.createdAt:now, updatedAt: now
+      });
+      var arr = mv.applications.filter(function(x){ return x.id!==item.id; });
+      arr.push(item);
+      mv.applications = arr;
+      saveVaultSingle('move', normMove(mv));
+      closeSheet(); renderAll(); toast(isNew?'청약을 추가했어요':'수정했어요');
+      return true;
+    }
+  });
+  bindDel(id, function(){
+    var mv = JSON.parse(JSON.stringify(DBV.move));
+    mv.applications = mv.applications.filter(function(x){ return x.id!==a.id; });
+    saveVaultSingle('move', normMove(mv));
+    renderAll(); toast('청약을 삭제했어요');
+  });
+}
+
+function openCandForm(id){
+  var c = id ? findCand(id) : null;
+  if(id && !c) return;
+  var isNew = !c;
+  var body = fld('사업명', input('name', c?c.name:'', '예: SH 장기전세주택', 'maxlength="80" required'))
+    + '<div class="fld-set">'
+    + fld('기관', sel('org', MOVE_ORG.map(function(o){ return [o,o]; }), c?c.org:'SH'))
+    + fld('상태', sel('status', MOVE_ST.map(function(s){ return [s,s]; }), c?c.status:'검토중'))
+    + '</div>'
+    + fld('예상 신청 시기', input('when', c?c.when:'', '예: 2027 상반기 공고', 'maxlength="60"'))
+    + fld('공고문 링크', input('url', c?c.url:'', 'https://...', 'inputmode="url" maxlength="300"'))
+    + fld('메모', input('memo', c?c.memo:'', '자격·조건 메모', 'maxlength="300"'))
+    + '<p class="formnote">공고가 나오면 <b>청약 추가</b>로 신청 건을 따로 만들어 두세요.</p>';
+  openSheet({
+    title: isNew ? '검토 대상 추가' : '검토 대상 수정', mode: isNew ? 'new' : 'edit',
+    sub: isNew ? '앞으로 신청할 공고를 적어 두세요' : (c.name||''),
+    body: body, submit: isNew ? '추가' : '저장',
+    extra: isNew ? '' : '<button type="button" class="btn danger" data-modal="del">삭제</button>',
+    onSubmit: function(form){
+      var v = vals(form);
+      if(!String(v.name||'').trim()){ sheetError('사업명을 넣어 주세요.'); return false; }
+      var mv = JSON.parse(JSON.stringify(DBV.move));
+      var now = Date.now();
+      var item = normCand({
+        id: c?c.id:vId('cd'), name: String(v.name).trim(), org: v.org, status: v.status,
+        when: v.when||'', url: normURL(v.url), memo: v.memo||'',
+        order: c?c.order:nextOrder(mv.candidates), createdAt: c?c.createdAt:now, updatedAt: now
+      });
+      mv.candidates = mv.candidates.filter(function(x){ return x.id!==item.id; }).concat([item]);
+      saveVaultSingle('move', normMove(mv));
+      closeSheet(); renderAll(); toast(isNew?'검토 대상을 추가했어요':'수정했어요');
+      return true;
+    }
+  });
+  bindDel(id, function(){
+    var mv = JSON.parse(JSON.stringify(DBV.move));
+    mv.candidates = mv.candidates.filter(function(x){ return x.id!==c.id; });
+    saveVaultSingle('move', normMove(mv));
+    renderAll(); toast('검토 대상을 삭제했어요');
+  });
+}
+
+function openPrefForm(id){
+  var p = id ? findPref(id) : null;
+  var isNew = !p;
+  var body = fld('조건', input('text', p?p.text:'', '예: 전용면적 44㎡ 이상', 'maxlength="140" required'))
+    + switchHTML('on', p?p.on:true, '이 조건을 적용해요');
+  openSheet({
+    title: isNew ? '선호 조건 추가' : '선호 조건 수정', mode: isNew ? 'new' : 'edit',
+    body: body, submit: isNew ? '추가' : '저장',
+    extra: isNew ? '' : '<button type="button" class="btn danger" data-modal="del">삭제</button>',
+    onSubmit: function(form){
+      var v = vals(form);
+      if(!String(v.text||'').trim()){ sheetError('조건을 넣어 주세요.'); return false; }
+      var mv = JSON.parse(JSON.stringify(DBV.move));
+      var item = normPref({id: p?p.id:vId('pf'), text: String(v.text).trim(),
+        on: form.querySelector('[name=on]').checked, order: p?p.order:nextOrder(mv.prefs)});
+      mv.prefs = mv.prefs.filter(function(x){ return x.id!==item.id; }).concat([item]);
+      saveVaultSingle('move', normMove(mv));
+      closeSheet(); renderAll(); toast(isNew?'조건을 추가했어요':'수정했어요');
+      return true;
+    }
+  });
+  bindDel(id, function(){
+    var mv = JSON.parse(JSON.stringify(DBV.move));
+    mv.prefs = mv.prefs.filter(function(x){ return x.id!==p.id; });
+    saveVaultSingle('move', normMove(mv));
+    renderAll(); toast('조건을 삭제했어요');
+  });
+}
+
+function openMonthClose(month){
+  var c = cAll(month);
+  var sn = snapshotOf(month);
+  var body = '<div class="calcbox">'
+    + '<div><span class="lb">수입</span><span class="v">'+wonOr(c.incT)+'</span></div>'
+    + '<div><span class="lb">소비성 고정지출</span><span class="v">'+wonOr(c.fixT)+'</span></div>'
+    + '<div><span class="lb">변동지출</span><span class="v">'+wonOr(c.varT)+'</span></div>'
+    + '<div><span class="lb">저축·투자</span><span class="v">'+wonOr(c.savT)+'</span></div>'
+    + '<div><span class="lb">실제 잔여</span><span class="v">'+wonOr(c.incT-c.fixT-c.varT-c.savT)+'</span></div>'
+    + '</div>'
+    + (sn ? '<p class="note" style="color:var(--warn)">이미 '+esc(mdShort(sn.at))+''+esc(who(sn.by))+' 님이 마감했어요. 다시 마감하면 지금 숫자로 바뀌어요.</p>' : '')
+    + '<p class="formnote">마감하면 이 달 숫자가 <b>그대로 고정</b>돼요. 나중에 항목을 고쳐도 지난 결산은 바뀌지 않아요.</p>';
+  openSheet({
+    title: esc(ymLabel(month))+' 마감', sub: '지난 결산을 지금 숫자로 남겨요', mode: 'edit',
+    body: body, submit: '마감하기',
+    onSubmit: function(){
+      var arr = (DBV.snapshots||[]).filter(function(s){ return s.month!==month; });
+      var snap = normSnapshot({id:'sn-'+month, month:month, at:Date.now(), by:S.author,
+        income:c.incT, fixed:c.fixT, variable:c.varT, saving:c.savT,
+        left:c.incT-c.fixT-c.varT-c.savT});
+      arr.push(snap);
+      DBV.snapshots = arr;
+      saveLocal();
+      vaultPush('snapshots', snap.id, snap);
+      closeSheet(); renderAll(); toast(esc(ymLabel(month))+' 결산을 마감했어요');
+      return true;
+    }
+  });
+}
+
+/* ═════════════════════════════════════════════════════════
+   11-E. 내보내기 · 백업
+   ═════════════════════════════════════════════════════════ */
+function downloadFile(name, text, mime){
+  var blob = new Blob([text], {type: mime || 'application/json;charset=utf-8'});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url; a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function(){ URL.revokeObjectURL(url); if(a.parentNode) a.parentNode.removeChild(a); }, 1500);
+}
+function csvCell(c){
+  c = (c==null) ? '' : String(c);
+  return /[",\r\n]/.test(c) ? '"'+c.replace(/"/g,'""')+'"' : c;
+}
+function downloadCSV(name, rows){
+  downloadFile(name, '\ufeff'+rows.map(function(r){ return r.map(csvCell).join(','); }).join('\r\n'), 'text/csv;charset=utf-8');
+}
+function csvAssets(){
+  var rows = [['소유자','분류','항목명','금액(원)','현금화','금융기관','만기일','메모']];
+  DBV.assets.slice().sort(byOrder).forEach(function(a){
+    rows.push([ownerName(a.owner), a.cat, a.name, a.amount==null?'':a.amount, a.liquid==='no'?'어려움':'가능', a.inst, a.maturity, a.memo]);
+  });
+  rows.push(['합계','','', sumNums(DBV.assets.map(function(a){ return a.amount; })),'','','','']);
+  downloadCSV('핑핑_자산_'+TODAY+'.csv', rows);
+}
+function csvIncome(){
+  var rows = [['소유자','종류','항목명','월 금액(원)','적용 시작월','메모']];
+  DBV.income.forEach(function(x){ rows.push([ownerName(x.owner), x.kind, x.name, x.amount, x.from, x.memo]); });
+  rows.push(['합계','','', sumNums(DBV.income.map(function(x){ return x.amount; })),'','']);
+  downloadCSV('핑핑_수입_'+TODAY+'.csv', rows);
+}
+function csvFixed(){
+  var m = ymNow();
+  var rows = [['소유자','카테고리','항목명','예상 월액(원)','실제('+m+')','연 환산','시작월','메모']];
+  DBV.fixed.forEach(function(f){
+    rows.push([ownerName(f.owner), f.cat, f.name, f.amount, (f.paid&&f.paid[m]!=null)?f.paid[m]:'', f.annual?'Y':'', f.from, f.memo]);
+  });
+  rows.push(['합계','','', sumNums(DBV.fixed.map(function(f){ return f.amount; })),'','','','']);
+  downloadCSV('핑핑_고정지출_'+TODAY+'.csv', rows);
+}
+function csvSaving(){
+  var rows = [['소유자','항목명','월 납입액(원)','연 환산(원)','시작월']];
+  DBV.saving.forEach(function(s){ rows.push([ownerName(s.owner), s.name, s.amount, (s.amount||0)*12, s.from]); });
+  rows.push(['합계','', sumNums(DBV.saving.map(function(s){ return s.amount; })), sumNums(DBV.saving.map(function(s){ return (s.amount||0)*12; })),'']);
+  downloadCSV('핑핑_저축투자_'+TODAY+'.csv', rows);
+}
+function csvVariable(month){
+  var m = month || S.cashMonth || ymNow();
+  var rows = [['날짜','카테고리','금액(원)','결제자','메모']];
+  DBV.variable.filter(function(v){ return String(v.date||'').slice(0,7)===m; })
+    .slice().sort(function(a,b){ return String(a.date).localeCompare(String(b.date)); })
+    .forEach(function(v){ rows.push([v.date, v.cat, v.amount, ownerName(v.payer), v.memo]); });
+  var sum = sumNums(DBV.variable.filter(function(v){ return String(v.date||'').slice(0,7)===m; }).map(function(v){ return v.amount; }));
+  rows.push(['합계','', sum,'','']);
+  downloadCSV('핑핑_변동지출_'+m+'.csv', rows);
+}
+function csvYear(){
+  var y = S.closeY || Number(TODAY.slice(0,4));
+  var rows = [['월','수입(원)','소비성 고정지출(원)','변동지출(원)','저축·투자(원)','실제 잔여(원)','순자산 변화(원)','마감']];
+  for(var i=1;i<=12;i++){
+    var ym = y+'-'+(i<10?'0':'')+i;
+    var sn = snapshotOf(ym), c = cAll(ym);
+    var inc = sn?(sn.income||0):c.incT, fix = sn?(sn.fixed||0):c.fixT;
+    var vv = sn?(sn.variable||0):c.varT, sav = sn?(sn.saving||0):c.savT;
+    rows.push([i+'월', inc, fix, vv, sav, inc-fix-vv-sav, inc-fix-vv, sn?'마감':'']);
+  }
+  downloadCSV('핑핑_결산_'+y+'.csv', rows);
+}
+function csvMenu(){
+  var body = '<p class="formnote" style="margin-bottom:10px">엑셀에서 바로 열리는 CSV로 내려받아요(금액은 원 단위 숫자).</p>'
+    + '<div class="chips">'
+    + '<button type="button" class="btn sm" data-act="csv-assets">자산</button>'
+    + '<button type="button" class="btn sm" data-act="csv-income">수입</button>'
+    + '<button type="button" class="btn sm" data-act="csv-fixed">고정지출</button>'
+    + '<button type="button" class="btn sm" data-act="csv-saving">저축·투자</button>'
+    + '<button type="button" class="btn sm" data-act="csv-var">변동지출(이번 달)</button>'
+    + '<button type="button" class="btn sm" data-act="csv-year">연간 결산</button>'
+    + '</div>';
+  openSheet({title:'CSV 내보내기', sub:'표로 정리해 엑셀에서 열 수 있어요', body:body, submit:'닫기',
+    onSubmit:function(){ closeSheet(); return true; }});
+}
+function backupPayload(){
+  return {
+    app: '핑핑', kind: 'pingping-backup', version: 2,
+    exportedAt: new Date().toISOString(),
+    data: {
+      events: DB.events || [],
+      finance: DB.finance || {},
+      ipo: DB.ipo || {records:[]},
+      vault: {
+        assets: DBV.assets, income: DBV.income, fixed: DBV.fixed, saving: DBV.saving,
+        variable: DBV.variable, loans: DBV.loans, snapshots: DBV.snapshots, audit: DBV.audit,
+        single: {housing: DBV.housing, move: DBV.move, support: DBV.support, settings: DBV.settings}
+      }
+    }
+  };
+}
+function backupExport(){
+  var json = JSON.stringify(backupPayload(), null, 2);
+  downloadFile('핑핑_백업_'+TODAY+'.json', json);
+  toast('백업 파일을 내려받았어요');
+}
+function backupRestoreSheet(){
+  var body = '<p class="formnote" style="margin-bottom:10px">앱에서 내려받은 <b>핑핑_백업_*.json</b> 파일을 고르면 그 내용으로 되돌려요. 지금 데이터는 이 기기에 자동으로 한 번 저장해 둬요.</p>'
+    + '<label class="fld"><span>백업 파일</span><input type="file" name="bk" accept=".json,application/json"></label>'
+    + '<p class="note">복구하면 같은 DB를 쓰는 다른 기기에도 반영돼요.</p>';
+  openSheet({
+    title: '백업에서 복구', sub: 'JSON 백업 파일로 되돌리기', mode: 'edit',
+    body: body, submit: '복구하기',
+    onSubmit: function(form){
+      var inp = form.querySelector('input[type=file]');
+      if(!inp || !inp.files || !inp.files.length){ sheetError('백업 파일을 골라 주세요.'); return false; }
+      var f = inp.files[0];
+      var rd = new FileReader();
+      rd.onload = function(){
+        var data;
+        try{ data = JSON.parse(String(rd.result)); }catch(e){ sheetError('JSON 파일을 읽지 못했어요.'); return; }
+        if(!data || !data.data){ sheetError('핑핑 백업 파일이 아니에요.'); return; }
+        try{ lsSet('pp_backup_before_restore', JSON.stringify(backupPayload())); }catch(e){}
+        restorePayload(data.data);
+        closeSheet();
+        toast('백업으로 복구했어요');
+      };
+      rd.onerror = function(){ sheetError('파일을 읽지 못했어요.'); };
+      rd.readAsText(f);
+      return false;
+    }
+  });
+}
+function restorePayload(data){
+  var n = normDB({
+    events: data.events || [], finance: data.finance || {}, ipo: data.ipo || {records:[]},
+    vault: DB.vault || {}, meta: DB.meta || {}
+  });
+  DB.events = n.events; DB.finance = n.finance; DB.ipo = n.ipo;
+  var v = data.vault || {};
+  resetDBV();
+  DBV.assets = asList(v.assets).map(normAsset);
+  DBV.income = asList(v.income).map(normIncome);
+  DBV.fixed = asList(v.fixed).map(normFixed);
+  DBV.saving = asList(v.saving).map(normSaving);
+  DBV.variable = asList(v.variable).map(normVariable);
+  DBV.loans = asList(v.loans).map(normLoan);
+  DBV.snapshots = asList(v.snapshots).map(normSnapshot);
+  DBV.audit = asList(v.audit).map(normAudit);
+  var sg = v.single || {};
+  DBV.housing = normHousing(sg.housing||{});
+  DBV.move = normMove(sg.move||{});
+  DBV.support = normSupport(sg.support||{});
+  DBV.settings = normSettings(sg.settings||{});
+  DBV.loaded = true;
+  saveLocal();
+  pushAll();
+  DBV.assets.forEach(function(x){ vaultPush('assets', x.id, x); });
+  DBV.income.forEach(function(x){ vaultPush('income', x.id, x); });
+  DBV.fixed.forEach(function(x){ vaultPush('fixed', x.id, x); });
+  DBV.saving.forEach(function(x){ vaultPush('saving', x.id, x); });
+  DBV.variable.forEach(function(x){ vaultPush('variable', x.id, x); });
+  DBV.loans.forEach(function(x){ vaultPush('loans', x.id, x); });
+  DBV.snapshots.forEach(function(x){ vaultPush('snapshots', x.id, x); });
+  VSINGLES.forEach(function(name){ vaultPush('single', name, DBV[name]); });
+  renderAll();
+}
+
+/* ═════════════════════════════════════════════════════════
+   11-F. 동작 처리
+   ═════════════════════════════════════════════════════════ */
+function handleV2Act(act, el){
+  var id = null;
+  switch(act){
+    case 'noop': return true;
+    case 'asset-tab': S.assetTab = el.getAttribute('data-v') || 'summary'; renderAssets(); window.scrollTo({top:0,behavior:'smooth'}); return true;
+    case 'asset-add': openAssetForm(); return true;
+    case 'asset-edit': id = el.getAttribute('data-id') || (el.closest('[data-id]')||{}).getAttribute('data-id'); openAssetForm(id); return true;
+    case 'asset-del': id = el.getAttribute('data-id') || (el.closest('[data-id]')||{}).getAttribute('data-id');
+      (function(a){ if(!a) return; confirmDelete('자산을 삭제할까요?', a.name+' · '+fmt(a.amount)+'원', function(){ removeVaultItem('assets', a.id, a.name, a); toast('자산을 삭제했어요'); }); })(findAsset(id));
+      return true;
+    case 'inc-add': openIncomeForm(); return true;
+    case 'inc-edit': openIncomeForm(el.getAttribute('data-id') || (el.closest('[data-id]')||{}).getAttribute('data-id')); return true;
+    case 'inc-del': id = el.getAttribute('data-id') || (el.closest('[data-id]')||{}).getAttribute('data-id');
+      (function(x){ if(!x) return; confirmDelete('수입 항목을 삭제할까요?', x.name, function(){ removeVaultItem('income', x.id, x.name, x); toast('삭제했어요'); }); })(findIncome(id));
+      return true;
+    case 'fx-add': openFixedForm(); return true;
+    case 'fx-edit': openFixedForm(el.getAttribute('data-id') || (el.closest('[data-id]')||{}).getAttribute('data-id')); return true;
+    case 'fx-del': id = el.getAttribute('data-id') || (el.closest('[data-id]')||{}).getAttribute('data-id');
+      (function(x){ if(!x) return; confirmDelete('고정지출을 삭제할까요?', x.name, function(){ removeVaultItem('fixed', x.id, x.name, x); toast('삭제했어요'); }); })(findFixed(id));
+      return true;
+    case 'sv-add': openSavingForm(); return true;
+    case 'sv-edit': openSavingForm(el.getAttribute('data-id') || (el.closest('[data-id]')||{}).getAttribute('data-id')); return true;
+    case 'sv-del': id = el.getAttribute('data-id') || (el.closest('[data-id]')||{}).getAttribute('data-id');
+      (function(x){ if(!x) return; confirmDelete('저축 항목을 삭제할까요?', x.name, function(){ removeVaultItem('saving', x.id, x.name, x); toast('삭제했어요'); }); })(findSaving(id));
+      return true;
+    case 'va-add': openVariableForm(); return true;
+    case 'va-edit': openVariableForm(el.getAttribute('data-id') || (el.closest('[data-id]')||{}).getAttribute('data-id')); return true;
+    case 'va-del': id = el.getAttribute('data-id') || (el.closest('[data-id]')||{}).getAttribute('data-id');
+      (function(x){ if(!x) return; confirmDelete('이 지출 기록을 삭제할까요?', (x.memo||x.cat)+' · '+fmt(x.amount)+'원', function(){ removeVaultItem('variable', x.id, x.memo||x.cat, x); toast('삭제했어요'); }); })(findVariable(id));
+      return true;
+    case 'loan-add': openLoanForm(); return true;
+    case 'loan-edit': openLoanForm(el.getAttribute('data-id') || (el.closest('[data-id]')||{}).getAttribute('data-id')); return true;
+    case 'loan-del': id = el.getAttribute('data-id') || (el.closest('[data-id]')||{}).getAttribute('data-id');
+      (function(x){ if(!x) return; confirmDelete('대출을 삭제할까요?', x.name+' · '+fmt(x.balance)+'원', function(){ removeVaultItem('loans', x.id, x.name, x); toast('삭제했어요'); }); })(findLoan(id));
+      return true;
+    case 'hs-edit': openHousingForm(); return true;
+    case 'support-edit': openSupportForm(); return true;
+    case 'mv-edit': openMoveForm(); return true;
+    case 'mv-app-add': openAppForm(); return true;
+    case 'mv-app-edit': openAppForm(el.getAttribute('data-id')); return true;
+    case 'mv-app-del':
+      (function(a){ if(!a) return; confirmDelete('청약을 삭제할까요?', a.name, function(){
+        var mv = JSON.parse(JSON.stringify(DBV.move));
+        mv.applications = mv.applications.filter(function(x){ return x.id!==a.id; });
+        saveVaultSingle('move', normMove(mv)); renderAll(); toast('삭제했어요');
+      }); })(findApp(el.getAttribute('data-id')));
+      return true;
+    case 'mv-app-doc':
+      (function(a){ if(!a) return;
+        a.docSent = !a.docSent;
+        var mv = JSON.parse(JSON.stringify(DBV.move));
+        mv.applications = mv.applications.map(function(x){ return x.id===a.id ? a : x; });
+        saveVaultSingle('move', normMove(mv)); renderAll();
+        toast(a.docSent?'등기 서류 발송 확인으로 표시했어요':'발송 확인을 취소했어요');
+      })(findApp(el.getAttribute('data-id')));
+      return true;
+    case 'mv-cand-add': openCandForm(); return true;
+    case 'mv-cand-edit': openCandForm(el.getAttribute('data-id') || (el.closest('[data-id]')||{}).getAttribute('data-id')); return true;
+    case 'mv-cand-del':
+      (function(c){ if(!c) return; confirmDelete('검토 대상을 삭제할까요?', c.name, function(){
+        var mv = JSON.parse(JSON.stringify(DBV.move));
+        mv.candidates = mv.candidates.filter(function(x){ return x.id!==c.id; });
+        saveVaultSingle('move', normMove(mv)); renderAll(); toast('삭제했어요');
+      }); })(findCand(el.getAttribute('data-id') || (el.closest('[data-id]')||{}).getAttribute('data-id')));
+      return true;
+    case 'mv-pref-add': openPrefForm(); return true;
+    case 'mv-pref-edit': openPrefForm(el.getAttribute('data-id')); return true;
+    case 'mv-pref-del':
+      (function(p){ if(!p) return;
+        var mv = JSON.parse(JSON.stringify(DBV.move));
+        mv.prefs = mv.prefs.filter(function(x){ return x.id!==p.id; });
+        saveVaultSingle('move', normMove(mv)); renderAll(); toast('조건을 삭제했어요');
+      })(findPref(el.getAttribute('data-id')));
+      return true;
+    case 'mv-pref-toggle':
+      (function(p){ if(!p) return;
+        p.on = !p.on;
+        var mv = JSON.parse(JSON.stringify(DBV.move));
+        mv.prefs = mv.prefs.map(function(x){ return x.id===p.id ? p : x; });
+        saveVaultSingle('move', normMove(mv)); renderAll();
+      })(findPref(el.getAttribute('data-id')));
+      return true;
+    case 'cash-prev': S.cashMonth = ymAdd(S.cashMonth||ymNow(), -1); renderAssets(); return true;
+    case 'cash-next': S.cashMonth = ymAdd(S.cashMonth||ymNow(), 1); renderAssets(); return true;
+    case 'cash-now': S.cashMonth = ymNow(); renderAssets(); return true;
+    case 'close-prev': S.closeY = (S.closeY||Number(TODAY.slice(0,4)))-1; renderAssets(); return true;
+    case 'close-next': S.closeY = (S.closeY||Number(TODAY.slice(0,4)))+1; renderAssets(); return true;
+    case 'close-now': S.closeY = Number(TODAY.slice(0,4)); renderAssets(); return true;
+    case 'close-month': openMonthClose(el.getAttribute('data-m')||ymNow()); return true;
+    case 'csv-menu': csvMenu(); return true;
+    case 'csv-assets': csvAssets(); return true;
+    case 'csv-income': csvIncome(); return true;
+    case 'csv-fixed': csvFixed(); return true;
+    case 'csv-saving': csvSaving(); return true;
+    case 'csv-var': csvVariable(); return true;
+    case 'csv-year': csvYear(); return true;
+    case 'backup-export': backupExport(); return true;
+    case 'backup-restore': backupRestoreSheet(); return true;
+  }
+  return false;
+}
+
+
+/* ── vault 동기화 보조 ────────────────────────────────── */
+function mergeVault(local, remote){
+  var now = Date.now(), out = {single:{}}, k;
+  local = local || {}; remote = remote || {};
+  VCOLS.forEach(function(col){
+    var lm = local[col] || {}, rm = remote[col] || {}, m = {};
+    for(k in rm) m[k] = rm[k];
+    for(k in lm){
+      var t = RECENT[k] || 0;
+      if(!m[k] || (t && now-t < 6000)) m[k] = lm[k];
+    }
+    out[col] = m;
+  });
+  var ls = local.single || {}, rs = remote.single || {};
+  for(k in rs) out.single[k] = rs[k];
+  for(k in ls){ if(!out.single[k]) out.single[k] = ls[k]; }
+  return out;
+}
+function applyVaultPatch(p, data){
+  var col = p[1], id = p[2];
+  if(!col || !id) return;
+  DB.vault = DB.vault || {single:{}};
+  if(col==='single'){
+    DB.vault.single = DB.vault.single || {};
+    if(data) DB.vault.single[id] = data; else delete DB.vault.single[id];
+    saveLocal();
+    if(data && VK){
+      vaultDecrypt(data).then(function(obj){
+        if(obj){ DBV[id] = vaultNorm(id, obj); renderAll(); }
+      }).catch(function(){});
+    }else if(!data){
+      if(VSINGLES.indexOf(id)>=0) DBV[id] = vaultNorm(id, {});
+      renderAll();
+    }
+    return;
+  }
+  if(VCOLS.indexOf(col)<0) return;
+  DB.vault[col] = DB.vault[col] || {};
+  if(data) DB.vault[col][id] = data; else delete DB.vault[col][id];
+  saveLocal();
+  if(data && VK){
+    vaultDecrypt(data).then(function(obj){
+      if(obj){ applyVaultRecord(col, id, obj); renderAll(); }
+    }).catch(function(){});
+  }else if(!data){
+    dropVaultRecord(col, id);
+    renderAll();
+  }
+}
+
 function init(){
   initLogin();
   applyTheme(currentTheme());
@@ -4191,8 +6254,11 @@ function init(){
 }
 
 window.PP = {
-  version: '1.0',
+  version: '2.0',
   get db(){ return DB; },
+  get vault(){ return DBV; },
+  calc: function(m){ return cAll(m); },
+  get vaultKeyReady(){ return !!VK; },
   state: S,
   sha256: sha256,
   render: renderAll,
