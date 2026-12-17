@@ -720,6 +720,8 @@ html[data-theme="dark"] .fchip[aria-pressed="true"]{color:#06201d}
 @media (min-width:640px){ .sheet-f .btn{flex:0 0 auto;min-width:96px} }
 .formnote{background:var(--card2);border-radius:10px;padding:9px 11px;font-size:11.5px;color:var(--muted);line-height:1.6;margin:2px 0 12px}
 .formnote b{color:var(--ink2)}
+.authornote{background:var(--brand-soft);color:var(--brand-ink);border-radius:10px;padding:8px 11px;font-size:11.5px;font-weight:750;line-height:1.5;margin:0 0 10px}
+.authornote b{font-weight:900}
 .switch{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--ink2);margin:4px 0 12px;min-width:0}
 .switch input{width:18px;height:18px;accent-color:var(--brand);flex:0 0 auto}
 .errline{display:none;background:var(--danger-soft);color:var(--danger);border-radius:9px;padding:8px 10px;font-size:12px;font-weight:700;margin-bottom:10px}
@@ -3159,6 +3161,7 @@ function openIpoForm(id){
 
   openSheet({
     title: isNew ? '새 청약 기록' : '청약 기록 수정',
+    mode: isNew ? 'new' : 'edit',
     sub: isNew ? '청약 정보와 매도 결과를 적어 두세요' : (r.name || ''),
     body: body,
     submit: isNew ? '추가' : '저장',
@@ -3206,7 +3209,7 @@ function openIpoForm(id){
       var g = ipoGainOf(rec);
       if(status==='매도완료' && g) toast('매도완료로 저장 — 장부에 공모주 수익 '+sgnWon(g.profit)+'을 넣었어요');
       else if(status==='매도완료') toast('저장했어요 — 배정 수량·매도가나 수익금을 넣으면 장부에 자동으로 들어가요');
-      else toast(isNew ? '청약 기록에 담았어요' : '수정했어요');
+      else toast(isNew ? who(rec.author)+' 몫으로 청약 기록에 담았어요' : '수정했어요');
       return true;
     }
   });
@@ -3251,7 +3254,7 @@ function ipoAddFromSched(itemId){
   };
   DB.ipo.records.unshift(rec);
   saveLocal(); pushIpoRec(rec); renderAll();
-  toast(it.name + (it.listing ? ' · '+md(it.listing)+' 상장, 달력에 표시했어요' : ' · 내 청약에 담았어요'));
+  toast(it.name + (it.listing ? ' · '+md(it.listing)+' 상장, 달력에 표시했어요' : ' · 내 청약에 담았어요') + ' ('+who(S.author)+' 몫)');
 }
 function ipoRecMonth(r){
   var d = r.soldAt;
@@ -3349,6 +3352,7 @@ function openSideForm(id){
     + '<p class="formnote"><b>부업</b> 수입은 재정목표 위 <b>부업</b> 카드와 입출금 기록에 <b>부업</b>으로 집계돼요.</p>';
   openSheet({
     title: isNew ? '부업 수입 넣기' : '부업 수입 수정',
+    mode: isNew ? 'new' : 'edit',
     sub: '블로그·제휴·퀴즈 같은 부업으로 들어온 돈',
     body: body,
     submit: isNew ? '추가' : '저장',
@@ -3371,7 +3375,7 @@ function openSideForm(id){
         if(i>=0) DB.finance.txs[i] = item; else DB.finance.txs.unshift(item);
       }else DB.finance.txs.unshift(item);
       saveLocal(); pushFin('txs', item); closeSheet(); renderAll();
-      toast(isNew ? '부업 수입을 넣었어요' : '수정했어요');
+      toast(isNew ? who(item.author)+' 몫으로 부업 수입을 넣었어요' : '수정했어요');
       return true;
     }
   });
@@ -3380,8 +3384,28 @@ function openSideForm(id){
 /* ═════════════════════════════════════════════════════════
    9. 모달 · 폼
    ═════════════════════════════════════════════════════════ */
+/* 새 기록 모달은 상단 `작성`과 늘 같은 사람으로 맞춰 둔다.
+   모달 안에서 작성자를 바꾸면 상단 작성도 같이 따라가고,
+   상단 작성을 바꾸면 열려 있는 새 기록 모달의 작성자도 즉시 따라간다. */
+var SHEET = {mode:''};
+function authorNoteHTML(a){
+  return '위 <b>작성</b>에서 고른 <b>'+esc(who(a))+'</b> 몫으로 저장돼요';
+}
+function setAuthor(a, fromSheet){
+  S.author = normAuthor(a);
+  lsSet(AUTHOR_KEY, S.author);
+  renderChrome();
+  var n = $('#mAuthorNote');
+  if(n) n.innerHTML = authorNoteHTML(S.author);
+  if(SHEET.mode==='new' && !fromSheet){
+    var s = $('#mForm [name="author"]');
+    if(s) s.value = S.author;
+  }
+}
 function openSheet(o){
   var root = $('#modalRoot');
+  SHEET.mode = o.mode || '';
+  var authorSync = SHEET.mode==='new' && /name="author"/.test(o.body||'');
   var extra = o.extra || '';
   var foot = '<div class="sheet-f">' + extra
     + '<button type="button" class="btn ghost" data-modal="close">취소</button>'
@@ -3394,7 +3418,7 @@ function openSheet(o){
     +     '<button type="button" class="iconbtn" data-modal="close" aria-label="닫기"><svg class="ic"><use href="#i-x"/></svg></button></div>'
     +   '<form id="mForm" novalidate>'
     +     '<div class="errline" id="mErr"></div>'
-    +     '<div class="sheet-b">'+(o.body||'')+'</div>'
+    +     '<div class="sheet-b">'+(authorSync?'<p class="authornote" id="mAuthorNote">'+authorNoteHTML(S.author)+'</p>':'')+(o.body||'')+'</div>'
     +     foot
     +   '</form>'
     + '</div></div>';
@@ -3408,6 +3432,10 @@ function openSheet(o){
       if(o.onSubmit) o.onSubmit(form);
     });
   }
+  var aSel = $('#mForm [name="author"]');
+  if(aSel && authorSync){
+    aSel.addEventListener('change', function(){ setAuthor(aSel.value, true); });
+  }
   setTimeout(function(){
     var f = root.querySelector('.sheet-b input:not([type=hidden]), .sheet-b select, .sheet-b textarea');
     if(f) { try{ f.focus({preventScroll:true}); }catch(e){ f.focus(); } }
@@ -3415,6 +3443,7 @@ function openSheet(o){
 }
 function closeSheet(){
   $('#modalRoot').innerHTML = '';
+  SHEET.mode = '';
   document.body.classList.remove('lock');
 }
 function sheetError(msg){
@@ -3474,9 +3503,10 @@ function openEventForm(id){
     + fld('원문 링크', input('url', e?e.url:'', 'https://...', 'inputmode="url" maxlength="300"'))
     + fld('상태', sel('status',[['wait','대기'],['applied','응모 완료'],['received','수령 완료']], e?statusOf(e):'wait'))
     + fld('메모', '<textarea name="memo" maxlength="300" placeholder="응모 조건·발표 방법 등">'+esc(e?e.memo:'')+'</textarea>')
-    + '<p class="formnote">'+(isNew?'추가한 항목은 <b>'+esc(who(author))+'</b> 몫으로 들어가요.':'수정한 내용은 저장하는 즉시 같은 DB를 쓰는 기기에도 반영돼요.')+'</p>';
+    + (isNew ? '' : '<p class="formnote">수정한 내용은 저장하는 즉시 같은 DB를 쓰는 기기에도 반영돼요.</p>');
   openSheet({
     title: isNew ? '이벤트 추가' : '이벤트 수정',
+    mode: isNew ? 'new' : 'edit',
     sub: isNew ? '마감일·발표일은 나중에 비워도 괜찮아요' : (e.title || ''),
     body: body,
     submit: isNew ? '추가' : '저장',
@@ -3511,7 +3541,7 @@ function openEventForm(id){
         DB.events.unshift(item);
       }
       saveLocal(); pushEvent(item); closeSheet(); renderAll();
-      toast(isNew ? '이벤트를 추가했어요' : '수정했어요');
+      toast(isNew ? who(item.author)+' 몫으로 이벤트를 추가했어요' : '수정했어요');
       return true;
     }
   });
@@ -3531,6 +3561,7 @@ function openScalarForm(field){
     + '<p class="formnote">금액은 <b>'+esc(who(owner))+'</b> 몫으로 저장돼요. 통장에 있는 금액을 그대로 넣어 주세요.</p>';
   openSheet({
     title: isEm ? '비상금' : '저축 목표',
+    mode: 'edit',
     sub: '지금 금액과 목표를 넣어 주세요',
     body: body,
     submit: '저장',
@@ -3566,6 +3597,7 @@ function openDebtForm(id){
     + '<p class="formnote">잔액은 순자산(비상금+저축−대출)에 바로 반영돼요.</p>';
   openSheet({
     title: isNew?'대출 추가':'대출 수정',
+    mode: isNew ? 'new' : 'edit',
     sub: isNew?'남은 잔액을 넣으면 순자산이 계산돼요':'',
     body: body,
     submit: isNew?'추가':'저장',
@@ -3585,7 +3617,7 @@ function openDebtForm(id){
         if(i>=0) DB.finance.debts[i]=item; else DB.finance.debts.push(item);
       }else DB.finance.debts.push(item);
       saveLocal(); pushFin('debts', item); closeSheet(); renderAll();
-      toast(isNew?'대출을 추가했어요':'수정했어요');
+      toast(isNew?who(item.author)+' 몫으로 대출을 추가했어요':'수정했어요');
       return true;
     }
   });
@@ -3608,6 +3640,7 @@ function openInflowForm(id){
     + '<p class="formnote">통장에 들어오면 목록에서 <b>체크</b>해 두세요. 잔액은 입출금 기록에서 반영해요.</p>';
   openSheet({
     title: isNew?'들어올 돈 추가':'들어올 돈 수정',
+    mode: isNew ? 'new' : 'edit',
     sub: isNew?'받을 돈을 미리 적어 두면 빠뜨리지 않아요':'',
     body: body,
     submit: isNew?'추가':'저장',
@@ -3627,7 +3660,7 @@ function openInflowForm(id){
         if(i>=0) DB.finance.inflows[i]=item; else DB.finance.inflows.push(item);
       }else DB.finance.inflows.unshift(item);
       saveLocal(); pushFin('inflows', item); closeSheet(); renderAll();
-      toast(isNew?'추가했어요':'수정했어요');
+      toast(isNew?who(item.author)+' 몫으로 넣었어요':'수정했어요');
       return true;
     }
   });
@@ -3655,6 +3688,7 @@ function openTxForm(id){
     + fld('메모', input('memo', t?t.memo:'', '예: 12월 비상금 이체', 'maxlength="120"'));
   openSheet({
     title: isNew?'입출금 기록 추가':'입출금 기록 수정',
+    mode: isNew ? 'new' : 'edit',
     sub: isNew?'돈이 움직인 날과 금액을 남겨 두세요':'',
     body: body,
     submit: isNew?'추가':'저장',
@@ -3684,7 +3718,7 @@ function openTxForm(id){
         if(i>=0) DB.finance.txs[i]=item; else DB.finance.txs.push(item);
       }else DB.finance.txs.unshift(item);
       saveLocal(); pushFin('txs', item); closeSheet(); renderAll();
-      toast(isNew?'기록을 추가했어요':'수정했어요');
+      toast(isNew?who(item.author)+' 몫으로 기록을 추가했어요':'수정했어요');
       return true;
     }
   });
@@ -3935,9 +3969,7 @@ function init(){
   });
   $$('.seg.authors [data-author]').forEach(function(b){
     b.addEventListener('click', function(){
-      S.author = normAuthor(b.getAttribute('data-author'));
-      lsSet(AUTHOR_KEY, S.author);
-      renderChrome();
+      setAuthor(b.getAttribute('data-author'), false);
     });
   });
   $$('.seg.views [data-view]').forEach(function(b){
