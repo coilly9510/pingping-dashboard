@@ -33,10 +33,11 @@ var FIREBASE_CONFIG = {
 
 ## 3. 배포 (GitHub Pages)
 
-1. `coilly9510` 계정에 공개 저장소를 만듭니다.
-2. `index.html`을 저장소 루트(또는 원하는 하위 폴더)에 올립니다.
-3. 저장소 **Settings → Pages → Deploy from a branch**에서 브랜치와 폴더를 고릅니다.
-4. `https://coilly9510.github.io/<저장소>/...` 주소로 열립니다.
+이 사이트는 공개 저장소 **`coilly9510/pingping-dashboard`** 의 `main` 브랜치 루트에 올라가 있습니다.
+
+- 주소: **https://coilly9510.github.io/pingping-dashboard/**
+- Pages 최초 1회만: 저장소 **Settings → Pages → Source: Deploy from a branch → Branch: `main`, 폴더 `/ (root)` → Save**
+- 저장소에 `.nojekyll` 이 있어 빌드 처리 없이 올린 파일이 그대로 배포됩니다. (올린 뒤 1~2분 소요)
 
 `index.html`은 상대 경로만 쓰므로 루트든 하위 폴더든 그대로 동작합니다.
 
