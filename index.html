@@ -4013,7 +4013,8 @@ function openSettings(){
     +   '<button type="button" class="btn sm" data-act="backup-restore">JSON 복구</button>'
     + '</div></div>'
     + '<p class="note"><b>보안</b> — 자산·수입·지출·저축·주거·이사 데이터는 로그인 비밀번호에서 만든 키로 암호화(AES-GCM)해 DB에 저장해요. 공개 DB를 열어도 금액은 보이지 않아요.'
-    + ' 다만 지금 Firebase 규칙이 <b>테스트 모드</b>라 주소를 아는 사람이 <b>덮어쓸 수</b>는 있어요. Firebase 콘솔 → Realtime Database → 규칙에서 인증된 사용자만 허용하도록 바꾸면 막을 수 있어요.</p>';
+    + ' 다만 지금 Firebase 규칙이 <b>테스트 모드</b>라 주소를 아는 사람이 <b>덮어쓸 수</b>는 있어요. Firebase 콘솔 → Realtime Database → 규칙에서 인증된 사용자만 허용하도록 바꾸면 막을 수 있어요.'
+    + ' <b>비밀번호를 바꾸면</b> 기존 암호화 데이터는 열 수 없어요 — JSON 백업 → 비밀번호 변경 → 복구 순서로 해 주세요.</p>';
   openSheet({
     title: '동기화 설정',
     sub: '같은 DB 주소를 넣은 기기끼리 실시간으로 맞춰져요',
@@ -4230,6 +4231,8 @@ var VAULT_SALT = 'pingping-vault-v1';
 var VAULT_ITER = 150000;
 var VKEY_SESSION = 'pp_vk';
 var VK = null;
+var VAULT_FAIL = 0;
+var VAULT_WARNED = false;
 var VCOLS = ['assets','income','fixed','saving','variable','loans','audit','snapshots'];
 var VSINGLES = ['housing','move','support','settings'];
 var OWNER_NAMES = {seongsu:'성수핑', hyejin:'혜진', joint:'공동'};
@@ -4554,26 +4557,31 @@ function vaultMapOf(col){
 }
 function decryptVaultAll(){
   resetDBV();
+  VAULT_FAIL = 0;
   if(!VK){ return Promise.resolve(false); }
   var jobs = [];
   VCOLS.forEach(function(col){
     var map = vaultMapOf(col);
     Object.keys(map).forEach(function(id){
       jobs.push(vaultDecrypt(map[id]).then(function(obj){
-        if(obj) applyVaultRecord(col, id, obj);
-      }).catch(function(){}));
+        if(obj) applyVaultRecord(col, id, obj); else VAULT_FAIL++;
+      }).catch(function(){ VAULT_FAIL++; }));
     });
   });
   VSINGLES.forEach(function(name){
     var rec = (DB.vault && DB.vault.single) ? DB.vault.single[name] : null;
     if(!rec) return;
     jobs.push(vaultDecrypt(rec).then(function(obj){
-      if(obj) DBV[name] = vaultNorm(name, obj);
-    }).catch(function(){}));
+      if(obj) DBV[name] = vaultNorm(name, obj); else VAULT_FAIL++;
+    }).catch(function(){ VAULT_FAIL++; }));
   });
   return Promise.all(jobs).then(function(){
     DBV.loaded = true;
     renderAll();
+    if(VAULT_FAIL>0 && !VAULT_WARNED){
+      VAULT_WARNED = true;
+      toast('암호화된 항목 '+VAULT_FAIL+'개를 열지 못했어요 — 비밀번호를 확인해 주세요');
+    }
     return true;
   });
 }
@@ -4763,6 +4771,10 @@ function renderAssets(){
      +   '<button type="button" class="btn sm" data-act="csv-menu"><svg class="ic sm"><use href="#i-link"/></svg>CSV</button>'
      +   '<button type="button" class="btn primary sm" data-act="asset-add"><svg class="ic sm"><use href="#i-plus"/></svg>항목 추가</button>'
      + '</div></div>';
+  if(VAULT_FAIL>0){
+    h += '<div class="banner err" style="border-radius:12px;border:1px solid transparent;margin-bottom:12px">'
+      + '<span>암호화된 항목 <b>'+VAULT_FAIL+'개</b>를 열지 못했어요. 비밀번호가 바뀌었다면 설정(⋯) → JSON 복구로 되살릴 수 있어요.</span></div>';
+  }
   h += '<div class="subtabs" role="tablist" aria-label="자산관리 구분">'
      + ASSET_TABS.map(function(t){
          var on = S.assetTab===t[0];
