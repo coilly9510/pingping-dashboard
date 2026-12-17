@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<title>핑핑 — 이벤트 · 재정목표</title>
-<meta name="description" content="혜진 님과 성수핑 님의 이벤트·재정목표 통합 대시보드">
+<title>핑핑 — 이벤트 · 재정 · 공모주</title>
+<meta name="description" content="혜진 님과 성수핑 님의 이벤트·재정목표·공모주 통합 대시보드">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230f766e'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23fff'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%23fff' stroke-width='2' opacity='.6'/%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%23fff' stroke-width='2' opacity='.3'/%3E%3C/svg%3E">
 <script>
 /* 첫 페인트 전에 테마 확정 (깜빡임 방지) */
@@ -568,6 +568,128 @@ html[data-theme="dark"] .chk[aria-pressed="true"]{color:#06201d}
   .sumgrid .v{font-size:13.5px}
 }
 
+/* ── ipo (공모주) ────────────────────────────────────── */
+.kpis.five{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media (max-width:760px){ .kpis.five>.kpi:last-child{grid-column:1/-1} }
+@media (max-width:1000px){ .kpis.five{grid-template-columns:repeat(3,minmax(0,1fr))} }
+@media (max-width:760px){ .kpis.five{grid-template-columns:repeat(2,minmax(0,1fr))} }
+.subtabs{display:flex;gap:2px;padding:3px;background:var(--card3);border-radius:11px;margin-bottom:12px;min-width:0}
+.subtabs button{
+  flex:1 1 0;min-width:0;min-height:34px;border-radius:8px;font-size:12.5px;font-weight:800;color:var(--muted);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px;
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;
+}
+.subtabs button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(15,23,42,.1)}
+.subtabs button .n{font-size:10px;font-weight:800;color:var(--muted)}
+.subtabs button.on .n{color:var(--brand)}
+@media (max-width:560px){ .subtabs button{font-size:11.5px;padding:0 4px} .subtabs button .n{display:none} }
+.chips{display:flex;gap:5px;flex-wrap:wrap;min-width:0}
+.fchip{
+  display:inline-flex;align-items:center;gap:4px;min-height:29px;padding:0 10px;border-radius:999px;
+  border:1px solid var(--line);background:var(--card2);font-size:11.5px;font-weight:750;color:var(--ink2);white-space:nowrap;
+}
+.fchip:hover{border-color:var(--brand);color:var(--brand)}
+.fchip[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
+html[data-theme="dark"] .fchip[aria-pressed="true"]{color:#06201d}
+.fchip .n{font-size:10px;font-weight:800;opacity:.75}
+.filterbar{display:flex;align-items:flex-start;gap:8px;min-width:0;margin-bottom:10px;flex-wrap:wrap}
+.filterbar .flb{font-size:11px;font-weight:800;color:var(--muted);flex:0 0 auto;padding-top:7px;white-space:nowrap}
+.tickets{display:flex;flex-direction:column;gap:9px;min-width:0}
+.ticket{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;background:var(--card2);padding:10px 11px;min-width:0}
+.ticket .tk-d{flex:0 0 58px;text-align:center;border-radius:9px;background:var(--card);border:1px solid var(--line);padding:6px 3px;min-width:0}
+.ticket .tk-d b{display:block;font-size:13px;font-weight:850;letter-spacing:-0.03em;line-height:1.25;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis}
+.ticket .tk-d small{display:block;font-size:9.5px;font-weight:800;color:var(--muted);line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ticket .tk-d.hot{background:var(--warn-soft);border-color:transparent}
+.ticket .tk-d.hot b{color:var(--warn)}
+.ticket .tk-d.off{opacity:.6}
+.ticket .tk-b{min-width:0;flex:1 1 auto}
+.ticket .tk-h{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.ticket h3{font-size:13.5px;font-weight:800;letter-spacing:-0.025em;min-width:0;overflow-wrap:anywhere}
+.ticket .tk-s{font-size:11.5px;color:var(--ink2);font-weight:650;margin-top:2px;line-height:1.5;overflow-wrap:anywhere}
+.ticket .tk-dt{font-size:11px;color:var(--muted);font-weight:700;margin-top:2px;line-height:1.55;overflow-wrap:anywhere}
+.ticket .tk-f{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:7px}
+.ticket .tk-f .btn{margin-left:auto}
+@media (max-width:380px){ .ticket .tk-f .btn{margin-left:0;width:100%} }
+.btag{min-height:22px;padding:0 7px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:10px;font-weight:800;color:var(--muted);white-space:nowrap}
+.btag:hover{border-color:var(--brand);color:var(--brand)}
+.btag.on{background:var(--brand-soft);border-color:transparent;color:var(--brand-ink)}
+.recs{display:flex;flex-direction:column;gap:9px;min-width:0}
+.rec{border:1px solid var(--line);border-radius:12px;background:var(--card2);padding:11px 12px;min-width:0}
+.rec-top{display:flex;align-items:center;gap:7px;flex-wrap:wrap;min-width:0}
+.rec-name{font-size:14px;font-weight:850;letter-spacing:-0.03em;min-width:0;overflow-wrap:anywhere}
+.rec-pl{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-top:6px;min-width:0}
+.rec-pl .lb{font-size:10.5px;font-weight:800;color:var(--muted)}
+.rec-pl .pv{font-size:16px;font-weight:850;letter-spacing:-0.03em;font-variant-numeric:tabular-nums}
+.rec-pl .pr{font-size:12px;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums}
+.rec-pl .hint{font-size:10.5px;color:var(--muted);font-weight:650}
+.pos{color:var(--ok)} .neg{color:var(--danger)} .na{color:var(--muted)}
+.rec-line{font-size:11px;color:var(--ink2);font-weight:650;margin-top:3px;line-height:1.55;overflow-wrap:anywhere}
+.rec-memo{font-size:11.5px;color:var(--muted);margin-top:4px;line-height:1.5;overflow-wrap:anywhere}
+.rec-foot{display:flex;align-items:center;gap:6px;margin-top:8px;min-width:0;flex-wrap:wrap}
+.rec-foot .when{font-size:10.5px;color:var(--muted);font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rec-foot .acts{margin-left:auto;display:flex;gap:2px;flex:0 0 auto}
+.rec-foot .lk{font-size:11px;font-weight:800;color:var(--ink2);padding:4px 7px;border-radius:7px}
+.rec-foot .lk:hover{background:var(--card3);color:var(--brand)}
+.rec-foot .lk.danger{color:var(--danger)}
+.schip{display:inline-flex;align-items:center;border-radius:999px;padding:1px 8px;font-size:10.5px;font-weight:800;background:var(--card3);color:var(--ink2);white-space:nowrap}
+.schip[data-s="apply"]{background:var(--s-soft);color:var(--s-ink)}
+.schip[data-s="allot"]{background:var(--warn-soft);color:var(--warn)}
+.schip[data-s="list"]{background:var(--brand-soft);color:var(--brand-ink)}
+.schip[data-s="sold"]{background:var(--ok-soft);color:var(--ok)}
+.calcbox{background:var(--card2);border:1px solid var(--line);border-radius:11px;padding:10px 11px;display:flex;flex-direction:column;gap:5px;margin:2px 0 12px}
+.calcbox>div{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.calcbox .lb{font-size:11.5px;font-weight:800;color:var(--muted)}
+.calcbox .v{font-size:15px;font-weight:850;font-variant-numeric:tabular-nums;letter-spacing:-0.03em}
+.calcbox .note{margin-top:2px}
+.rep-top{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:10px}
+@media (max-width:560px){ .rep-top{grid-template-columns:minmax(0,1fr)} }
+.rbox{border:1px solid var(--line);border-radius:12px;background:var(--card2);padding:10px 11px;min-width:0}
+.rbox .lb{font-size:10.5px;font-weight:800;color:var(--muted)}
+.rbox .big{display:block;font-size:22px;font-weight:850;letter-spacing:-0.045em;font-variant-numeric:tabular-nums;margin-top:2px}
+.rbox .nm{display:block;font-size:13px;font-weight:800;margin-top:2px;overflow-wrap:anywhere}
+.rbox .amt{display:block;font-size:12.5px;font-weight:800;margin-top:1px;font-variant-numeric:tabular-nums}
+.rbox .cap{display:block;font-size:10.5px;color:var(--muted);font-weight:700;margin-top:3px}
+.gauge{display:block;height:5px;border-radius:999px;background:var(--card3);margin-top:6px;overflow:hidden}
+.gauge i{display:block;height:100%;background:var(--brand);border-radius:999px}
+.perf{display:flex;flex-direction:column;min-width:0}
+.prow{display:flex;align-items:flex-start;justify-content:space-between;gap:9px;padding:7px 0;border-top:1px dashed var(--line2);min-width:0}
+.prow:first-child{border-top:0}
+.prow .pn{font-size:12.5px;font-weight:800;overflow-wrap:anywhere}
+.prow .ps{font-size:10.5px;color:var(--muted);font-weight:700;margin-top:1px}
+.prow .pa{font-size:12.5px;font-weight:850;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.prow .pr{font-size:10.5px;font-weight:800;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mchart-wrap{overflow-x:auto;min-width:0;-webkit-overflow-scrolling:touch}
+.mchart{display:flex;align-items:flex-end;gap:6px;min-width:0;padding-top:4px}
+.mcol{flex:1 1 0;min-width:38px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.mcol .mval{font-size:10px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.mcol .mbar{width:100%;height:74px;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(var(--line2),var(--line2));background-size:100% 1px;background-repeat:no-repeat;background-position:bottom;border-radius:4px 4px 0 0;overflow:hidden}
+.mcol .mbar i{display:block;width:100%;background:var(--brand);border-radius:4px 4px 0 0}
+.mcol .mbar i.neg{background:var(--danger)}
+.mcol .mlab{font-size:10px;color:var(--muted);font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tx-badge{display:inline-flex;align-items:center;border-radius:999px;padding:0 6px;font-size:9.5px;font-weight:800;line-height:1.7;margin-right:4px}
+.tx-badge.ipo{background:var(--brand-soft);color:var(--brand-ink)}
+.tx-badge.side{background:var(--ok-soft);color:var(--ok)}
+/* 금액의 '원'이 다음 줄로 떨어지지 않게 */
+.frow .amt small{display:inline-block;margin-left:2px}
+
+/* ── 오늘의 공짜 레이더 ───────────────────────────────── */
+.rdr-list{display:flex;flex-direction:column;gap:0;min-width:0}
+.rdr{display:flex;gap:9px;padding:9px 0;border-top:1px solid var(--line2);min-width:0}
+.rdr:first-child{border-top:0;padding-top:2px}
+.rdr-dd{flex:0 0 48px;align-self:flex-start;text-align:center;border-radius:9px;background:var(--card2);border:1px solid var(--line);padding:5px 2px;font-size:10.5px;font-weight:850;color:var(--ink2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.rdr-dd.soon{background:var(--warn-soft);border-color:transparent;color:var(--warn)}
+.rdr-dd.today{background:var(--danger-soft);border-color:transparent;color:var(--danger)}
+.rdr-b{min-width:0;flex:1 1 auto}
+.rdr-t{font-size:12.5px;font-weight:800;line-height:1.5;letter-spacing:-0.02em;overflow-wrap:anywhere;min-width:0}
+.rdr-t b{font-weight:800}
+.rdr-t .chip{font-weight:750;vertical-align:1px}
+.rdr-s{font-size:11px;color:var(--muted);font-weight:650;margin-top:3px;line-height:1.55;overflow-wrap:anywhere}
+.rdr-s .chip{margin-right:2px;vertical-align:1px}
+.rdr-hint{font-size:11px;color:var(--brand-ink);background:var(--brand-soft);border-radius:8px;padding:5px 8px;margin-top:5px;line-height:1.5;overflow-wrap:anywhere}
+.rdr-hint b{font-weight:850;margin-right:3px}
+.rdr-f{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px}
+.rdr-f .btn{margin-left:auto}
+
 /* ── modal / sheet ───────────────────────────────────── */
 .mask{
   position:fixed;inset:0;z-index:60;background:rgba(8,13,23,.55);
@@ -662,6 +784,8 @@ html[data-theme="dark"] .toast{background:#e9eff8;color:#0a101c}
     <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 11-2.6-6.4M21 3v6h-6"/></symbol>
     <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3l9 16H3z"/><path d="M12 9v5M12 17v.5"/></symbol>
     <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 4v16h16"/><path d="M8 16v-5M13 16V7M18 16v-3"/></symbol>
+    <symbol id="i-briefcase" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5h8v2M3 12h18"/></symbol>
   </defs>
 </svg>
 
@@ -720,7 +844,7 @@ html[data-theme="dark"] .toast{background:#e9eff8;color:#0a101c}
         <span class="logo" aria-hidden="true">
           <svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="3.2" fill="currentColor"/><circle cx="16" cy="16" r="8" fill="none" stroke="currentColor" stroke-width="2" opacity=".6"/><circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="2" opacity=".28"/></svg>
         </span>
-        <div><b>핑핑</b><span class="bsub">이벤트 · 재정목표</span></div>
+        <div><b>핑핑</b><span class="bsub">이벤트 · 재정 · 공모주</span></div>
       </div>
 
       <nav class="tabs" id="tabs" role="tablist" aria-label="화면 전환">
@@ -729,6 +853,9 @@ html[data-theme="dark"] .toast{background:#e9eff8;color:#0a101c}
         </button>
         <button type="button" role="tab" data-tab="finance" aria-selected="false">
           <svg class="ic sm"><use href="#i-target"/></svg>재정목표
+        </button>
+        <button type="button" role="tab" data-tab="ipo" aria-selected="false">
+          <svg class="ic sm"><use href="#i-chart"/></svg>공모주 <span class="cnt" id="tabCntIpo">0</span>
         </button>
       </nav>
 
@@ -765,10 +892,11 @@ html[data-theme="dark"] .toast{background:#e9eff8;color:#0a101c}
   <main class="wrap">
     <section class="tabpane" id="tab-events" role="tabpanel" aria-label="이벤트"></section>
     <section class="tabpane" id="tab-finance" role="tabpanel" aria-label="재정목표" hidden></section>
+    <section class="tabpane" id="tab-ipo" role="tabpanel" aria-label="공모주" hidden></section>
   </main>
 
   <footer class="footer">
-    핑핑 · 이벤트와 재정목표를 한 장에 &nbsp;·&nbsp; <span id="footSync">이 브라우저에 저장 중</span>
+    핑핑 · 이벤트 · 재정목표 · 공모주를 한 장에 &nbsp;·&nbsp; <span id="footSync">이 브라우저에 저장 중</span>
   </footer>
 </div>
 
@@ -803,7 +931,7 @@ var PEOPLE = {hyejin:'혜진', seongsu:'성수핑'};
 var KINDS = ['퀴즈','설문','투표','공모전','SNS','기타'];
 var DEBT_GROUPS = ['마이너스 통장','정책금융','적금·예금 담보','카드 할부','기타'];
 var IN_KINDS = {pay:'월급', recv:'받을 돈', etc:'기타'};
-var TX_KINDS = {em:'비상금 입금', sv:'저축 입금', repay:'대출 상환', spend:'지출·이자'};
+var TX_KINDS = {em:'비상금 입금', sv:'저축 입금', repay:'대출 상환', spend:'지출·이자', sidejob:'부업 수입', ipo:'공모주 수익'};
 var DOW = ['일','월','화','수','목','금','토'];
 var TODAY = iso(new Date());
 
@@ -994,8 +1122,8 @@ function emptyFinance(){
     debts:[], inflows:[], txs:[]
   };
 }
-function emptyDB(){ return {version:1, events:[], finance:emptyFinance(), meta:{updatedAt:0}}; }
-function seedDB(){ return {version:1, events:seedEvents(), finance:emptyFinance(), meta:{updatedAt:0}}; }
+function emptyDB(){ return {version:1, events:[], ipo:{records:[]}, finance:emptyFinance(), meta:{updatedAt:0}}; }
+function seedDB(){ return {version:1, events:seedEvents(), ipo:{records:[]}, finance:emptyFinance(), meta:{updatedAt:0}}; }
 
 /* ═════════════════════════════════════════════════════════
    4. 상태 · 저장
@@ -1009,7 +1137,14 @@ var S = {
   q:'',
   status:'all',
   sort:'deadline',
-  finTab:'debt'
+  finTab:'debt',
+  txKind:'all',
+  ipoTab:'schedule',
+  ipoCal:{ y:new Date().getFullYear(), m:new Date().getMonth() },
+  ipoSel:'',
+  ipoBroker:'전체',
+  ipoStatus:'전체',
+  ipoRecBroker:'전체'
 };
 var DB = loadLocal() || seedDB();
 var RECENT = {};       /* 방금 내가 쓴 항목: 원격 에코가 덮어쓰지 않게 */
@@ -1062,6 +1197,8 @@ function normItem(o, kind){
     return {id:it.id, author:it.author, amount:toNum(o.amount), date:it.deadline||String(o.date||'')||'',
       kind:TX_KINDS[o.kind]?o.kind:'spend',
       effect: ef ? {on:(ef.on==='em'||ef.on==='sv'||ef.on==='debt')?ef.on:'', id:String(ef.id||''), sign:ef.sign<0?-1:1} : null,
+      gain:(o.gain==null || o.gain==='' || isNaN(Number(o.gain))) ? null : Number(o.gain),
+      ipoId:String(o.ipoId||''),
       memo:String(o.memo||''), createdAt:it.createdAt, updatedAt:it.updatedAt};
   }
   return it;
@@ -1091,6 +1228,7 @@ function normDB(raw){
   out.finance.debts = asList(fin.debts).map(function(o){ return normItem(o,'debt'); });
   out.finance.inflows = asList(fin.inflows).map(function(o){ return normItem(o,'inflow'); });
   out.finance.txs = asList(fin.txs).map(function(o){ return normItem(o,'tx'); });
+  out.ipo = {records: asList((raw.ipo||{}).records).map(function(o){ return normIpoRec(o); }).filter(function(r){ return r.name; })};
   out.meta = {updatedAt:Number((raw.meta||{}).updatedAt)||0};
   return out;
 }
@@ -1235,6 +1373,10 @@ function applyPatch(path, data){
       DB.finance.scalars[a] = {em:toNum(x.em), emG:toNum(x.emG), sv:toNum(x.sv), svG:toNum(x.svG),
         svD:/^\d{4}-\d{2}-\d{2}$/.test(x.svD||'')?x.svD:'', updatedAt:Number(x.updatedAt)||now};
     }
+  }else if(p[0]==='ipo' && p[1]==='records' && p[2]){
+    var ipoArr = DB.ipo.records.filter(function(x){ return x.id!==p[2]; });
+    if(data) ipoArr.push(normIpoRec(Object.assign({id:p[2]}, data, {id:p[2]})));
+    DB.ipo.records = ipoArr;
   }else if(p[0]==='finance'){
     var map = {debts:'debts', inflows:'inflows', txs:'txs'};
     var col = map[p[1]];
@@ -1280,6 +1422,7 @@ function adoptRemote(raw){
   DB.finance.debts = mergeList(DB.finance.debts, r.finance.debts);
   DB.finance.inflows = mergeList(DB.finance.inflows, r.finance.inflows);
   DB.finance.txs = mergeList(DB.finance.txs, r.finance.txs);
+  DB.ipo.records = mergeList(DB.ipo.records, (r.ipo && r.ipo.records) || []);
   DB.meta = r.meta || DB.meta;
   saveLocal();
   renderAll();
@@ -1307,6 +1450,7 @@ function dbPayload(){
   return {
     version: DB.version || 1,
     events: listToMap(DB.events),
+    ipo: {records: listToMap(DB.ipo.records)},
     finance: {
       scalars: DB.finance.scalars,
       debts: listToMap(DB.finance.debts),
@@ -1348,6 +1492,11 @@ function pushFin(col, item){
 function deleteFinRemote(col, id){
   markRecent(id); DELETED[id] = Date.now();
   if(dbURL()) return push('finance/'+col+'/'+encodeURIComponent(id), null);
+  return Promise.resolve(false);
+}
+function pushIpoRec(r){
+  markRecent(r.id);
+  if(dbURL()) return push('ipo/records/'+encodeURIComponent(r.id), JSON.parse(JSON.stringify(r)));
   return Promise.resolve(false);
 }
 
@@ -1462,6 +1611,7 @@ function renderAll(){
   if(!$('#app') || $('#app').hidden) return;
   renderChrome();
   if(S.tab==='events') renderEvents();
+  else if(S.tab==='ipo') renderIpo();
   else renderFinance();
   renderBanner();
 }
@@ -1481,8 +1631,11 @@ function renderChrome(){
   });
   var c = $('#tabCntEvents');
   if(c) c.textContent = String(visibleEvents().length);
+  var ci = $('#tabCntIpo');
+  if(ci) ci.textContent = String(ipoVisibleRecords().length);
   $('#tab-events').hidden = S.tab!=='events';
   $('#tab-finance').hidden = S.tab!=='finance';
+  $('#tab-ipo').hidden = S.tab!=='ipo';
 }
 function eventStats(list){
   var st = {total:list.length, applied:0, wait:0, received:0, soon:0, thisMonth:0, announceSoon:0};
@@ -1517,6 +1670,8 @@ function renderEvents(){
 
   h += '<div class="ev-top">' + renderCalendar(evs) + renderSide(evs) + '</div>';
 
+  h += renderRadar();
+
   h += '<div class="card listcard">'
      +   '<div class="toolbar">'
      +     '<h2>응모 목록</h2><span class="chip line" id="listCount">'+st.total+'건</span>'
@@ -1543,6 +1698,7 @@ function renderEvents(){
   if(sf) sf.addEventListener('change', function(){ S.status = sf.value; refreshEventRows(); });
   var so = $('#evSort');
   if(so) so.addEventListener('change', function(){ S.sort = so.value; refreshEventRows(); });
+  maybeLoadRadar();
 }
 function kpi(k, unit, n, sub, cls, acc, icon){
   return '<div class="kpi'+(acc?' acc':'')+(cls?' '+cls:'')+'">'
@@ -1816,9 +1972,14 @@ function renderFinance(){
      +   '<div class="acts"><button type="button" class="btn primary sm" data-act="fin-scalar" data-f="em"><svg class="ic sm"><use href="#i-plus"/></svg>금액 넣기</button></div>'
      + '</div>';
 
-  h += '<div class="kpis">'
+  var side = sideStats(S.view);
+  var sideSub = side.sideN
+    ? (side.sideN+'건'+(side.ipoN?' · 공모주 '+sgnWon(side.ipoSum)+' '+side.ipoN+'건':''))
+    : (side.ipoN ? ('공모주만 '+sgnWon(side.ipoSum)+' '+side.ipoN+'건') : '부업 수입 기록 없음');
+  h += '<div class="kpis five">'
      + finKpi('비상금','wallet', g.em, (g.emG!=null?'목표 '+fmt(g.emG)+'원':'목표 미설정'), emP, '', 'em')
      + finKpi('저축 목표','target', g.sv, (g.svG!=null?'목표 '+fmt(g.svG)+'원':'목표 미설정')+(dLeft!=null?' · '+dLabel(dLeft):''), svP, 's', 'sv')
+     + finKpi('부업','briefcase', side.sideN ? side.sideSum : null, sideSub, null, '', 'side')
      + finKpi('총 대출 잔액','bank', g.debt, (g.debts.length?g.debts.length+'건':'등록된 대출 없음'), null, 'debt', 'debt')
      + finKpi('순자산','coins', g.net, '비상금 + 저축 − 대출', null, 'main', '')
      + '</div>';
@@ -1843,11 +2004,13 @@ function renderFinance(){
 }
 function finKpi(label, icon, val, sub, pct, cls, field){
   var act = (field==='em'||field==='sv') ? 'data-act="fin-scalar" data-f="'+field+'"'
-    : (field==='debt' ? 'data-act="fin-tab" data-kind="debt"' : '');
+    : (field==='debt' ? 'data-act="fin-tab" data-kind="debt"'
+    : (field==='side' ? 'data-act="fin-side"' : ''));
   var v;
   if(val==null){
     if(field==='em'||field==='sv') v = '<span class="unset">금액 넣기</span>';
     else if(field==='debt') v = '<span class="unset">대출 추가</span>';
+    else if(field==='side') v = '<span class="unset">부업 수입 넣기</span>';
     else v = '<span class="dash">—</span>';
   }else{
     v = fmt(val)+'<small>원</small>';
@@ -1890,8 +2053,7 @@ function splitCard(g){
 function cashCard(){
   var mk = monthKey(new Date());
   var txs = DB.finance.txs.filter(inView).filter(function(t){ return String(t.date||'').slice(0,7)===mk; });
-  var sums = {em:0, sv:0, repay:0, spend:0};
-  txs.forEach(function(t){ if(sums[t.kind]!=null) sums[t.kind]+=(t.amount||0); });
+  var sums = txSums(txs, mk);
   var inflow = sumOrNull(DB.finance.inflows.filter(inView).filter(function(f){ return !f.got; }).map(function(f){ return f.amount; }));
   var h = '<div class="card"><div class="card-h"><h2>이번 달</h2><span class="card-sub">'+(new Date().getMonth()+1)+'월 기록</span></div><div class="card-b">'
     + '<div class="sumgrid">'
@@ -1900,6 +2062,8 @@ function cashCard(){
     + '<div><span class="lb">대출 상환</span><span class="v">'+fmt(sums.repay)+'</span></div>'
     + '</div>'
     + '<dl style="margin-top:10px">'
+    + '<div class="kv"><dt>부업 수입</dt><dd style="color:var(--ok)">'+won(sums.sidejob)+'</dd></div>'
+    + '<div class="kv"><dt>공모주 수익</dt><dd style="color:'+(sums.ipo<0?'var(--danger)':'var(--ok)')+'">'+won(sums.ipo)+'</dd></div>'
     + '<div class="kv"><dt>들어올 돈 (아직)</dt><dd>'+(inflow==null?'—':won(inflow))+'</dd></div>'
     + '<div class="kv"><dt>지출·이자</dt><dd>'+won(sums.spend)+'</dd></div>'
     + '<div class="kv"><dt>기록 건수</dt><dd>'+txs.length+'건</dd></div>'
@@ -1986,33 +2150,1231 @@ function txEffectLabel(t){
   if(ef.on==='debt'){ var d=findDebt(ef.id); return (d?esc(d.name):'대출')+' 잔액 '+(ef.sign<0?'차감':'증가'); }
   return '기록만';
 }
+function txKindChips(){
+  var base = DB.finance.txs.filter(inView);
+  var kinds = [['all','전체'],['sidejob','부업'],['ipo','공모주'],['em','비상금'],['sv','저축'],['repay','상환'],['spend','지출']];
+  return '<div class="filterbar" style="margin-bottom:9px"><span class="flb">구분</span><div class="chips" role="group" aria-label="입출금 구분">'
+    + kinds.map(function(k){
+        var n = k[0]==='all' ? base.length : base.filter(function(t){ return t.kind===k[0]; }).length;
+        return '<button type="button" class="fchip" aria-pressed="'+(S.txKind===k[0]?'true':'false')+'" data-act="tx-kind" data-v="'+k[0]+'">'+k[1]+'<span class="n">'+n+'</span></button>';
+      }).join('')
+    + '</div></div>';
+}
+function txSums(list, mk){
+  var s = {em:0, sv:0, repay:0, spend:0, sidejob:0, ipo:0};
+  (list||[]).forEach(function(t){
+    if(String(t.date||'').slice(0,7)!==mk) return;
+    if(t.kind==='ipo'){ s.ipo += (t.gain!=null ? Number(t.gain) : (t.amount||0)); return; }
+    if(s[t.kind]!=null) s[t.kind] += (t.amount||0);
+  });
+  return s;
+}
 function txList(){
-  var arr = DB.finance.txs.filter(inView).slice().sort(function(a,b){
+  var all = DB.finance.txs.filter(inView).slice().sort(function(a,b){
     return String(b.date||'').localeCompare(String(a.date||'')) || (b.createdAt-a.createdAt);
   });
-  if(!arr.length) return finEmpty('tx');
-  var m = monthKey(new Date()), sums={em:0,sv:0,repay:0,spend:0};
-  arr.forEach(function(t){ if(String(t.date||'').slice(0,7)===m && sums[t.kind]!=null) sums[t.kind]+=(t.amount||0); });
-  var h = '<p class="statcap" style="font-size:11.5px;color:var(--muted);font-weight:700;margin-bottom:7px">'
+  var h = '<div class="fin-toolbar"><span class="k">입출금 기록 <b>'+all.length+'</b>건 · '
+    + '<b>부업</b> '+fmt(sideStats(S.view).sideSum)+'원</span>'
+    + '<button type="button" class="btn sm" data-act="fin-side">+ 부업 수입</button></div>';
+  if(!all.length) return h + finEmpty('tx');
+  h += txKindChips();
+  var arr = S.txKind==='all' ? all : all.filter(function(t){ return t.kind===S.txKind; });
+  var sums = txSums(all, monthKey(new Date()));
+  h += '<p class="statcap" style="font-size:11.5px;color:var(--muted);font-weight:700;margin-bottom:7px">'
     + (new Date().getMonth()+1)+'월 합계 · 비상금 '+fmt(sums.em)+' · 저축 '+fmt(sums.sv)+' · 상환 '+fmt(sums.repay)+' · 지출 '+fmt(sums.spend)
+    + ' · 부업 '+fmt(sums.sidejob)+' · 공모주 '+((sums.ipo<0?'-':'')+fmt(Math.abs(sums.ipo)))
     + '</p>';
+  if(!arr.length) return h + '<div class="empty">이 구분의 기록이 없어요. 위 <b>전체</b>를 눌러 보세요.</div>';
   arr.forEach(function(t){
-    var sign = (t.kind==='em'||t.kind==='sv')?'+':'−';
-    var cls = (t.kind==='em'||t.kind==='sv')?'plus':'debt';
-    var meta = [TX_KINDS[t.kind]||'기록', txEffectLabel(t)];
-    if(t.date) meta.unshift(mdw(t.date));
+    var loss = (t.kind==='ipo' && t.gain!=null && t.gain<0);
+    var income = (t.kind==='em' || t.kind==='sv' || t.kind==='sidejob' || t.kind==='ipo') && !loss;
+    var sign = income ? '+' : '−';
+    var cls = income ? 'plus' : 'debt';
+    var badge = t.kind==='ipo' ? '<span class="tx-badge ipo">공모주</span>'
+      : (t.kind==='sidejob' ? '<span class="tx-badge side">부업</span>' : '');
+    var amountTxt = (t.kind==='ipo' && t.gain!=null) ? fmt(Math.abs(t.gain)) : fmt(t.amount);
+    var meta = [];
+    if(t.date) meta.push(mdw(t.date));
+    if(t.effect && t.effect.on) meta.push(txEffectLabel(t));
+    else if(t.kind==='ipo' || t.kind==='sidejob') meta.push('기록만');
+    else meta.push(txEffectLabel(t));
     if(t.memo) meta.push(esc(t.memo));
     h += '<div class="frow" data-id="'+esc(t.id)+'">'
-      + '<span class="dot '+(t.kind==='em'||t.kind==='sv'?'ok':'h')+'" style="margin-left:5px"></span>'
-      + '<div class="nm">'+esc(TX_KINDS[t.kind]||'기록')
+      + '<span class="dot '+(income?'ok':'h')+'" style="margin-left:5px"></span>'
+      + '<div class="nm">'+badge+esc(t.kind==='ipo' ? '수익' : (t.kind==='sidejob' ? '수입' : (TX_KINDS[t.kind]||'기록')))
       +   '<div class="tagline"><span class="chip '+whoCls(t.author)+'">'+esc(who(t.author))+'</span>'+meta.map(function(x){return '<span>'+x+'</span>';}).join('')+'</div></div>'
-      + '<div class="amt '+cls+'">'+sign+fmt(t.amount)+'<small>원</small></div>'
+      + '<div class="amt '+cls+'">'+sign+amountTxt+'<small>원</small></div>'
       + '<div class="fdel">'
+      +   (t.ipoId && findIpoRec(t.ipoId) ? '<button type="button" class="iconbtn xs" data-act="ipo-open-rec" data-id="'+esc(t.ipoId)+'" aria-label="공모주 기록 열기" title="공모주 기록 열기"><svg class="ic"><use href="#i-link"/></svg></button>' : '')
       +   '<button type="button" class="iconbtn xs" data-act="fin-edit" data-kind="tx" aria-label="수정"><svg class="ic"><use href="#i-edit"/></svg></button>'
       +   '<button type="button" class="iconbtn xs danger" data-act="fin-del" data-kind="tx" aria-label="삭제"><svg class="ic"><use href="#i-trash"/></svg></button>'
       + '</div></div>';
   });
   return h;
+}
+
+/* ═════════════════════════════════════════════════════════
+   7-B. 오늘의 공짜 레이더 (today-radar.github.io 실시간 목록)
+   ═════════════════════════════════════════════════════════ */
+var RADAR_URL = 'https://today-radar.github.io/';
+var RADAR_KEY = 'pp_radar_v1';
+var RADAR_BASE_SEED = '2026-12-16';
+/* 실시간 목록을 못 받을 때 쓰는 12.16 기준 스냅샷 — [id, 제목, 출처, 경품, D-day, category, tags[], hint, url] */
+var RADAR_SEED_ROWS = [
+  ["ev_nculture","2026 지역N문화 만족도 조사","지역N문화 · Google Form","☕ 이디야 아메리카노 100명 · 🎁 카톡 3만원권 10명","D-DAY","quick",["로그인 X","오늘 마감","5단계 설문"],"","https://forms.gle/muEPYC9Xp81wTVfB8"],
+  ["ev_ktc","산업통상부 무역위원회 홈페이지 만족도 설문","산업통상부 무역위원회 · 설문","🎁 모바일 상품권 1만원 150명","D-2","quick",["로그인 X","약 6분 설문"],"","https://survey.panel.co.kr/156658"],
+  ["ev_ewha","이화여대 중앙도서관 공간 선호·만족도 조사","이화여대 중앙도서관 · Microsoft Forms","☕ 커피 기프티콘 100명 · 🍗 치킨 10명","D-2","quick",["로그인 X","약 7분 설문","12/18 오전 9시 마감"],"","https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=o85MYYNX1k2UsHYT9oR3fn-FMYNMmBtDmLku5-y5A_1UQ0xNVVIyVk1YQkNYVkQzOFhHWUtBSlBOTy4u"],
+  ["ev_genderfam","성평등가족부 2026 대표 누리집 이용 만족도 조사","성평등가족부 · Google Form","💳 커피·제과 상품권 1만원 300명","D-4","quick",["로그인 X","단일 페이지 설문"],"","https://forms.gle/qBqAYrDdLrEm7ANK9"],
+  ["ev_bucheonpay","부천시 생생부천 「부천페이」 캐시백 퀴즈","부천시 생생부천 · 네이버폼","☕ 아메리카노 100명","D-4","quiz",["로그인 X","퀴즈 2문항 + 설문"],"정답: 2027년 1월 6일 · 쓴 만큼 혜택, 실시간 캐시백 지급","https://form.naver.com/response/7f6ZRebqA34"],
+  ["ev_eqquiz","행정안전부 지진안전 12월 OX 퀴즈","행정안전부 지진안전 · Google Form","🎁 모바일 상품권 5,000원 30명","D-6","quiz",["로그인 X","OX 3문항"],"정답: O · X · O","https://forms.gle/3VBYRpbVJTVwHKQz6"],
+  ["ev_nps_choseong","국민연금 웹진 206호 초성 퀴즈","국민연금공단 · 네이버폼","☕ 커피 기프티콘 15명","D-9","quiz",["로그인 X","초성 퀴즈"],"정답: 치매안심재산관리서비스","https://form.naver.com/response/85CTF0wqK8r"],
+  ["ev_donggu","2026 대구 동구 SNS 만족도 조사","대구 동구청 · 네이버폼","☕ 스타벅스 커피 100명","D-DAY","quick",["로그인 X","기타 지역 선택 가능","25문항"],"","https://form.naver.com/response/GhwLDjRGJCO"],
+  ["ev_seocho","서초구 12월호 통계 OX 퀴즈","서초구 · 네이버폼","☕ 커피 기프티콘","D-2","quiz",["로그인 X","OX 2문항"],"정답: ① O · ② X","https://form.naver.com/response/85YnVNpouhk"],
+  ["ev_ggcouncil","경기도의회 홈페이지 만족도 설문조사","경기도의회 · 네이버폼","☕ 커피 기프티콘 100명","D-2","quick",["로그인 X","8단계 설문"],"","https://form.naver.com/response/JW5aCRYrKp9"],
+  ["ev_kinf","한국원자력환경공단 2차 누리집 만족도 조사","한국원자력환경공단 · 네이버폼","☕ 투썸 아메리카노 100명","D-2","quick",["로그인 X","10단계 설문"],"","https://form.naver.com/response/F4WAPuqiNFq"],
+  ["ev_daedeok","대덕라이프 263호 십자말풀이","대전 대덕구 · 네이버폼","🎁 모바일 기프티콘","D-4","quiz",["로그인 X","십자말 10칸"],"가로 ①눈꽃 ②연말정산 ③붕어빵 ④들말두레소리 ⑤곶감 · 세로 ①눈사람 ②지정석 ③어린이 ④보건소 ⑤감탄사","https://form.naver.com/response/6bPFs7yGQOI"],
+  ["ev_namwon","2026 남원 IC 명칭 변경 시민 의견 수렴","남원시 · Google Form","🛍️ 다이소 5천원 55명 · ☕ 메가커피 100명","D-5","other",["로그인 X","찬성·반대 투표","타지역 거주 OK"],"","https://docs.google.com/forms/d/e/1FAIpQLSfBu5zyvQTdu1umH9byqRknjWbYyJOuUHhq6Mm-Q6PMef2qoA/viewform"],
+  ["ev_hamkke","2026년 함께학교 이용자 만족도 조사","함께학교 · Google Form","🏪 편의점 5천원 100명","D-5","quick",["로그인 X","회원 유형 '일반'","휴대폰만 입력"],"","https://docs.google.com/forms/d/e/1FAIpQLSdN4V48Uu7FZbzPlMogxyxXrI4RCx31qIGQZ5ve9L1_ZxNAsw/viewform"],
+  ["ev_kepco","한전 「전력을 다해 맞혀라」 전력퀴즈 2차","한국전력공사 · 공식웹","☕ 투썸 아메리카노 100명","D-15","quiz",["로그인 X","객관식 3문항"],"정답: ② 11년 · ① 약 9분 · ③ 혁신상 5관왕","https://kepcoquiz.kr/"],
+  ["ev_bpa","부산항만공사 2026 부산항 10대 성과 투표","부산항만공사 · Google Form","☕ 커피 상품권 100명","D-DAY","quick",["로그인 X","3개 선택","공공기관"],"","https://docs.google.com/forms/d/e/1FAIpQLSdCVtpL0UHIppmQTRVuVyz4v3RgSk8lBS0HICWlIVL49G47-Q/viewform"],
+  ["ev_tp","사학연금 2026 홍보성과측정 설문","사학연금 · Google Form","☕ 투썸 아메리카노 300명","D-DAY","quick",["로그인 X","1분 컷","마케팅 동의 불필요"],"","https://docs.google.com/forms/d/e/1FAIpQLSchg0pcHMCJ8rLQErYIEv589vYx5GoSiDFPvHejoCz1wIy0BQ/viewform"],
+  ["ev_kiet","산업연구원(KIET) 홈페이지 만족도 조사","산업연구원 · Google Form","🥤 음료 모바일쿠폰 50명","D-DAY","quick",["로그인 X","1분 컷","공공기관"],"","https://docs.google.com/forms/d/e/1FAIpQLSepWVP2pp28ewURFFATHQcGavi7hbooYWSwwS_U29jJQtJbAQ/viewform"],
+  ["ev_nps_onair","국민연금 새 단장 기념 초성 퀴즈","국민연금공단 · 네이버폼","🛍️ 다이소 5천원권 60명","D-1","quiz",["로그인 X","초성 한 글자"],"정답: 온에어","https://form.naver.com/response/Gnh9pnSDruM"],
+  ["ev_tt","조세심판원 2026 우수심판례 대국민 투표","조세심판원 · 네이버폼","💰 50만 원 · 교보 5만 · 네이버페이 1만","D-1","other",["로그인 X","이유 100자 이상"],"","https://form.naver.com/response/Ab8mFY6c0tH"],
+  ["ev_vk","영상물등급위원회 「우리 가족 미디어 서약」 설문","영상물등급위원회 · Google Form","💳 네이버페이 1만원 206명","D-2","quick",["로그인 X","7단계 설문"],"","https://docs.google.com/forms/d/e/1FAIpQLScEnR5A2K11BbPC6IqS9OUfgIMxGrkosXcUm49Gj2ADoSOdug/viewform"],
+  ["ev_seoul10","서울시 10대 뉴스 투표","서울시 · 다음 캠페인","🍗 치킨·커피 기프티콘 350명","D-2","quick",["로그인 X","성별·연령 선택","정책 3개 선택"],"","https://campaign.daum-kg.net/2026seoulnews/"],
+  ["ev_kinac","KINAC 뉴스레터 만족도 설문","한국원자력통제기술원 · 네이버폼","🎁 BHC·교보·네이버페이 70명","D-2","quick",["로그인 X","객관식 11문항"],"","https://form.naver.com/response/8K10AYdT4q"],
+  ["ev_arte","arte라이브러리 디지털도서관 만족도 조사","한국문화예술위원회 · 네이버폼","☕ 메가커피 · 네이버페이 165명","D-2","quick",["로그인 X","1분 컷"],"","https://form.naver.com/response/GBYgnFB5Gql"],
+  ["ev_jobworld","한국잡월드 2026 누리집 만족도 조사","한국잡월드 · Google Form","🛍️ 올리브영 2만 원권 30명","D-4","quick",["로그인 X","1분 컷"],"","https://docs.google.com/forms/d/e/1FAIpQLSe9W_TFhpwSO7SP9OE5DnK8O9bmBKIshc4BiREwvV8GdbrYbg/viewform"],
+  ["ev_gangwon","강원도 「2027 정미년, 강원도에 바란다」","강원특별자치도 · 네이버폼","🎫 강원더몰 3만·1만·치킨 41명","D-4","other",["로그인 X","강원 도민 대상","거주 시·군 선택"],"","https://form.naver.com/response/16Lc6DKwgBD"],
+  ["ev_mois","행안부×다음 「사회연대경제」 능력고사","행정안전부 · 다음 캠페인","🍗 BBQ · 도미노피자 · BHC · 커피 360명","D-4","quiz",["1인 3회 참여"],"정답: 4 · 2 · 3 · 1 · 2","https://campaign.daum-kg.net/2026sse/"],
+  ["ev_media","방송통계포털 12월 OX 퀴즈","정보통신정책연구원 · 공식웹","🎁 신세계 3만 · 치킨 · 커피 204명","D-5","quiz",["로그인 X","12/23 발표"],"정답: O","https://www.mediastat.or.kr/kor/event/EventPage.html"],
+  ["ev_seoulmetro","서울교통공사 배려석·배려문화 설문","서울교통공사 · 네이버폼","🛍️ 올리브영 5천원권 50명","D-5","quick",["로그인 X","객관식 9문항"],"","https://form.naver.com/response/ILvbAn4zlZu"],
+  ["ev_donghak","동학농민혁명기념재단 소식지 「녹두꽃」 설문","동학농민혁명기념재단 · 네이버폼","🍔 맘스터치 15명","D-9","quick",["로그인 X","4단계 설문"],"","https://form.naver.com/response/E0yiMdrUazm"],
+  ["ev_nps_webzine","국민연금 웹진 206호 OX 퀴즈","국민연금공단 · 네이버폼","🏪 편의점 기프티콘 15명","D-15","quiz",["로그인 X","OX 3문항"],"정답: O · O · O","https://form.naver.com/response/GPydxAZDVPH"],
+  ["ev_gsi","성인지통계 12월 퀴즈","한국여성정책연구원 · 공식웹","🎟️ 문화상품권 30명","D-15","quiz",["로그인 X","객관식 + OX"],"정답: ② 특정직 51.7% · O","https://gsis.kwdi.re.kr/gsis/kr/event/EventView.html"],
+  ["ev_seoulnight","서울시×카카오 「오늘밤 서울은」","서울시 · 다음 캠페인","🍗 교촌·도미노·배스킨·GS25 480명","D-15","other",["로그인 X","테마·밤마실 선택","주사위 게임"],"","https://campaign.daum-kg.net/seoul24open/"]
+];
+var RADAR = {
+  items:[], base:'', status:'idle', fetchedAt:0, note:'',
+  filter:'all', hideDone:false, loading:false, error:'', expand:false
+};
+
+function radarSeedItems(){
+  return RADAR_SEED_ROWS.map(function(r){
+    return {id:r[0], title:r[1], source:r[2], prize:r[3], dday:r[4], category:r[5], tags:(r[6]||[]).slice(), hint:r[7]||'', url:r[8]};
+  });
+}
+function radarFromCache(){
+  var o = readJSON(RADAR_KEY);
+  if(!o || !Array.isArray(o.items) || !o.items.length) return false;
+  RADAR.items = o.items; RADAR.base = o.base || ''; RADAR.fetchedAt = Number(o.fetchedAt)||0;
+  RADAR.status = 'cache';
+  return true;
+}
+function radarParse(html){
+  var i = html.indexOf('const EVENTS = [');
+  if(i<0) return null;
+  var j = html.indexOf('];', i);
+  if(j<0) return null;
+  var body = html.slice(i + 'const EVENTS = ['.length, j).replace(/,\s*$/,'');
+  body = body.replace(/([{,]\s*)([A-Za-z_$][\w$]*)\s*:/g, '$1"$2":');
+  var arr;
+  try{ arr = JSON.parse('[' + body + ']'); }catch(e){ return null; }
+  if(!Array.isArray(arr) || !arr.length) return null;
+  var base = RADAR_BASE_SEED;
+  var m = html.match(/(\d{4})\.(\d{2})\.(\d{2})\s*기준/);
+  if(m) base = m[1]+'-'+m[2]+'-'+m[3];
+  var items = arr.filter(function(e){ return e && e.title && e.url; }).map(function(e){
+    return {
+      id:String(e.id||('r-'+uid())), title:String(e.title), source:String(e.source||''),
+      prize:String(e.prize||''), dday:String(e.dday||''), category:String(e.category||'other'),
+      tags:Array.isArray(e.tags)?e.tags.slice(0,4):[], hint:String(e.hint||''), url:String(e.url||'')
+    };
+  });
+  return {base:base, items:items};
+}
+function radarLoad(force){
+  if(RADAR.loading) return;
+  RADAR.loading = true;
+  RADAR.error = '';
+  if(force){ RADAR.status = 'loading'; refreshRadarCard(); }
+  var ctrl = window.AbortController ? new AbortController() : null;
+  var timer = setTimeout(function(){ if(ctrl) ctrl.abort(); }, 12000);
+  fetch(RADAR_URL, {cache:'no-cache', signal:ctrl?ctrl.signal:undefined})
+    .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); })
+    .then(function(html){
+      clearTimeout(timer);
+      var got = radarParse(html);
+      if(!got) throw new Error('목록 형식을 읽지 못했어요');
+      RADAR.items = got.items; RADAR.base = got.base;
+      RADAR.status = 'live'; RADAR.fetchedAt = Date.now(); RADAR.note = '';
+      try{ lsSet(RADAR_KEY, JSON.stringify({base:RADAR.base, items:RADAR.items, fetchedAt:RADAR.fetchedAt})); }catch(e){}
+    })
+    .catch(function(err){
+      clearTimeout(timer);
+      RADAR.error = (err && err.message) ? err.message : '불러오지 못했어요';
+      if(!RADAR.items.length){
+        if(!radarFromCache()){
+          RADAR.items = radarSeedItems(); RADAR.base = RADAR_BASE_SEED; RADAR.status = 'seed';
+        }else RADAR.status = 'cache';
+      }
+      RADAR.note = RADAR.status==='live'
+        ? ('새 목록을 못 받아 직전 목록을 보여드려요' + (RADAR.error?' ('+RADAR.error+')':''))
+        : ((RADAR.base||RADAR_BASE_SEED)+' 기준 목록이에요 — 실시간 목록은 다시 시도해 주세요' + (RADAR.error?' ('+RADAR.error+')':''));
+    })
+    .then(function(){
+      RADAR.loading = false;
+      refreshRadarCard();
+    });
+}
+function maybeLoadRadar(){
+  if(RADAR.status==='idle'){
+    if(!radarFromCache()){ RADAR.items = radarSeedItems(); RADAR.base = RADAR_BASE_SEED; RADAR.status = 'seed'; }
+    radarLoad(false);
+  }
+}
+function radarDeadline(it){
+  var base = RADAR.base || RADAR_BASE_SEED;
+  var d = parseD(base);
+  if(!d) return '';
+  var m = /^D-(\d+)$/.exec(String(it.dday||'').replace(/\s/g,''));
+  var off = 0;
+  if(m) off = +m[1];
+  else if(/^D\+(\d+)$/.test(String(it.dday||''))) off = -(+RegExp.$1);
+  else if(/D-?DAY/i.test(String(it.dday||''))) off = 0;
+  var t = new Date(d.getFullYear(), d.getMonth(), d.getDate()+off);
+  return iso(t);
+}
+function radarKind(it){
+  if(it.category==='quiz') return '퀴즈';
+  if(it.category==='quick') return '설문';
+  return '기타';
+}
+function radarOrg(it){
+  var s = String(it.source||'');
+  var p = s.split('·')[0];
+  return (p || s || '').trim();
+}
+function radarNorm(s){
+  return String(s==null?'':s).replace(/[\s·.,\-()\[\]「」『』"'“”‘’]/g,'').toLowerCase();
+}
+function radarMatch(it){
+  var byId = DB.events.filter(function(e){ return e.radarId && e.radarId===it.id; })[0];
+  if(byId) return byId;
+  var k = radarNorm(it.title);
+  if(!k) return null;
+  return DB.events.filter(function(e){ return !e.radarId && radarNorm(e.title)===k; })[0] || null;
+}
+function radarBadgeCls(dd){
+  var s = String(dd||'');
+  if(/D-?DAY/i.test(s)) return 'today';
+  var m = /^D-(\d+)$/.exec(s.replace(/\s/g,''));
+  if(m && +m[1]<=3) return 'soon';
+  return '';
+}
+function radarInner(){
+  var items = RADAR.items || [];
+  var done = items.filter(function(it){ return !!radarMatch(it); }).length;
+  var list = items.filter(function(it){
+    if(RADAR.filter!=='all' && it.category!==RADAR.filter) return false;
+    if(RADAR.hideDone && radarMatch(it)) return false;
+    return true;
+  });
+  var stTxt = RADAR.status==='live' ? ('실시간 · '+(new Date(RADAR.fetchedAt)).getHours()+':'+pad((new Date(RADAR.fetchedAt)).getMinutes()))
+    : (RADAR.status==='loading' ? '불러오는 중…'
+      : (RADAR.status==='cache' ? '저장된 목록' : (RADAR.base ? RADAR.base.slice(5).replace('-','.')+' 기준' : '기본 목록')));
+  var h = '';
+  h += '<div class="card-h" style="padding:14px 14px 0;flex-wrap:wrap;gap:6px">'
+    +   '<h2 style="white-space:nowrap">오늘의 공짜 레이더</h2>'
+    +   '<span class="chip '+(RADAR.status==='live'?'ok':'line')+'">'+esc(stTxt)+'</span>'
+    +   '<span class="card-sub">'+items.length+'건 · 담은 '+done+'건</span>'
+    +   '<button type="button" class="btn sm ghost" data-act="radar-refresh" aria-label="레이더 새로고침" style="min-height:26px;padding:0 8px;font-size:11px"'+(RADAR.loading?' disabled':'')+'>'
+    +     (RADAR.loading?'…':'↻ 새로고침')
+    +   '</button>'
+    + '</div>'
+    + '<div class="card-b">';
+  h += '<div class="chips" role="group" aria-label="레이더 종류" style="margin-bottom:9px">'
+    + [['all','전체'],['quiz','퀴즈'],['quick','설문'],['other','기타']].map(function(k){
+        var n = k[0]==='all' ? items.length : items.filter(function(x){ return x.category===k[0]; }).length;
+        return '<button type="button" class="fchip" aria-pressed="'+(RADAR.filter===k[0]?'true':'false')+'" data-act="radar-cat" data-v="'+k[0]+'">'+k[1]+'<span class="n">'+n+'</span></button>';
+      }).join('')
+    + '<button type="button" class="fchip" aria-pressed="'+(RADAR.hideDone?'true':'false')+'" data-act="radar-hide-done">안 담은 것만</button>'
+    + '</div>';
+  if(RADAR.note) h += '<p class="note" style="margin-bottom:8px">'+esc(RADAR.note)+'</p>';
+  if(!list.length){
+    h += '<div class="empty">조건에 맞는 레이더 항목이 없어요.</div>';
+  }else{
+    var shown = RADAR.expand ? list : list.slice(0,6);
+    h += '<div class="rdr-list">';
+    shown.forEach(function(it){
+      var linked = radarMatch(it);
+      var dl = radarDeadline(it);
+      var kind = radarKind(it);
+      var tags = (it.tags||[]).slice(0,2).map(function(t){ return '<span class="chip line">'+esc(t)+'</span>'; }).join('');
+      h += '<div class="rdr" data-id="'+esc(it.id)+'">'
+        +   '<span class="rdr-dd '+radarBadgeCls(it.dday)+'">'+esc(it.dday||'—')+'</span>'
+        +   '<div class="rdr-b">'
+        +     '<p class="rdr-t"><b>'+esc(it.title)+'</b>'+(linked?' <span class="chip ok">담음</span>':'')+'</p>'
+        +     '<p class="rdr-s"><span class="chip">'+esc(kind)+'</span> '+esc(radarOrg(it))+(it.prize?' · '+esc(it.prize):'')+(dl?' · 마감 '+md(dl):'')+'</p>'
+        +     (it.hint?'<p class="rdr-hint"><b>정답 힌트</b> '+esc(it.hint)+'</p>':'')
+        +     '<div class="rdr-f">'
+        +       (tags?'<span class="chips">'+tags+'</span>':'')
+        +       '<button type="button" class="btn sm '+(linked?'':'primary')+'" data-act="radar-go" data-id="'+esc(it.id)+'">'
+        +         (linked ? '✓ 응모함 · 폼 열기' : '응모하기')
+        +       '</button>'
+        +       (linked ? '<button type="button" class="btn sm ghost" data-act="ev-open" data-id="'+esc(linked.id)+'">내 기록</button>' : '')
+        +     '</div>'
+        +   '</div>'
+        + '</div>';
+    });
+    h += '</div>';
+    if(list.length>6){
+      h += '<button type="button" class="btn sm block" data-act="radar-more" style="margin-top:9px">'
+        + (RADAR.expand ? '접기' : '전체 '+list.length+'건 보기') + '</button>';
+    }
+  }
+  h += '<p class="note" style="margin-top:9px">출처 <b>today-radar.github.io</b> · <b>응모하기</b>를 누르면 원문 응모 폼이 새 탭으로 열리고, 내 이벤트에 <b>응모 완료</b>로 함께 기록돼요. 정답·마감은 원문이 우선이에요.</p>';
+  h += '</div>';
+  return h;
+}
+function renderRadar(){
+  return '<div class="card radar" id="radarCard" style="margin-bottom:14px">' + radarInner() + '</div>';
+}
+function refreshRadarCard(){
+  var el = $('#radarCard');
+  if(!el) return;
+  el.innerHTML = radarInner();
+}
+function radarGo(id){
+  var it = (RADAR.items||[]).filter(function(x){ return x.id===id; })[0];
+  if(!it){ toast('레이더 항목을 찾지 못했어요'); return; }
+  var url = normURL(it.url);
+  if(url) window.open(url, '_blank', 'noopener');
+  var linked = radarMatch(it);
+  var now = Date.now();
+  var kind = radarKind(it);
+  var dl = radarDeadline(it);
+  var memoBits = [];
+  if((it.tags||[]).length) memoBits.push(it.tags.join(' · '));
+  if(it.hint) memoBits.push(it.hint);
+  if(linked){
+    linked.applied = true;
+    linked.appliedAt = linked.appliedAt || TODAY;
+    linked.updatedAt = now;
+    linked.radarId = it.id;
+    if(it.hint && String(linked.memo||'').indexOf(it.hint)<0){
+      linked.memo = (linked.memo ? linked.memo + ' · ' : '') + memoBits.join(' · ');
+    }
+    saveLocal(); pushEvent(linked); renderAll();
+    toast('원문 폼을 열었어요 · 이미 응모 기록이 있어요');
+    return;
+  }
+  var ev = {
+    id: 'ev-radar-'+String(it.id).replace(/[^\w-]/g,''),
+    author: S.author,
+    title: it.title,
+    org: radarOrg(it),
+    kind: kind,
+    deadline: dl,
+    announce: '',
+    prize: it.prize || '',
+    url: url,
+    applied: true,
+    appliedAt: TODAY,
+    received: false,
+    receivedAt: '',
+    memo: (memoBits.length ? memoBits.join(' · ') : '레이더에서 응모'),
+    radarId: it.id,
+    createdAt: now, updatedAt: now
+  };
+  var ex = findEvent(ev.id);
+  if(ex){
+    ex.applied = true; ex.appliedAt = ex.appliedAt || TODAY; ex.updatedAt = now;
+    saveLocal(); pushEvent(ex);
+  }else{
+    DB.events.unshift(ev);
+    saveLocal(); pushEvent(ev);
+  }
+  renderAll();
+  toast('원문 폼을 열었어요 · 이벤트에 응모 완료로 담았어요');
+}
+
+/* ═════════════════════════════════════════════════════════
+   8-B. 공모주 — 일정(시드 24곳) · 청약 기록 · 수익 리포트 · 장부 연동
+   ═════════════════════════════════════════════════════════ */
+var IPO_STATUSES = ['청약예정','청약완료','배정대기','상장대기','매도완료'];
+var IPO_ST_KEY = {'청약예정':'plan','청약완료':'apply','배정대기':'allot','상장대기':'list','매도완료':'sold'};
+var IPO_ST_ORDER = {'청약예정':0,'청약완료':1,'배정대기':2,'상장대기':3,'매도완료':4};
+var IPO_SEED_ASOF = '2026-12-17';
+
+/* ── 일정 시드 (2026-12-17 기준 · 금감원 전자공시 증권신고서 / 38커뮤니케이션 확인분 24곳) ──
+   [id, 종목명, kind, 공모가, 공모가 비고, 주관사, 증권사 브랜드[], 청약시작, 청약마감, 환불일, 상장일, 상장주식수, 공모금액(억), 비고] */
+var IPO_SEED_ROWS = [
+  ["s-f30cb173","비엔케이제4호스팩","upcoming",2000,"확정","BNK투자증권",["BNK"],"2027-01-11","2027-01-12","2027-01-14","",7500000,150,""],
+  ["s-e3e5ab59","제이앤티지","upcoming",21000,"신고서 기준","대신증권·NH투자증권",["대신","NH"],"2027-01-13","2027-01-14","2027-01-18","",3860000,811,""],
+  ["s-48516d55","태석광학","upcoming",17500,"신고서 기준","신한투자증권·대신증권",["신한","대신"],"2027-01-18","2027-01-19","2027-01-21","",2478000,434,""],
+  ["s-f167359c","이나인페이","upcoming",7500,"신고서 기준","한국투자증권",["한국투자"],"2027-01-19","2027-01-20","2027-01-22","",6400000,480,""],
+  ["s-47f73815","씨아이에스케미칼","upcoming",5000,"신고서 기준","KB증권",["KB"],"2027-01-21","2027-01-22","2027-01-26","",4000000,200,""],
+  ["s-35385525","범한메카텍","upcoming",22800,"신고서 기준","NH투자증권·유진투자증권·BNK투자증권",["NH","유진","BNK"],"2027-01-25","2027-01-26","2027-01-28","",8700000,1984,"환매청구권"],
+  ["s-a7c0456b","피지티","upcoming",15000,"신고서 기준","한국투자증권·유안타증권",["한국투자","유안타"],"2027-01-26","2027-01-27","2027-01-29","",1400000,210,""],
+  ["s-596183a4","엠디에스코리아","recent",11500,"확정","미래에셋증권",["미래에셋"],"2026-12-14","2026-12-15","2026-12-17","2026-12-23",2250000,259,""],
+  ["s-9889ae6d","제논","recent",8000,"확정","삼성증권",["삼성"],"2026-12-14","2026-12-15","2026-12-17","2026-12-24",2200000,176,""],
+  ["s-a7581ad9","다비오","recent",10000,"확정","대신증권",["대신"],"2026-12-09","2026-12-10","2026-12-14","2026-12-18",1000000,100,""],
+  ["s-d4a83ea4","인터엑스","recent",8000,"확정","한국투자증권·BNK투자증권",["한국투자","BNK"],"2026-12-09","2026-12-10","2026-12-14","2026-12-21",3000000,240,""],
+  ["s-93de5da7","데스틴파워","recent",6000,"확정","한국투자증권",["한국투자"],"2026-12-11","2026-12-14","2026-12-16","2026-12-22",2200000,132,""],
+  ["s-b8f04af1","우리투자제1호스팩","recent",2000,"확정","우리투자증권",["우리투자"],"2026-12-02","2026-12-03","2026-12-07","",6500000,130,""],
+  ["s-92de0238","엔키화이트햇","recent",16500,"확정","신영증권",["신영"],"2026-12-01","2026-12-02","2026-12-04","2026-12-11",1700000,281,""],
+  ["s-bd9cbfb8","신영해피투모로우제12호스팩","recent",2000,"확정","신영증권",["신영"],"2026-11-24","2026-11-25","2026-11-27","",6250000,125,""],
+  ["s-bd3672e0","유캐스트","recent",19000,"확정","유진투자증권·신영증권",["유진","신영"],"2026-11-18","2026-11-19","2026-11-23","2026-11-30",800000,152,""],
+  ["s-862f4f1c","엠비디","recent",7000,"확정","하나증권",["하나"],"2026-11-12","2026-11-13","2026-11-17","2026-11-24",2000000,140,""],
+  ["s-c3990969","하나에어로다이내믹스","recent",5700,"확정","IBK투자증권",["IBK"],"2026-11-10","2026-11-11","2026-11-13","",4400000,251,""],
+  ["s-77523d7a","에이엘로봇","recent",17600,"확정","대신증권",["대신"],"2026-11-06","2026-11-09","2026-11-11","2026-11-18",2400000,422,""],
+  ["s-6c79112c","옵토닉스","recent",12000,"확정","한국투자증권",["한국투자"],"2026-11-05","2026-11-06","2026-11-10","2026-11-17",2200000,264,""],
+  ["s-24753527","영광와이케이엠씨","recent",11000,"확정","대신증권",["대신"],"2026-11-04","2026-11-05","2026-11-09","2026-11-16",2300000,253,""],
+  ["s-8862e6d8","넥스아이","recent",8000,"확정","한국투자증권",["한국투자"],"2026-11-03","2026-11-04","2026-11-06","2026-11-12",5000000,400,""],
+  ["s-de02b9c4","바로팜","recent",16400,"확정","미래에셋증권",["미래에셋"],"2026-11-02","2026-11-03","2026-11-05","2026-11-11",1780000,292,"환매청구권"],
+  ["s-e44231cb","동원파츠","recent",26500,"확정","삼성증권",["삼성"],"2026-11-02","2026-11-03","2026-11-05","2026-11-10",2030000,538,""]
+];
+
+function ipoSeed(){
+  return IPO_SEED_ROWS.map(function(r){
+    return {
+      id:r[0], name:r[1], kind:r[2], price:r[3], priceNote:r[4]||'',
+      broker:r[5], brokers:(r[6]||[]).slice(), brokerKey:(r[6]&&r[6][0])||'기타',
+      subStart:r[7]||'', subEnd:r[8]||'', refund:r[9]||'', listing:r[10]||'',
+      shares:r[11], amountEok:r[12], note:r[13]||''
+    };
+  });
+}
+var IPO_SEED = ipoSeed();
+
+function sgnWon(n){
+  if(n==null || isNaN(n)) return '—';
+  var v = Math.round(Number(n));
+  return (v>0?'+':(v<0?'-':'')) + Math.abs(v).toLocaleString('ko-KR') + '원';
+}
+function pctS(r){
+  if(r==null || isNaN(r)) return '—';
+  return (r>0?'+':(r<0?'-':'')) + Math.abs(Number(r)).toFixed(1) + '%';
+}
+function numS(v){
+  if(v==null) return null;
+  var s = String(v).replace(/[^0-9\-]/g,'');
+  if(s==='' || s==='-') return null;
+  var n = parseInt(s,10);
+  return isNaN(n) ? null : n;
+}
+
+/* ── 일정 조회 ─────────────────────────────────────────── */
+function ipoItems(){ return IPO_SEED; }
+function ipoItemById(id){
+  for(var i=0;i<IPO_SEED.length;i++){ if(IPO_SEED[i].id===id) return IPO_SEED[i]; }
+  return null;
+}
+function ipoNormName(s){
+  return String(s==null?'':s).replace(/\(구\..*$/,'').replace(/[\s·.,\-()\[\]]/g,'').toLowerCase();
+}
+function ipoItemByName(name){
+  var k = ipoNormName(name); if(!k) return null;
+  for(var i=0;i<IPO_SEED.length;i++){ if(ipoNormName(IPO_SEED[i].name)===k) return IPO_SEED[i]; }
+  return null;
+}
+function ipoBrands(items){
+  var map = {}, order = [];
+  (items||[]).forEach(function(it){
+    (it.brokers||[]).forEach(function(b){
+      if(!map[b]){ map[b]=0; order.push(b); }
+      map[b]++;
+    });
+  });
+  var list = order.map(function(b){ return {b:b, n:map[b]}; });
+  list.sort(function(x,y){ if(y.n!==x.n) return y.n-x.n; return x.b.localeCompare(y.b,'ko'); });
+  return list;
+}
+function ipoBrandList(){
+  var out = ipoBrands(IPO_SEED).map(function(x){ return x.b; });
+  if(out.indexOf('기타')<0) out.push('기타');
+  return out;
+}
+function ipoBrokerName(brand){
+  if(!brand || brand==='기타') return '';
+  for(var i=0;i<IPO_SEED.length;i++){
+    var it = IPO_SEED[i];
+    if((it.brokers||[]).indexOf(brand)>=0) return (brand+'증권');
+  }
+  return brand;
+}
+
+/* ── 기록 ─────────────────────────────────────────────── */
+function normIpoRec(o){
+  o = o || {};
+  /* DB를 처음 읽는 시점에는 IPO_STATUSES가 아직 없을 수 있어 글자 그대로 확인한다 */
+  var sts = ['청약예정','청약완료','배정대기','상장대기','매도완료'];
+  var st = sts.indexOf(o.status)>=0 ? o.status : '청약예정';
+  var okD = /^\d{4}-\d{2}-\d{2}$/;
+  return {
+    id: String(o.id || ('ipo-'+uid())),
+    author: normAuthor(o.author),
+    name: String(o.name || '').trim(),
+    broker: String(o.broker || '기타').trim(),
+    brokerName: String(o.brokerName || ''),
+    price: toNum(o.price), qty: toNum(o.qty), deposit: toNum(o.deposit),
+    allot: toNum(o.allot), sell: toNum(o.sell), fee: toNum(o.fee),
+    status: st,
+    soldAt: okD.test(o.soldAt||'') ? o.soldAt : '',
+    listingDate: okD.test(o.listingDate||'') ? o.listingDate : '',
+    memo: String(o.memo || ''),
+    schedId: String(o.schedId || ''),
+    gain: (o.gain==null || o.gain==='' || isNaN(Number(o.gain))) ? null : Number(o.gain),
+    effect: (o.effect==='em' || o.effect==='sv') ? o.effect : '',
+    soldBy: o.soldBy ? normAuthor(o.soldBy) : '',
+    txId: String(o.txId || ''),
+    createdAt: Number(o.createdAt) || Date.now(),
+    updatedAt: Number(o.updatedAt) || Date.now()
+  };
+}
+function findIpoRec(id){ return DB.ipo.records.filter(function(r){ return r.id===id; })[0] || null; }
+function ipoVisibleRecords(){ return DB.ipo.records.filter(inView); }
+function ipoRecBySched(sid){
+  if(!sid) return null;
+  return DB.ipo.records.filter(function(r){ return r.schedId===sid; })[0] || null;
+}
+function ipoRecLinked(it){
+  if(!it) return null;
+  var r = ipoRecBySched(it.id);
+  if(r) return r;
+  var k = ipoNormName(it.name);
+  return DB.ipo.records.filter(function(x){ return ipoNormName(x.name)===k; })[0] || null;
+}
+function ipoWasApplied(r){ return !!r && r.status!=='청약예정'; }
+function ipoListingDate(r){
+  if(!r) return '';
+  if(r.listingDate) return r.listingDate;
+  var it = r.schedId ? ipoItemById(r.schedId) : null;
+  if(!it) it = ipoItemByName(r.name);
+  return (it && it.listing) ? it.listing : '';
+}
+function ipoProfit(price, allot, sell, fee){
+  var p = toNum(price), a = toNum(allot), s = toNum(sell), f = toNum(fee) || 0;
+  if(p==null || a==null || s==null || a<=0) return null;
+  var profit = a*(s-p) - f, base = a*p + f;
+  return {profit:profit, rate: base>0 ? Math.round(profit/base*1000)/10 : null};
+}
+function ipoGainOf(r){
+  if(!r) return null;
+  var c = ipoProfit(r.price, r.allot, r.sell, r.fee);
+  if(c) return {profit:c.profit, rate:c.rate, src:'calc'};
+  if(r.gain!=null && !isNaN(r.gain)) return {profit:Number(r.gain), rate:null, src:'manual'};
+  return null;
+}
+function ipoSummary(list){
+  var s = {total:list.length, sold:0, realized:0, rates:[], pending:0, hasEst:false, est:0};
+  list.forEach(function(r){
+    var g = ipoGainOf(r);
+    if(r.status==='매도완료'){
+      s.sold++;
+      if(g){ s.realized += g.profit; if(g.rate!=null) s.rates.push(g.rate); }
+    }else{
+      s.pending++;
+      if(g){ s.est += g.profit; s.hasEst = true; }
+    }
+  });
+  s.avg = s.rates.length ? Math.round(s.rates.reduce(function(a,b){return a+b;},0)/s.rates.length*10)/10 : null;
+  return s;
+}
+function ipoBadge(it){
+  if(it.kind==='upcoming'){
+    var ds = daysTo(it.subStart), de = daysTo(it.subEnd||it.subStart);
+    if(ds!=null && ds>0) return {main:'D-'+ds, small:'청약 시작', hot:ds<=3, off:false};
+    if(de!=null && de>=0) return {main: de===0?'D-DAY':'D-'+de, small:'청약 마감', hot:true, off:false};
+    return {main:'마감', small:'청약 종료', hot:false, off:true};
+  }
+  var cands = [], dr = daysTo(it.refund), dl = daysTo(it.listing);
+  if(dl!=null && dl>=0) cands.push({n:dl, small:'상장까지'});
+  if(dr!=null && dr>=0) cands.push({n:dr, small:'환불일'});
+  if(cands.length){
+    cands.sort(function(a,b){ return a.n-b.n; });
+    var c = cands[0];
+    return {main: c.n===0?'D-DAY':'D-'+c.n, small:c.small, hot:c.n<=3, off:false};
+  }
+  return {main:'마감', small:'청약 종료', hot:false, off:true};
+}
+
+/* ── 화면 ─────────────────────────────────────────────── */
+function ipoSubTab(k, label, n){
+  return '<button type="button" role="tab" data-act="ipo-tab" data-kind="'+k+'" class="'+(S.ipoTab===k?'on':'')+'" aria-selected="'+(S.ipoTab===k?'true':'false')+'">'
+    + esc(label) + (n!=null ? ' <span class="n">'+n+'</span>' : '') + '</button>';
+}
+function ipoStat(label, unit, val, sub, cls, icon){
+  var v;
+  if(val==null) v = '<span class="dash">—</span>';
+  else if(unit==='m'){
+    var n = Math.round(Number(val));
+    v = (n>0?'+':(n<0?'-':'')) + fmt(Math.abs(n)) + '<small>원</small>';
+  }
+  else if(unit==='p') v = pctS(val);
+  else v = fmt(val) + '<small>'+(unit==='g'?'곳':'건')+'</small>';
+  return '<div class="kpi'+(cls?' acc '+cls:'')+'">'
+    + '<div class="k"><svg class="ic"><use href="'+icon+'"/></svg>'+esc(label)+'</div>'
+    + '<div class="v'+(unit==='m'?' main':'')+'"'+(unit==='m'?' style="font-size:20px"':'')+'>'+v+'</div>'
+    + '<div class="s">'+esc(sub)+'</div></div>';
+}
+function renderIpo(){
+  var el = $('#tab-ipo'); if(!el) return;
+  var body = S.ipoTab==='records' ? ipoRecordsHtml()
+    : (S.ipoTab==='report' ? ipoReportHtml() : ipoScheduleHtml());
+  el.innerHTML = '<div class="page-head">'
+    +   '<div><h1>공모주</h1><div class="sub">'+esc(viewLabel())+' 청약 일정 · 기록 · 수익</div></div>'
+    +   '<div class="acts"><button type="button" class="btn primary sm" data-act="ipo-rec-add"><svg class="ic sm"><use href="#i-plus"/></svg>새 기록</button></div>'
+    + '</div>'
+    + '<div class="subtabs" role="tablist" aria-label="공모주 화면">'
+    +   ipoSubTab('schedule','일정', IPO_SEED.length)
+    +   ipoSubTab('records','청약 기록', ipoVisibleRecords().length)
+    +   ipoSubTab('report','수익 리포트')
+    + '</div>'
+    + body;
+}
+
+/* ── 일정 ─────────────────────────────────────────────── */
+function ipoScheduleHtml(){
+  var items = IPO_SEED;
+  var brands = ipoBrands(items);
+  if(S.ipoBroker!=='전체' && !brands.some(function(x){ return x.b===S.ipoBroker; })) S.ipoBroker='전체';
+  var filtered = S.ipoBroker==='전체' ? items : items.filter(function(it){ return (it.brokers||[]).indexOf(S.ipoBroker)>=0; });
+  var myRecs = ipoVisibleRecords();
+  var sm = ipoSummary(myRecs);
+  var up = filtered.filter(function(i){ return i.kind==='upcoming'; }).slice().sort(function(a,b){
+    return String(a.subStart||'').localeCompare(String(b.subStart||''));
+  });
+  var re = filtered.filter(function(i){ return i.kind!=='upcoming'; }).slice().sort(function(a,b){
+    var x = daysTo(b.listing||b.refund||b.subEnd||''), y = daysTo(a.listing||a.refund||a.subEnd||'');
+    return (x==null?9e9:x) - (y==null?9e9:y);
+  });
+  var h = '';
+  h += '<div class="kpis">'
+    +  ipoStat('청약 예정','g', up.length, '청약 시작 빠른 순', 'main', '#i-cal')
+    +  ipoStat('내 청약','n', myRecs.length, '담으면 달력에 상장 표시', '', '#i-check')
+    +  ipoStat('진행 중','n', sm.pending, '매도 전', 'warn', '#i-clock')
+    +  ipoStat('실현 순수익','m', sm.sold ? sm.realized : null, sm.sold ? ('매도완료 '+sm.sold+'건') : '매도완료 기록 없음', '', '#i-coins')
+    + '</div>';
+  h += ipoCalendar(filtered, myRecs);
+  h += '<div class="filterbar"><span class="flb">증권사</span><div class="chips" role="group" aria-label="증권사 필터">'
+    + '<button type="button" class="fchip" aria-pressed="'+(S.ipoBroker==='전체'?'true':'false')+'" data-act="ipo-broker" data-v="전체">전체<span class="n">'+items.length+'</span></button>'
+    + brands.map(function(x){
+        return '<button type="button" class="fchip" aria-pressed="'+(S.ipoBroker===x.b?'true':'false')+'" data-act="ipo-broker" data-v="'+esc(x.b)+'">'+esc(x.b)+'<span class="n">'+x.n+'</span></button>';
+      }).join('')
+    + '</div></div>';
+
+  if(!filtered.length){
+    h += '<div class="empty">‘'+esc(S.ipoBroker)+'’ 증권사의 공모주 일정이 없어요. 다른 증권사를 골라 보세요.</div>';
+  }else if(S.ipoSel){
+    h += ipoDayBox(filtered, myRecs, ipoCalMap(filtered, myRecs));
+  }else{
+    h += '<div class="card" style="margin-bottom:14px"><div class="card-h"><h2>청약 예정</h2><span class="card-sub">'+up.length+'곳</span></div>'
+      +  '<div class="card-b"><div class="tickets">'
+      +  (up.length ? up.map(ipoTicket).join('') : '<p class="note">조건에 맞는 청약 예정 종목이 없어요.</p>')
+      +  '</div></div></div>';
+    h += '<div class="card"><div class="card-h"><h2>최근 마감 · 상장 대기</h2><span class="card-sub">'+re.length+'곳</span></div>'
+      +  '<div class="card-b"><div class="tickets">'
+      +  (re.length ? re.map(ipoTicket).join('') : '<p class="note">조건에 맞는 최근 마감 종목이 없어요.</p>')
+      +  '</div></div></div>';
+  }
+  h += '<p class="note" style="margin-top:12px">일정 기준 <b>'+esc(fullD(IPO_SEED_ASOF))+'</b> · 금융감독원 전자공시 증권신고서와 38커뮤니케이션 확인분 <b>'+items.length+'곳</b>. '
+    +  '청약 일정은 정정될 수 있으니 증권사 공지를 함께 확인하세요. 달력의 <b>내 상장일정</b>은 내가 담은 기록 중 청약한 종목만 보여요.</p>';
+  return h;
+}
+function ipoTicket(it){
+  var b = ipoBadge(it);
+  var linked = ipoRecLinked(it);
+  var cls = b.hot ? ' hot' : (b.off ? ' off' : '');
+  var price = it.price!=null ? fmt(it.price)+'원' : '공모가 미정';
+  var dates = [];
+  if(it.subStart) dates.push('청약 '+md(it.subStart)+(it.subEnd && it.subEnd!==it.subStart ? '–'+md(it.subEnd) : ''));
+  if(it.refund) dates.push('환불 '+md(it.refund));
+  if(it.listing) dates.push('상장 '+md(it.listing));
+  var btags = (it.brokers||[]).map(function(br){
+    return '<button type="button" class="btag'+(S.ipoBroker===br?' on':'')+'" data-act="ipo-broker" data-v="'+esc(br)+'" aria-label="'+esc(br)+' 일정만 보기">'+esc(br)+'</button>';
+  }).join('');
+  var btn = linked
+    ? '<button type="button" class="btn sm" data-act="ipo-open-rec" data-id="'+esc(linked.id)+'">✓ 담김 · 기록</button>'
+    : '<button type="button" class="btn sm primary" data-act="ipo-add-sched" data-id="'+esc(it.id)+'">+ 내 청약에 담기</button>';
+  return '<article class="ticket">'
+    +  '<div class="tk-d'+cls+'"><b>'+esc(b.main)+'</b><small>'+esc(b.small)+'</small></div>'
+    +  '<div class="tk-b">'
+    +    '<div class="tk-h"><h3>'+esc(it.name)+'</h3>'
+    +      (it.priceNote?'<span class="chip line">'+esc(it.priceNote)+'</span>':'')
+    +      (it.note?'<span class="chip">'+esc(it.note)+'</span>':'')
+    +    '</div>'
+    +    '<p class="tk-s">'+esc(it.broker||'주관사 미정')+' · '+price+'</p>'
+    +    (dates.length?'<p class="tk-dt">'+dates.join(' · ')+'</p>':'')
+    +    '<div class="tk-f"><span class="chips">'+btags+'</span>'+btn+'</div>'
+    +  '</div></article>';
+}
+function ipoCalMap(items, myRecs){
+  var map = {};
+  function put(d, o){
+    if(!d || !parseD(d)) return;
+    (map[d] = map[d] || []).push(o);
+  }
+  (items||[]).forEach(function(it){
+    var s = it.subStart, e = it.subEnd || it.subStart;
+    if(!s) return;
+    if(s===e) put(s, {k:'sub', t:'청약', it:it});
+    else { put(s, {k:'sub', t:'청약 시작', it:it}); put(e, {k:'sub', t:'청약 마감', it:it}); }
+  });
+  (myRecs||[]).forEach(function(r){
+    if(!ipoWasApplied(r)) return;
+    var d = ipoListingDate(r);
+    if(d) put(d, {k:'list', t:'상장', r:r});
+  });
+  return map;
+}
+function ipoCalendar(items, myRecs){
+  var y = S.ipoCal.y, m = S.ipoCal.m;
+  var first = new Date(y,m,1), start = first.getDay(), days = new Date(y,m+1,0).getDate();
+  var prevDays = new Date(y,m,0).getDate();
+  var total = Math.ceil((start+days)/7)*7;
+  var mk = monthKey(first);
+  var full = ipoCalMap(items, myRecs), map = {};
+  Object.keys(full).forEach(function(k){ if(k.slice(0,7)===mk) map[k] = full[k]; });
+  var cells = '';
+  for(var i=0;i<total;i++){
+    var dayNum, d, out = false;
+    if(i<start){ dayNum = prevDays-start+i+1; d = new Date(y,m-1,dayNum); out = true; }
+    else if(i>=start+days){ dayNum = i-(start+days)+1; d = new Date(y,m+1,dayNum); out = true; }
+    else { dayNum = i-start+1; d = new Date(y,m,dayNum); }
+    var ds = iso(d), list = map[ds]||[], has = list.length>0;
+    var isToday = ds===TODAY, sel = ds===S.ipoSel;
+    var subs = list.filter(function(x){ return x.k==='sub'; });
+    var ln = list.filter(function(x){ return x.k==='list'; });
+    var dots = '';
+    subs.slice(0,2).forEach(function(){ dots += '<i></i>'; });
+    ln.slice(0,2).forEach(function(){ dots += '<i class="done"></i>'; });
+    if(list.length>4) dots += '<b>+'+(list.length-4)+'</b>';
+    var lab = (m+1)+'월 '+dayNum+'일 · 청약 '+subs.length+'건 · 내 상장 '+ln.length+'건';
+    cells += '<button type="button" class="cd'+(out?' out':'')+(isToday?' today':'')+(sel?' sel':'')+(has?' has':'')+'"'
+      + ' data-act="ipo-day" data-day="'+ds+'" aria-label="'+esc(lab)+'">'
+      + '<span class="n">'+dayNum+'</span><span class="dts">'+dots+'</span></button>';
+  }
+  return '<div class="card" style="margin-bottom:14px">'
+    + '<div class="calhead"><h2>'+y+'년 '+(m+1)+'월</h2><span class="mon">청약 · 내 상장</span>'
+    +   '<div class="nav">'
+    +     '<button type="button" class="iconbtn xs" data-act="ipo-cal-prev" aria-label="이전 달"><svg class="ic"><use href="#i-left"/></svg></button>'
+    +     '<button type="button" class="btn sm ghost" data-act="ipo-cal-today" style="min-height:26px;font-size:11px;padding:0 7px">오늘</button>'
+    +     '<button type="button" class="iconbtn xs" data-act="ipo-cal-next" aria-label="다음 달"><svg class="ic"><use href="#i-right"/></svg></button>'
+    +   '</div></div>'
+    + '<div class="calwrap">'
+    +   '<div class="dowrow">'+DOW.map(function(x){ return '<span>'+x+'</span>'; }).join('')+'</div>'
+    +   '<div class="cal">'+cells+'</div>'
+    +   '<div class="callegend"><span><i></i>청약일정</span><span><i class="d"></i>내 상장일정</span></div>'
+    +   ipoDayBox(items, myRecs, map)
+    + '</div></div>';
+}
+function ipoDayBox(items, myRecs, map){
+  var sel = S.ipoSel;
+  var ds = sel || TODAY;
+  var list = (map||{})[ds] || [];
+  var h = '<div class="daybox"><h3>'
+    + esc(sel ? fullD(ds) : ('오늘 ' + fullD(TODAY)))
+    + '<span class="chip line">'+list.length+'건</span>'
+    + (sel ? '<button type="button" class="iconbtn xs" data-act="ipo-cal-clear" aria-label="선택 해제"><svg class="ic"><use href="#i-x"/></svg></button>' : '')
+    + '</h3>';
+  if(!list.length){
+    h += '<p class="note">'+(sel ? '이 날은 청약 일정도, 내 상장 종목도 없어요.' : '오늘 청약 일정·내 상장 일정은 없어요. 날짜를 누르면 그날 일정이 보여요.')+'</p>';
+    return h + '</div>';
+  }
+  list.filter(function(x){ return x.k==='sub'; }).forEach(function(x){
+    var it = x.it, linked = ipoRecLinked(it);
+    var price = it.price!=null ? fmt(it.price)+'원' : '공모가 미정';
+    h += '<div class="dline"><span class="dt"></span>'
+      + '<span class="tx">'+esc(it.name)+' <span class="chip line">'+esc(x.t)+'</span> <span class="dim">'+price+'</span></span>'
+      + (linked
+          ? '<button type="button" class="iconbtn xs" data-act="ipo-open-rec" data-id="'+esc(linked.id)+'" title="내 기록 보기" aria-label="내 기록 보기"><svg class="ic"><use href="#i-check"/></svg></button>'
+          : '<button type="button" class="iconbtn xs" data-act="ipo-add-sched" data-id="'+esc(it.id)+'" title="내 청약에 담기" aria-label="내 청약에 담기"><svg class="ic"><use href="#i-plus"/></svg></button>')
+      + '</div>';
+  });
+  list.filter(function(x){ return x.k==='list'; }).forEach(function(x){
+    var dd = daysTo(ds);
+    h += '<div class="dline"><span class="dt done"></span>'
+      + '<span class="tx">'+esc((x.r && x.r.name) || '내 기록')+' <span class="chip ok">내 상장</span></span>'
+      + '<span class="tm">'+(dd===0?'D-DAY':(dd>0?'D-'+dd:'지남'))+'</span></div>';
+  });
+  return h + '</div>';
+}
+
+/* ── 청약 기록 ─────────────────────────────────────────── */
+function ipoRecBrokerList(list){
+  var map = {};
+  list.forEach(function(r){ var b = r.broker || '기타'; map[b] = (map[b]||0)+1; });
+  var arr = Object.keys(map).map(function(b){ return {b:b, n:map[b]}; });
+  arr.sort(function(x,y){ return x.b.localeCompare(y.b,'ko'); });
+  return arr;
+}
+function ipoFilteredRecords(){
+  return ipoVisibleRecords().filter(function(r){
+    if(S.ipoStatus==='진행중' && r.status==='매도완료') return false;
+    if(S.ipoStatus==='매도완료' && r.status!=='매도완료') return false;
+    if(S.ipoRecBroker!=='전체' && (r.broker||'기타')!==S.ipoRecBroker) return false;
+    return true;
+  });
+}
+function ipoSortRecords(list){
+  return list.slice().sort(function(a,b){
+    var sa = IPO_ST_ORDER[a.status]==null?0:IPO_ST_ORDER[a.status];
+    var sb = IPO_ST_ORDER[b.status]==null?0:IPO_ST_ORDER[b.status];
+    var da = sa>=4?1:0, db = sb>=4?1:0;
+    if(da!==db) return da-db;
+    if(da===1){
+      var x = a.soldAt||'', y = b.soldAt||'';
+      if(x!==y) return y.localeCompare(x);
+    }
+    return (b.updatedAt||0)-(a.updatedAt||0);
+  });
+}
+function ipoRecordsHtml(){
+  var all = ipoVisibleRecords();
+  var s = ipoSummary(all);
+  var h = '';
+  h += '<div class="kpis">'
+    + ipoStat('총 누적 순수익','m', s.sold ? s.realized : null,
+        s.sold ? ('매도완료 '+s.sold+'건'+(s.hasEst?' · 예상 '+sgnWon(s.est):'')) : (s.hasEst ? ('예상 '+sgnWon(s.est)) : '매도완료 기록 없음'),
+        'main','#i-coins')
+    + ipoStat('평균 수익률','p', s.avg, s.sold ? ('매도완료 '+s.sold+'건 기준') : '매도완료 기록 없음', '', '#i-target')
+    + ipoStat('진행 중','n', s.pending, '청약예정~상장대기', 'warn', '#i-clock')
+    + ipoStat('총 청약 건수','n', s.total, '기록 전체', '', '#i-cal')
+    + '</div>';
+
+  var sc = {전체:all.length, 진행중:0, 매도완료:0};
+  all.forEach(function(r){ if(r.status==='매도완료') sc['매도완료']++; else sc['진행중']++; });
+  if(['전체','진행중','매도완료'].indexOf(S.ipoStatus)<0) S.ipoStatus = '전체';
+  h += '<div class="filterbar"><span class="flb">상태</span><div class="chips" role="group" aria-label="상태 필터">'
+    + ['전체','진행중','매도완료'].map(function(k){
+        return '<button type="button" class="fchip" aria-pressed="'+(S.ipoStatus===k?'true':'false')+'" data-act="ipo-status" data-v="'+k+'">'+k+'<span class="n">'+sc[k]+'</span></button>';
+      }).join('')
+    + '</div></div>';
+  if(all.length){
+    var bl = ipoRecBrokerList(all);
+    if(S.ipoRecBroker!=='전체' && !bl.some(function(x){ return x.b===S.ipoRecBroker; })) S.ipoRecBroker='전체';
+    h += '<div class="filterbar"><span class="flb">증권사</span><div class="chips" role="group" aria-label="기록 증권사 필터">'
+      + '<button type="button" class="fchip" aria-pressed="'+(S.ipoRecBroker==='전체'?'true':'false')+'" data-act="ipo-rec-broker" data-v="전체">전체<span class="n">'+all.length+'</span></button>'
+      + bl.map(function(x){
+          return '<button type="button" class="fchip" aria-pressed="'+(S.ipoRecBroker===x.b?'true':'false')+'" data-act="ipo-rec-broker" data-v="'+esc(x.b)+'">'+esc(x.b)+'<span class="n">'+x.n+'</span></button>';
+        }).join('')
+      + '</div></div>';
+  }
+
+  var list = ipoSortRecords(ipoFilteredRecords());
+  if(!all.length){
+    h += '<div class="empty">아직 담은 청약 기록이 없어요.<br>일정에서 <b>+ 내 청약에 담기</b>를 누르거나 <b>+ 새 기록</b>으로 직접 넣어 보세요.</div>';
+  }else if(!list.length){
+    h += '<div class="empty">조건에 맞는 기록이 없어요. <button type="button" class="lk" data-act="ipo-clear-filter" style="color:var(--brand);font-weight:800">필터 풀기</button></div>';
+  }else{
+    h += '<div class="recs">' + list.map(ipoRecHtml).join('') + '</div>';
+  }
+  h += '<p class="note" style="margin-top:11px">상태를 <b>매도완료</b>로 저장하면 재정목표 장부에 <b>공모주</b> 수입 1건이 자동으로 연동돼요. 같은 기록을 다시 고쳐도 새로 쌓이지 않고 그 기록만 갱신돼요.</p>';
+  return h;
+}
+function ipoRecHtml(r){
+  var g = ipoGainOf(r);
+  var sold = r.status==='매도완료';
+  var sk = IPO_ST_KEY[r.status] || 'plan';
+  var pl;
+  if(g){
+    pl = '<b class="pv '+(g.profit>0?'pos':(g.profit<0?'neg':''))+'">'+sgnWon(g.profit)+'</b>'
+      + (g.rate!=null ? '<span class="pr">'+pctS(g.rate)+'</span>' : '');
+  }else{
+    pl = '<b class="pv na">—</b><span class="hint">배정 수량과 매도가를 넣으면 계산돼요</span>';
+  }
+  var l1 = [], l2 = [];
+  if(r.price!=null) l1.push('공모가 '+fmt(r.price)+'원');
+  if(r.qty!=null) l1.push('청약 '+fmt(r.qty)+'주');
+  if(r.deposit!=null) l1.push('증거금 '+fmt(r.deposit)+'원');
+  if(r.allot!=null) l2.push('배정 '+fmt(r.allot)+'주');
+  if(r.sell!=null) l2.push((sold?'매도가 ':'현재가 ')+fmt(r.sell)+'원');
+  if(r.fee!=null && r.fee>0) l2.push('수수료 '+fmt(r.fee)+'원');
+  if(r.soldAt) l2.push('매도일 '+md(r.soldAt));
+  if(ipoWasApplied(r)){ var ld = ipoListingDate(r); if(ld) l2.push('상장 '+md(ld)); }
+  var when = r.updatedAt ? ('수정 '+md(iso(new Date(r.updatedAt)))) : '';
+  return '<article class="rec" data-id="'+esc(r.id)+'">'
+    + '<div class="rec-top"><span class="schip" data-s="'+sk+'">'+esc(r.status||'청약예정')+'</span>'
+    +   '<h3 class="rec-name">'+esc(r.name||'이름 없음')+'</h3>'
+    +   (r.txId && findTx(r.txId) ? '<span class="chip brand">장부 연동</span>' : '')
+    +   '<span class="chip '+whoCls(r.author)+'">'+esc(who(r.author))+'</span>'
+    + '</div>'
+    + '<div class="rec-pl"><span class="lb">'+(sold?'실현 순수익':'예상 순수익')+'</span>'+pl+'</div>'
+    + (l1.length?'<p class="rec-line">'+esc(l1.join(' · '))+'</p>':'')
+    + (l2.length?'<p class="rec-line">'+esc(l2.join(' · '))+'</p>':'')
+    + (r.memo?'<p class="rec-memo">'+esc(r.memo)+'</p>':'')
+    + '<div class="rec-foot">'
+    +   '<span class="when">'+esc(r.broker||'기타')+(when?' · '+esc(when):'')+'</span>'
+    +   '<span class="acts">'
+    +     '<button type="button" class="lk" data-act="ipo-rec-edit" data-id="'+esc(r.id)+'">고치기</button>'
+    +     '<button type="button" class="lk danger" data-act="ipo-rec-del" data-id="'+esc(r.id)+'">지우기</button>'
+    +   '</span>'
+    + '</div></article>';
+}
+
+/* ── 수익 리포트 ───────────────────────────────────────── */
+function ipoReportHtml(){
+  var all = ipoVisibleRecords();
+  if(!all.length){
+    return '<div class="empty">아직 청약 기록이 없어 수익 리포트를 만들 수 없어요.<br>일정에서 <b>+ 내 청약에 담기</b>로 담고 상태를 <b>매도완료</b>로 바꾸면 여기에 승률·증권사별·월별 수익이 그려져요.</div>'
+      + '<div style="margin-top:10px"><button type="button" class="btn sm" data-act="ipo-tab" data-kind="schedule">공모주 일정 보기</button></div>';
+  }
+  var soldAll = all.filter(function(r){ return r.status==='매도완료'; });
+  var sold = soldAll.filter(function(r){ return !!ipoGainOf(r); });
+  if(!sold.length){
+    var s0 = ipoSummary(all);
+    return '<div class="empty">아직 <b>매도완료</b> 기록이 없어 리포트를 그릴 수 없어요.<br>기록에서 상태를 <b>매도완료</b>로 바꾸고 <b>배정 수량·매도가</b>를 넣으면 계산돼요.</div>'
+      + (s0.hasEst ? '<p class="note" style="margin-top:9px">진행 중 '+s0.pending+'건의 예상 순수익 <b class="'+(s0.est>0?'pos':(s0.est<0?'neg':''))+'">'+sgnWon(s0.est)+'</b> (예상 금액은 리포트 집계에 넣지 않아요)</p>' : '')
+      + '<div style="margin-top:10px"><button type="button" class="btn sm" data-act="ipo-tab" data-kind="records">청약 기록 보기</button></div>';
+  }
+  var wins = soldAll.filter(function(r){ var g = ipoGainOf(r); return g && g.profit>0; });
+  var winRate = soldAll.length ? Math.round(wins.length/soldAll.length*100) : 0;
+  var top = sold[0], topG = ipoGainOf(top);
+  sold.forEach(function(r){ var g = ipoGainOf(r); if(g && topG && g.profit>topG.profit){ top = r; topG = g; } });
+  var bmap = {};
+  sold.forEach(function(r){ var b = r.broker||'기타'; bmap[b] = (bmap[b]||0) + ipoGainOf(r).profit; });
+  var brows = Object.keys(bmap).map(function(b){ return {lb:b, val:bmap[b]}; });
+  brows.sort(function(x,y){ return y.val-x.val; });
+  var mmap = {};
+  sold.forEach(function(r){ var m = ipoRecMonth(r)||'기타'; mmap[m] = (mmap[m]||0) + ipoGainOf(r).profit; });
+  var mrows = Object.keys(mmap).map(function(m){ return {lb:(m==='기타'?'기타':m.replace('-','.')), val:mmap[m]}; });
+  mrows.sort(function(x,y){ return x.lb.localeCompare(y.lb); });
+  var total = 0, rates = [];
+  sold.forEach(function(r){ var g = ipoGainOf(r); total += g.profit; if(g.rate!=null) rates.push(g.rate); });
+  var avg = rates.length ? Math.round(rates.reduce(function(a,b){return a+b;},0)/rates.length*10)/10 : null;
+  var maxAbs = Math.max.apply(null, brows.map(function(x){ return Math.abs(x.val); }).concat([1]));
+  var maxM = Math.max.apply(null, mrows.map(function(x){ return Math.abs(x.val); }).concat([1]));
+
+  var h = '';
+  h += '<div class="rep-top">'
+    + '<div class="rbox"><span class="lb">승률</span>'
+    +   '<span class="big'+(winRate>0?' pos':'')+'">'+winRate+'%</span>'
+    +   '<span class="gauge"><i style="width:'+clampPct(winRate)+'%"></i></span>'
+    +   '<span class="cap">수익 '+wins.length+'건 / 매도완료 '+soldAll.length+'건</span></div>'
+    + '<div class="rbox"><span class="lb">최고 수익 종목</span>'
+    +   '<span class="nm">'+esc(top.name||'')+'</span>'
+    +   '<span class="amt '+(topG.profit>0?'pos':(topG.profit<0?'neg':''))+'">'+sgnWon(topG.profit)+(topG.rate!=null?' · '+pctS(topG.rate):'')+'</span>'
+    +   '<span class="cap">'+esc(top.broker||'기타')+(top.soldAt?' · '+esc(md(top.soldAt))+' 매도':'')+'</span></div>'
+    + '</div>';
+  h += '<p class="note" style="margin-bottom:11px">실현 순수익 합계 <b class="'+(total>0?'pos':(total<0?'neg':''))+'">'+sgnWon(total)+'</b> · 평균 수익률 <b>'+(avg!=null?pctS(avg):'—')+'</b> · 매도완료 <b>'+sold.length+'</b>건</p>';
+  h += '<div class="card" style="margin-bottom:14px"><div class="card-h"><h2>증권사별 순수익</h2><span class="card-sub">'+sold.length+'건</span></div>'
+    +  '<div class="card-b"><div class="bars">'
+    +  brows.map(function(r){
+         var w = Math.abs(r.val)>0 ? Math.max(4, Math.round(Math.abs(r.val)/maxAbs*100)) : 0;
+         return '<div class="bar-row"><span class="lb">'+esc(r.lb)+'</span><span class="tr"><i style="width:'+w+'%;'+(r.val<0?'background:var(--danger)':'')+'"></i></span><span class="n">'+(r.val<0?'-':'')+fmt(Math.abs(r.val))+'</span></div>';
+       }).join('')
+    +  '</div></div></div>';
+  h += '<div class="card" style="margin-bottom:14px"><div class="card-h"><h2>월별 순수익</h2><span class="card-sub">매도일 기준</span></div>'
+    +  '<div class="card-b"><div class="mchart-wrap"><div class="mchart">'
+    +  mrows.map(function(r){
+         var hh = r.val===0 ? 0 : Math.max(6, Math.round(Math.abs(r.val)/maxM*100));
+         return '<div class="mcol"><span class="mval '+(r.val>0?'pos':(r.val<0?'neg':''))+'">'+(r.val<0?'-':'')+fmt(Math.abs(r.val))+'</span>'
+           + '<span class="mbar"><i class="'+(r.val<0?'neg':'')+'" style="height:'+hh+'%"></i></span>'
+           + '<span class="mlab">'+esc(r.lb)+'</span></div>';
+       }).join('')
+    +  '</div></div><p class="note" style="margin-top:8px">손실은 빨간 막대예요.</p></div></div>';
+  var perf = soldAll.map(function(r){ return {r:r, g:ipoGainOf(r)}; });
+  perf.sort(function(a,b){
+    var x = a.g && a.g.rate!=null ? a.g.rate : -1e9;
+    var y = b.g && b.g.rate!=null ? b.g.rate : -1e9;
+    if(y!==x) return y-x;
+    return (b.r.updatedAt||0)-(a.r.updatedAt||0);
+  });
+  h += '<div class="card"><div class="card-h"><h2>매도완료 종목 성과</h2><span class="card-sub">수익률 높은 순</span></div>'
+    +  '<div class="card-b"><div class="perf">'
+    +  perf.map(function(p){
+         var g = p.g;
+         return '<div class="prow"><div><div class="pn">'+esc(p.r.name||'')+'</div>'
+           + '<div class="ps">'+esc(p.r.broker||'기타')+(p.r.soldAt?' · '+esc(fullD(p.r.soldAt)):'')+'</div></div>'
+           + '<div><div class="pa '+(g?(g.profit>0?'pos':(g.profit<0?'neg':'na')):'na')+'">'+(g?sgnWon(g.profit):'—')+'</div>'
+           + '<div class="pr">'+(g&&g.rate!=null?pctS(g.rate):'수익 계산 전')+'</div></div></div>';
+       }).join('')
+    +  '</div></div></div>';
+  return h;
+}
+
+/* ── 기록 폼 ──────────────────────────────────────────── */
+function ipoFormCalc(){
+  var f = $('#mForm'); if(!f) return;
+  function gv(n){ var el = f.querySelector('[name="'+n+'"]'); return el ? el.value : ''; }
+  var sold = gv('status')==='매도완료';
+  var lb = $('#ipoCalcLb'); if(lb) lb.textContent = sold ? '실현 순수익' : '예상 순수익';
+  var c = ipoProfit(gv('price'), gv('allot'), gv('sell'), gv('fee'));
+  var p = $('#ipoCalcProfit'), r = $('#ipoCalcRate');
+  if(!p || !r) return;
+  if(c){
+    p.textContent = sgnWon(c.profit);
+    p.className = 'v ' + (c.profit>0?'pos':(c.profit<0?'neg':''));
+    r.textContent = pctS(c.rate);
+    r.className = 'v';
+  }else{
+    p.textContent = '—'; p.className = 'v na';
+    r.textContent = '—'; r.className = 'v na';
+  }
+}
+function openIpoForm(id){
+  var r = id ? findIpoRec(id) : null;
+  if(id && !r) return;
+  var isNew = !r;
+  var author = r ? r.author : S.author;
+  var brands = ipoBrandList();
+  if(r && r.broker && brands.indexOf(r.broker)<0) brands.push(r.broker);
+  var linked = r && r.txId ? findTx(r.txId) : null;
+  var body = '<div class="fld-set">'
+    + fld('작성자','<select name="author">'+authorOptions(author)+'</select>')
+    + fld('상태', sel('status', IPO_STATUSES.map(function(s){ return [s,s]; }), r ? r.status : '청약예정'))
+    + '</div>'
+    + fld('종목명 <em style="font-style:normal;color:var(--danger)">*</em>', input('name', r?r.name:'', '예: 다비오', 'required maxlength="40"'))
+    + '<div class="fld-set">'
+    + fld('증권사', sel('broker', brands.map(function(b){ return [b,b]; }), r ? r.broker : '기타'))
+    + fld('상장일', dateInput('listingDate', r?r.listingDate:''))
+    + '</div>'
+    + '<div class="fld-set">'
+    + fld('공모가 (원)', input('price', r?r.price:'', '10,000', 'inputmode="numeric"'))
+    + fld('청약 수량 (주)', input('qty', r?r.qty:'', '10', 'inputmode="numeric"'))
+    + '</div>'
+    + fld('청약 증거금 (원)', input('deposit', r?r.deposit:'', '50,000', 'inputmode="numeric"'), '보통 청약 금액의 50%')
+    + '<div class="fld-set">'
+    + fld('배정 수량 (주)', input('allot', r?r.allot:'', '5', 'inputmode="numeric"'))
+    + fld('매도가 (원)', input('sell', r?r.sell:'', '14,500', 'inputmode="numeric"'))
+    + '</div>'
+    + '<div class="fld-set">'
+    + fld('수수료·세금 (원)', input('fee', r?r.fee:'', '2,000', 'inputmode="numeric"'))
+    + fld('매도일', dateInput('soldAt', r?r.soldAt:''))
+    + '</div>'
+    + fld('수익금 직접 입력 (원)', input('gain', (r && r.gain!=null) ? r.gain : '', '자동 계산이 안 될 때', 'inputmode="numeric"'), '공모가·배정 수량·매도가가 다 있으면 아래 계산값을 먼저 써요.')
+    + fld('잔액 반영', sel('effect',[['','반영 안 함 (기록만)'],['em','비상금에 더하기'],['sv','저축에 더하기']], r ? (r.effect||'') : ''), '장부 기록과 함께 비상금·저축 잔액에도 넣을지 골라요.')
+    + fld('메모', '<textarea name="memo" maxlength="200" placeholder="예: 균등 5주 배정, 상장 당일 매도">'+esc(r?r.memo:'')+'</textarea>')
+    + '<div class="calcbox">'
+    +   '<div><span class="lb" id="ipoCalcLb">예상 순수익</span><span class="v na" id="ipoCalcProfit">—</span></div>'
+    +   '<div><span class="lb">수익률</span><span class="v na" id="ipoCalcRate">—</span></div>'
+    +   '<p class="note">순수익 = (매도가 − 공모가) × 배정 수량 − 수수료</p>'
+    + '</div>'
+    + '<p class="formnote">'+(linked
+        ? '이 기록은 이미 장부에 <b>공모주</b> 수입이 연동돼 있어요 — 저장하면 그 기록만 갱신해요(중복으로 쌓이지 않아요).'
+        : '상태를 <b>매도완료</b>로 저장하면 재정목표 입출금 기록에 <b>공모주</b> 수입 1건이 자동으로 들어가요.')+'</p>';
+
+  openSheet({
+    title: isNew ? '새 청약 기록' : '청약 기록 수정',
+    sub: isNew ? '청약 정보와 매도 결과를 적어 두세요' : (r.name || ''),
+    body: body,
+    submit: isNew ? '추가' : '저장',
+    onSubmit: function(form){
+      var v = vals(form);
+      var name = String(v.name||'').trim();
+      if(!name){ sheetError('종목명을 넣어 주세요.'); return false; }
+      var status = IPO_STATUSES.indexOf(v.status)>=0 ? v.status : '청약예정';
+      var now = Date.now();
+      var fee = toNum(v.fee);
+      var byName = ipoItemByName(name);
+      var rec = {
+        id: r ? r.id : 'ipo-'+uid(),
+        author: normAuthor(v.author),
+        name: name,
+        broker: String(v.broker||'기타').trim(),
+        brokerName: r ? r.brokerName : ipoBrokerName(v.broker),
+        price: toNum(v.price), qty: toNum(v.qty), deposit: toNum(v.deposit),
+        allot: toNum(v.allot), sell: toNum(v.sell),
+        fee: fee==null ? 0 : fee,
+        status: status,
+        soldAt: status==='매도완료' ? (v.soldAt || (r && r.soldAt) || TODAY) : '',
+        listingDate: v.listingDate || '',
+        memo: String(v.memo||'').trim(),
+        schedId: r ? r.schedId : (byName ? byName.id : ''),
+        gain: numS(v.gain),
+        effect: (v.effect==='em'||v.effect==='sv') ? v.effect : '',
+        soldBy: status==='매도완료' ? ((r && r.soldBy) || S.author) : '',
+        txId: r ? (r.txId || '') : '',
+        createdAt: r ? r.createdAt : now,
+        updatedAt: now
+      };
+      if(r){
+        var i = DB.ipo.records.findIndex(function(x){ return x.id===r.id; });
+        if(i>=0) DB.ipo.records[i] = rec; else DB.ipo.records.unshift(rec);
+      }else{
+        DB.ipo.records.unshift(rec);
+      }
+      saveLocal();
+      syncIpoTx(rec);
+      saveLocal();
+      pushIpoRec(rec);
+      closeSheet();
+      renderAll();
+      var g = ipoGainOf(rec);
+      if(status==='매도완료' && g) toast('매도완료로 저장 — 장부에 공모주 수익 '+sgnWon(g.profit)+'을 넣었어요');
+      else if(status==='매도완료') toast('저장했어요 — 배정 수량·매도가나 수익금을 넣으면 장부에 자동으로 들어가요');
+      else toast(isNew ? '청약 기록에 담았어요' : '수정했어요');
+      return true;
+    }
+  });
+  var form = $('#mForm');
+  if(form){
+    ['price','allot','sell','fee'].forEach(function(n){
+      var el = form.querySelector('[name="'+n+'"]');
+      if(el) el.addEventListener('input', ipoFormCalc);
+    });
+    var st = form.querySelector('[name="status"]');
+    if(st) st.addEventListener('change', ipoFormCalc);
+    ipoFormCalc();
+  }
+}
+
+/* ── 일정에서 담기 · 장부 연동 ─────────────────────────── */
+function ipoAddFromSched(itemId){
+  var it = ipoItemById(itemId);
+  if(!it){ toast('일정을 찾지 못했어요'); return; }
+  var ex = ipoRecLinked(it);
+  if(ex){ toast('이미 내 청약에 담은 종목이에요'); openIpoRecord(ex.id); return; }
+  var end = parseD(it.subEnd || it.subStart);
+  var closed = !!(end && end < parseD(TODAY));
+  var rec = {
+    id: 'ipo-'+uid(),
+    author: S.author,
+    name: it.name,
+    broker: (it.brokers||[])[0] || '기타',
+    brokerName: it.broker || '',
+    price: it.price!=null ? it.price : null,
+    qty: null, deposit: null, allot: null, sell: null, fee: 0,
+    status: closed ? '상장대기' : '청약완료',
+    soldAt: '',
+    listingDate: it.listing || '',
+    memo: '',
+    schedId: it.id,
+    gain: null,
+    effect: '',
+    soldBy: '',
+    txId: '',
+    createdAt: Date.now(), updatedAt: Date.now()
+  };
+  DB.ipo.records.unshift(rec);
+  saveLocal(); pushIpoRec(rec); renderAll();
+  toast(it.name + (it.listing ? ' · '+md(it.listing)+' 상장, 달력에 표시했어요' : ' · 내 청약에 담았어요'));
+}
+function ipoRecMonth(r){
+  var d = r.soldAt;
+  if(!d){ var ts = r.updatedAt || r.createdAt; if(ts){ try{ d = iso(new Date(ts)); }catch(e){} } }
+  return d ? String(d).slice(0,7) : '';
+}
+function dropLinkedTx(t){
+  if(!t) return;
+  if(t.effect) applyTxEffect(t.effect, t.amount||0, -1, t.author);
+  DB.finance.txs = DB.finance.txs.filter(function(x){ return x.id!==t.id; });
+  markRecent(t.id); DELETED[t.id] = Date.now();
+  saveLocal();
+  if(dbURL()) push('finance/txs/'+encodeURIComponent(t.id), null);
+}
+function syncIpoTx(rec){
+  var g = (rec.status==='매도완료') ? ipoGainOf(rec) : null;
+  var old = rec.txId ? findTx(rec.txId) : null;
+  if(old && old.ipoId && old.ipoId!==rec.id) old = null;   /* 다른 기록에 붙은 tx는 건드리지 않음 */
+  if(g==null){
+    if(old){ dropLinkedTx(old); rec.txId = ''; }
+    return;
+  }
+  var now = Date.now();
+  var ef = rec.effect ? {on:rec.effect, id:'', sign:1} : null;
+  if(old){
+    if(old.effect) applyTxEffect(old.effect, old.amount||0, -1, old.author);
+    old.author = rec.soldBy || rec.author;
+    old.amount = Math.abs(g.profit);
+    old.gain = g.profit;
+    old.date = rec.soldAt || old.date || TODAY;
+    old.effect = ef;
+    old.memo = (rec.name||'공모주') + ' 매도';
+    old.updatedAt = now;
+    if(ef) applyTxEffect(ef, old.amount, 1, old.author);
+    rec.txId = old.id;
+    saveLocal(); pushFin('txs', old);
+  }else{
+    var t = {
+      id: 'tx-'+uid(), author: rec.soldBy || rec.author,
+      amount: Math.abs(g.profit), gain: g.profit,
+      date: rec.soldAt || TODAY, kind: 'ipo', effect: ef,
+      memo: (rec.name||'공모주') + ' 매도', ipoId: rec.id,
+      createdAt: now, updatedAt: now
+    };
+    DB.finance.txs.unshift(t);
+    if(ef) applyTxEffect(ef, t.amount, 1, t.author);
+    rec.txId = t.id;
+    saveLocal(); pushFin('txs', t);
+  }
+}
+function removeIpoRec(r){
+  if(!r) return;
+  var t = r.txId ? findTx(r.txId) : null;
+  if(t && t.ipoId===r.id) dropLinkedTx(t);
+  DB.ipo.records = DB.ipo.records.filter(function(x){ return x.id!==r.id; });
+  saveLocal();
+  markRecent(r.id); DELETED[r.id] = Date.now();
+  if(dbURL()) push('ipo/records/'+encodeURIComponent(r.id), null);
+  renderAll();
+  toast(t ? '청약 기록과 연동된 장부 기록을 함께 지웠어요' : '청약 기록을 지웠어요');
+}
+function openIpoRecord(id){
+  var r = findIpoRec(id);
+  if(!r){ toast('기록을 찾지 못했어요'); return; }
+  S.ipoTab = 'records';
+  S.ipoStatus = '전체';
+  S.ipoRecBroker = '전체';
+  renderAll();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ── 부업(재정목표와 연결) ─────────────────────────────── */
+function sideStats(view){
+  var out = {sideSum:0, sideN:0, ipoSum:0, ipoN:0};
+  DB.finance.txs.filter(inView).forEach(function(t){
+    if(t.kind==='sidejob'){ out.sideSum += (t.amount||0); out.sideN++; }
+    else if(t.kind==='ipo'){ out.ipoSum += (t.gain!=null ? t.gain : (t.amount||0)); out.ipoN++; }
+  });
+  return out;
+}
+function openSideForm(id){
+  var t = id ? findTx(id) : null;
+  if(t && t.kind!=='sidejob') t = null;
+  var isNew = !t;
+  var efVal = (t && t.effect && t.effect.on) ? t.effect.on : '';
+  var body = '<div class="fld-set">'
+    + fld('날짜', dateInput('date', t?t.date:TODAY))
+    + fld('금액 (원)', input('amount', t?t.amount:'', '0', 'inputmode="numeric"'))
+    + '</div>'
+    + fld('무슨 부업 (내용)', input('memo', t?t.memo:'', '예: 블로그 제휴 수수료', 'maxlength="120"'))
+    + '<div class="fld-set">'
+    + fld('누구 몫', '<select name="author">'+authorOptions(t?t.author:S.author)+'</select>')
+    + fld('잔액 반영', sel('effect',[['','반영 안 함 (기록만)'],['em','비상금에 더하기'],['sv','저축에 더하기']], efVal))
+    + '</div>'
+    + '<p class="formnote"><b>부업</b> 수입은 재정목표 위 <b>부업</b> 카드와 입출금 기록에 <b>부업</b>으로 집계돼요.</p>';
+  openSheet({
+    title: isNew ? '부업 수입 넣기' : '부업 수입 수정',
+    sub: '블로그·제휴·퀴즈 같은 부업으로 들어온 돈',
+    body: body,
+    submit: isNew ? '추가' : '저장',
+    onSubmit: function(form){
+      var v = vals(form);
+      var amount = toNum(v.amount);
+      if(amount==null || amount<=0){ sheetError('금액을 0보다 크게 넣어 주세요.'); return false; }
+      var ef = null;
+      if(v.effect==='em' || v.effect==='sv') ef = {on:v.effect, id:'', sign:1};
+      var now = Date.now();
+      if(t && t.effect) applyTxEffect(t.effect, t.amount||0, -1, t.author);
+      var item = {
+        id: t ? t.id : 'tx-'+uid(), author: normAuthor(v.author), amount: amount,
+        date: v.date || '', kind: 'sidejob', effect: ef,
+        memo: String(v.memo||'').trim(), createdAt: t ? t.createdAt : now, updatedAt: now
+      };
+      if(ef) applyTxEffect(ef, amount, 1, item.author);
+      if(t){
+        var i = DB.finance.txs.findIndex(function(x){ return x.id===t.id; });
+        if(i>=0) DB.finance.txs[i] = item; else DB.finance.txs.unshift(item);
+      }else DB.finance.txs.unshift(item);
+      saveLocal(); pushFin('txs', item); closeSheet(); renderAll();
+      toast(isNew ? '부업 수입을 넣었어요' : '수정했어요');
+      return true;
+    }
+  });
 }
 
 /* ═════════════════════════════════════════════════════════
@@ -2286,7 +3648,7 @@ function openTxForm(id){
     + fld('금액 (원)', input('amount', t?t.amount:'', '0', 'inputmode="numeric"'))
     + '</div>'
     + '<div class="fld-set">'
-    + fld('종류', sel('kind',[['em','비상금 입금'],['sv','저축 입금'],['repay','대출 상환'],['spend','지출·이자']], t?t.kind:'em'))
+    + fld('종류', sel('kind',[['em','비상금 입금'],['sv','저축 입금'],['repay','대출 상환'],['spend','지출·이자'],['sidejob','부업 수입'],['ipo','공모주 수익']], t?t.kind:'em'))
     + fld('누구 몫', '<select name="author">'+authorOptions(t?t.author:S.author)+'</select>')
     + '</div>'
     + fld('잔액 반영', sel('effect', efOpts, efVal), '저장하는 순간 고른 잔액이 함께 바뀌어요. 수정·삭제하면 원래대로 돌아가요.')
@@ -2301,7 +3663,7 @@ function openTxForm(id){
       var amount = toNum(v.amount);
       if(amount==null || amount<=0){ sheetError('금액을 0보다 크게 넣어 주세요.'); return false; }
       var kind = TX_KINDS[v.kind]?v.kind:'spend';
-      var sign = (kind==='em'||kind==='sv') ? 1 : -1;
+      var sign = (kind==='em'||kind==='sv'||kind==='sidejob'||kind==='ipo') ? 1 : -1;
       var pick = String(v.effect||'');
       var ef = null;
       if(pick==='em'||pick==='sv') ef = {on:pick, id:'', sign:sign};
@@ -2430,6 +3792,10 @@ function removeFin(kind, id){
   }else{
     var t = findTx(id);
     if(t && t.effect) applyTxEffect(t.effect, t.amount||0, -1, t.author);
+    if(t && t.ipoId){
+      var ir2 = findIpoRec(t.ipoId);
+      if(ir2){ ir2.txId = ''; ir2.updatedAt = Date.now(); saveLocal(); pushIpoRec(ir2); }
+    }
     DB.finance.txs = DB.finance.txs.filter(function(x){ return x.id!==id; });
     saveLocal(); deleteFinRemote('txs', id);
   }
@@ -2480,6 +3846,41 @@ function handleAct(act, el){
     case 'cal-day':
       var ds = el.getAttribute('data-day');
       if(ds) gotoDay(ds); break;
+    case 'ipo-tab': S.ipoTab = el.getAttribute('data-kind') || 'schedule'; renderAll(); break;
+    case 'ipo-broker': S.ipoBroker = el.getAttribute('data-v') || '전체'; S.ipoSel=''; renderAll(); break;
+    case 'ipo-status': S.ipoStatus = el.getAttribute('data-v') || '전체'; renderAll(); break;
+    case 'ipo-rec-broker': S.ipoRecBroker = el.getAttribute('data-v') || '전체'; renderAll(); break;
+    case 'ipo-clear-filter': S.ipoStatus='전체'; S.ipoRecBroker='전체'; renderAll(); break;
+    case 'ipo-cal-prev': S.ipoCal.m--; if(S.ipoCal.m<0){ S.ipoCal.m=11; S.ipoCal.y--; } S.ipoSel=''; renderAll(); break;
+    case 'ipo-cal-next': S.ipoCal.m++; if(S.ipoCal.m>11){ S.ipoCal.m=0; S.ipoCal.y++; } S.ipoSel=''; renderAll(); break;
+    case 'ipo-cal-today':
+      var nt = new Date(); S.ipoCal.y = nt.getFullYear(); S.ipoCal.m = nt.getMonth(); S.ipoSel = TODAY; renderAll(); break;
+    case 'ipo-cal-clear': S.ipoSel=''; renderAll(); break;
+    case 'ipo-day':
+      var dsel = el.getAttribute('data-day');
+      if(dsel){
+        S.ipoSel = (S.ipoSel===dsel) ? '' : dsel;
+        var dpar = parseD(dsel);
+        if(dpar){ S.ipoCal.y = dpar.getFullYear(); S.ipoCal.m = dpar.getMonth(); }
+        renderAll();
+      }
+      break;
+    case 'ipo-add-sched': ipoAddFromSched(el.getAttribute('data-id')); break;
+    case 'ipo-open-rec': openIpoRecord(el.getAttribute('data-id')); break;
+    case 'ipo-rec-add': openIpoForm(); break;
+    case 'ipo-rec-edit': openIpoForm(el.getAttribute('data-id')); break;
+    case 'ipo-rec-del':
+      var ird = findIpoRec(el.getAttribute('data-id'));
+      if(ird) confirmDelete('청약 기록을 지울까요?', ird.name + ((ird.txId && findTx(ird.txId)) ? ' · 연동된 장부 기록도 함께 지워져요' : ''), function(){ removeIpoRec(ird); });
+      break;
+    case 'radar-refresh': radarLoad(true); break;
+    case 'radar-cat': RADAR.filter = el.getAttribute('data-v') || 'all'; refreshRadarCard(); break;
+    case 'radar-hide-done': RADAR.hideDone = !RADAR.hideDone; refreshRadarCard(); break;
+    case 'radar-more': RADAR.expand = !RADAR.expand; refreshRadarCard(); break;
+    case 'radar-go': radarGo(el.getAttribute('data-id')); break;
+    case 'ev-open': openEventForm(el.getAttribute('data-id')); break;
+    case 'fin-side': openSideForm(); break;
+    case 'tx-kind': S.txKind = el.getAttribute('data-v') || 'all'; renderFinance(); break;
     case 'fin-scalar': openScalarForm(el.getAttribute('data-f')||'em'); break;
     case 'fin-tab':
       S.finTab = el.getAttribute('data-kind') || 'debt';
