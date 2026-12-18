@@ -1203,8 +1203,8 @@ function emptyFinance(){
     debts:[], inflows:[], txs:[]
   };
 }
-function emptyDB(){ return {version:1, events:[], ipo:{records:[]}, finance:emptyFinance(), vault:{single:{}}, meta:{updatedAt:0}}; }
-function seedDB(){ return {version:1, events:seedEvents(), ipo:{records:[]}, finance:emptyFinance(), vault:{single:{}}, meta:{updatedAt:0}}; }
+function emptyDB(){ return {version:1, events:[], ipo:{records:[]}, finance:emptyFinance(), vault:{single:{}}, auto:{tx:{},meta:{},tomb:{}}, meta:{updatedAt:0}}; }
+function seedDB(){ return {version:1, events:seedEvents(), ipo:{records:[]}, finance:emptyFinance(), vault:{single:{}}, auto:{tx:{},meta:{},tomb:{}}, meta:{updatedAt:0}}; }
 
 /* ═════════════════════════════════════════════════════════
    4. 상태 · 저장
@@ -1223,6 +1223,8 @@ var S = {
   cashMonth:'',
   closeY:0,
   txKind:'all',
+  vaFilter:'all',
+  autoOnUi:true,
   ipoTab:'schedule',
   ipoCal:{ y:new Date().getFullYear(), m:new Date().getMonth() },
   ipoSel:'',
@@ -1315,6 +1317,14 @@ function normDB(raw){
   out.ipo = {records: asList((raw.ipo||{}).records).map(function(o){ return normIpoRec(o); }).filter(function(r){ return r.name; })};
   out.vault = (raw.vault && typeof raw.vault==='object') ? raw.vault : {single:{}};
   out.meta = {updatedAt:Number((raw.meta||{}).updatedAt)||0};
+  /* 자동 결제 대기열·삭제 표식·기기 상태 (평문, 대시보드가 직접 고치지 않음) */
+  var atx = {}, ameta = {}, atomb = {};
+  asList(raw.autoTx).forEach(function(x){ if(x && x.id) atx[x.id] = x; });
+  var mtx = raw.autoTxMeta || {}, tmb = raw.autoTxTombstones || {};
+  Object.keys(mtx).forEach(function(k){ if(mtx[k] && typeof mtx[k]==='object') ameta[k] = mtx[k]; });
+  Object.keys(tmb).forEach(function(k){ if(tmb[k]) atomb[k] = tmb[k]; });
+  out.auto = {tx:atx, meta:ameta, tomb:atomb};
+  out.autoPresent = (raw.autoTx !== undefined) || (raw.autoTxMeta !== undefined) || (raw.autoTxTombstones !== undefined);
   return out;
 }
 function findEvent(id){ return DB.events.filter(function(e){ return e.id===id; })[0] || null; }
@@ -1513,6 +1523,21 @@ function applyPatch(path, data){
     applyVaultPatch(p, data);
     return;
   }
+  if(p[0]==='autoTx' || p[0]==='autoTxTombstones' || p[0]==='autoTxMeta'){
+    DB.auto = DB.auto || {tx:{}, meta:{}, tomb:{}};
+    if(p[0]==='autoTx' && p[1]){
+      if(data) DB.auto.tx[p[1]] = Object.assign({id:p[1]}, data);
+      else delete DB.auto.tx[p[1]];
+      autoIngestSoon();
+    }else if(p[0]==='autoTxTombstones' && p[1]){
+      if(data) DB.auto.tomb[p[1]] = data; else delete DB.auto.tomb[p[1]];
+    }else if(p[0]==='autoTxMeta' && p[1]){
+      if(data) DB.auto.meta[p[1]] = data; else delete DB.auto.meta[p[1]];
+    }
+    saveLocal();
+    renderAll();
+    return;
+  }
   if(p[0]==='events' && p[1]){
     DB.events = DB.events.filter(function(e){ return e.id!==p[1]; });
     if(data) DB.events.push(normItem(Object.assign({id:p[1]}, data, {id:p[1]}), 'event'));
@@ -1574,6 +1599,9 @@ function adoptRemote(raw){
   DB.finance.txs = mergeList(DB.finance.txs, r.finance.txs);
   DB.ipo.records = mergeList(DB.ipo.records, (r.ipo && r.ipo.records) || []);
   DB.vault = mergeVault(DB.vault, r.vault);
+  /* autoTx 는 대시보드가 아니라 중간 API가 소유한다. 응답에 autoTx 가 실제로 들어 있을 때만 교체한다
+     (연결 직후 빈 루트 이벤트로 대기열이 지워지지 않게). */
+  if(r.autoPresent) DB.auto = r.auto;
   DB.meta = r.meta || DB.meta;
   saveLocal();
   if(VK) decryptVaultAll(); else renderAll();
@@ -1695,7 +1723,7 @@ function showApp(){
   if(lbtn){ lbtn.disabled = false; lbtn.textContent = '로그인'; }
   renderAll();
   setSync(dbURL()?'connecting':'off');
-  openVault().then(function(){ connectSync(); });
+  openVault().then(function(){ connectSync(); startAutoPoll(); });
 }
 function openVault(){
   var p = VK ? Promise.resolve(VK) : vaultKeyFromSession().catch(function(){
@@ -1707,7 +1735,8 @@ function openVault(){
   });
   return p.then(function(){
     if(!VK) return false;
-    return decryptVaultAll();
+    var ak = AK ? Promise.resolve(AK) : autoKeyLoad();
+    return ak.then(function(){ return decryptVaultAll(); }).then(function(ok){ return ok; });
   }).catch(function(){ return false; });
 }
 function showLogin(){
@@ -1722,7 +1751,10 @@ function logout(){
   ssDel(SESSION_KEY);
   ssDel(FB_AUTH_KEY);
   ssDel(VKEY_SESSION);
+  ssDel(AUTO_KEY_SESSION);
   VK = null;
+  AK = null;
+  if(AUTO.timer){ clearInterval(AUTO.timer); AUTO.timer = null; }
   resetDBV();
   closeStream();
   SYNC.base=''; setSync('off');
@@ -4090,6 +4122,14 @@ function openSettings(){
     +   '<button type="button" class="btn sm" data-act="backup-export">JSON 내보내기</button>'
     +   '<button type="button" class="btn sm" data-act="backup-restore">JSON 복구</button>'
     + '</div></div>'
+    + '<div class="formnote" style="margin-top:4px"><b>자동 결제 연동</b>'
+    + '<div class="chips" style="margin-top:7px">'
+    +   '<span class="chip '+(autoOn()?'ok':'warn')+'">'+(autoOn()?'켜져 있어요':'꺼져 있어요')+'</span>'
+    +   '<button type="button" class="btn sm" data-act="auto-toggle">'+(autoOn()?'끄기':'켜기')+'</button>'
+    +   '<button type="button" class="btn sm" data-act="auto-log">기기·최근 반영</button>'
+    +   '<button type="button" class="btn sm" data-act="auto-key">Worker 키 보기</button>'
+    + '</div>'
+    + '<p class="note" style="margin-top:7px">카드 승인·취소 문자는 <b>중간 보안 API(Cloudflare Worker)</b>를 거쳐 <code>pingping/autoTx</code>에 암호화되어 들어오고, 이 화면이 <b>자산관리 6개 메뉴의 변동지출·고정지출 실제액</b>에 반영해요. 대시보드 로그인과 자동화 API 인증은 따로 관리해요.</p></div>'
     + '<p class="note"><b>보안</b> — 자산·수입·지출·저축·주거·이사 데이터는 로그인 비밀번호에서 만든 키로 암호화(AES-GCM)해 DB에 저장해요. 공개 DB를 열어도 금액은 보이지 않아요.'
     + ' 다만 지금 Firebase 규칙이 <b>테스트 모드</b>라 주소를 아는 사람이 <b>덮어쓸 수</b>는 있어요. Firebase 콘솔 → Realtime Database → 규칙에서 인증된 사용자만 허용하도록 바꾸면 막을 수 있어요.'
     + ' <b>비밀번호를 바꾸면</b> 기존 암호화 데이터는 열 수 없어요 — JSON 백업 → 비밀번호 변경 → 복구 순서로 해 주세요.</p>';
@@ -4321,6 +4361,51 @@ var INC_KINDS = ['급여','상여금','성과급','부업','기타'];
 var MOVE_ST = ['검토중','공고 대기','신청 예정','신청 완료','서류 제출','당첨','미선정','제외'];
 var MOVE_ORG = ['SH','LH','GH','서울시','기타'];
 
+/* ── 자동 결제 연동 (MacroDroid → 중간 보안 API → autoTx) ──
+   · 금액·가맹점 등 민감 필드는 중간 API가 AES-GCM(자동연동 키)으로 암호화해
+     pingping/autoTx/{id} 에 넣고, 이 화면이 받아 vault(암호화) 변동지출·고정지출 실적에 반영합니다.
+   · 19개 세분화 카테고리(cat19)는 따로 두고, 기존 6개 메뉴의 합계는 cat(대분류)로 계산합니다. */
+var VAR_CATS19 = ['식비','배달음식','외식','카페·간식','생활용품','쇼핑','교통비','주유비','자동차','보험','통신비','구독료','의료비','취미·운동','여행','경조사','결혼 준비','기타','미분류'];
+var CAT19_TO_CAT = {'식비':'식비','배달음식':'식비','외식':'외식','카페·간식':'외식','생활용품':'생활용품','쇼핑':'쇼핑',
+  '교통비':'교통','주유비':'교통','자동차':'교통','보험':'기타','통신비':'기타','구독료':'기타','의료비':'의료',
+  '취미·운동':'기타','여행':'여행','경조사':'경조사','결혼 준비':'기타','기타':'기타','미분류':'기타'};
+var CAT_TO_CAT19 = {'식비':'식비','외식':'외식','쇼핑':'쇼핑','여행':'여행','경조사':'경조사','생활용품':'생활용품',
+  '교통':'교통비','의료':'의료비','교육':'기타','기타':'기타'};
+var AUTO_SALT = 'pingping-autotx-v1';
+var AUTO_KEY_SESSION = 'pp_ak';
+var AK = null;                       /* 자동연동 키 (AES-GCM) */
+var AUTO_ISSUERS = {'1544-7200':'신한카드','1588-1600':'NH농협카드','1588-8100':'롯데카드','1899-1111':'현대카드','1588-6500':'삼성카드'};
+/* 고정비 25개 자동 매칭 기본 규칙 — 항목명으로 찾는다. multi=월 다회 결제(누적), annual=연 납부 월 환산 */
+var FIX_MATCH_DEF = {
+  '주유비': {kw:['주유','오일','GS칼텍스','S-OIL','SK에너지','현대오일뱅크','알뜰주유'], multi:true},
+  '교통비': {kw:['지하철','버스','티머니','택시','카카오T','교통','기후동행'], multi:true},
+  '테니스': {kw:['테니스'], multi:true},
+  '미용실': {kw:['미용','헤어','살롱'], multi:true},
+  '자동차 보험료 월 환산': {kw:['자동차보험','DB손해','삼성화재','현대해상','KB손해','캐롯','한화손해'], annual:true},
+  '자동차세 월 환산': {kw:['자동차세','지방세','이지스'], annual:true},
+  '중기청 전세대출 이자': {kw:['중기청']},
+  '청년버팀목 전세대출 이자': {kw:['버팀목']},
+  '관리비': {kw:['관리비','아파트','입주민']},
+  '가스비': {kw:['가스','도시가스']},
+  '전기세': {kw:['전기','한전','KEPCO']},
+  '통신비': {kw:['통신','SKT','KT','LGU','유플러스','알뜰폰','요금']},
+  '통신비 및 넷플릭스': {kw:['넷플릭스','통신','SKT','KT','LGU']},
+  'ChatGPT': {kw:['OPENAI','ChatGPT','챗지피티']},
+  '판다랭크': {kw:['판다랭크','PANDARANK']},
+  '코웨이': {kw:['코웨이','COWAY']},
+  '네이버 구독': {kw:['네이버','NAVER','네이버플러스']},
+  '쿠팡': {kw:['쿠팡','COUPANG','와우']},
+  '노션': {kw:['NOTION','노션']},
+  '블루링크': {kw:['블루링크','BLUELINK','현대']},
+  '실비보험': {kw:['실비']},
+  '운전자보험': {kw:['운전자']},
+  '일반 보험': {kw:['일반보험','생명보험','손해보험']},
+  '보험료': {kw:['보험료']}
+};
+var AUTO_NON_CONSUME_KW = ['카드대금','결제대금','카드수수료'];   /* 소비성 지출에서 제외 */
+var AUTO_LOG_MAX = 20;                /* 설정 시트·화면에 남기는 최근 자동 반영 기록 수 */
+var AUTO_POLL_MS = 90000;             /* 스트림이 끊겼을 때를 대비한 폴링 간격 */
+
 function b64enc(buf){
   var b = new Uint8Array(buf), s = '';
   for(var i=0;i<b.length;i++) s += String.fromCharCode(b[i]);
@@ -4337,9 +4422,11 @@ function vaultKeyFromPassword(pw){
   var enc = new TextEncoder();
   return crypto.subtle.importKey('raw', enc.encode(String(pw)), {name:'PBKDF2'}, false, ['deriveKey'])
     .then(function(base){
-      return crypto.subtle.deriveKey(
-        {name:'PBKDF2', salt:enc.encode(VAULT_SALT), iterations:VAULT_ITER, hash:'SHA-256'},
-        base, {name:'AES-GCM', length:256}, true, ['encrypt','decrypt']);
+      return autoKeyFromBase(base).catch(function(){ return null; }).then(function(){
+        return crypto.subtle.deriveKey(
+          {name:'PBKDF2', salt:enc.encode(VAULT_SALT), iterations:VAULT_ITER, hash:'SHA-256'},
+          base, {name:'AES-GCM', length:256}, true, ['encrypt','decrypt']);
+      });
     })
     .then(function(key){
       return crypto.subtle.exportKey('raw', key).then(function(raw){
@@ -4446,6 +4533,8 @@ function normFixed(o){
     from: ymOK(o.from) ? o.from : '2026-12',
     annual: !!o.annual,
     on: o.on!==false,
+    match: String(o.match||'').slice(0,120),
+    multi: !!o.multi,
     memo: String(o.memo||'').slice(0,200),
     order: Number(o.order)||0, createdAt:b.createdAt, updatedAt:b.updatedAt, updatedBy:b.updatedBy
   };
@@ -4462,16 +4551,60 @@ function normSaving(o){
     order: Number(o.order)||0, createdAt:b.createdAt, updatedAt:b.updatedAt, updatedBy:b.updatedBy
   };
 }
+function cat19Of(o){
+  o = o || {};
+  var c19 = String(o.cat19||'').trim();
+  if(VAR_CATS19.indexOf(c19)>=0) return c19;
+  var c = String(o.cat||'').trim();
+  if(VAR_CATS19.indexOf(c)>=0) return c;
+  return CAT_TO_CAT19[c] || '미분류';
+}
+function legacyCatOf(cat19, cat){
+  if(cat && VAR_CATS.indexOf(cat)>=0) return cat;
+  return CAT19_TO_CAT[cat19] || '기타';
+}
 function normVariable(o){
   o = o || {}; var b = baseRec(o);
+  var cat19 = cat19Of(o);
+  var st = (o.status==='canceled' || o.status==='partcancel' || o.status==='ignored') ? o.status : 'ok';
   return {
     id:b.id, date: dateOK(o.date) ? o.date : TODAY,
     amount: toNum(o.amount),
-    cat: VAR_CATS.indexOf(o.cat)>=0 ? o.cat : '기타',
+    cat: legacyCatOf(cat19, o.cat),
+    cat19: cat19,
     payer: ownerOK(o.payer) ? o.payer : 'hyejin',
+    owner: ownerOK(o.owner) ? o.owner : (ownerOK(o.payer) ? o.payer : 'hyejin'),
     memo: String(o.memo||'').slice(0,160),
+    /* 자동 결제 연동 */
+    src: o.src==='auto' ? 'auto' : 'manual',
+    status: st,
+    netAmount: (o.netAmount==null || o.netAmount==='') ? null : toNum(o.netAmount),
+    card: String(o.card||'').slice(0,20),
+    cardLast4: String(o.cardLast4||'').slice(0,4),
+    approvalNo: String(o.approvalNo||'').slice(0,24),
+    merchant: String(o.merchant||'').slice(0,60),
+    install: Math.max(0, Math.min(36, Number(o.install)||0)),
+    autoId: String(o.autoId||'').slice(0,80),
+    autoAt: Number(o.autoAt)||0,
+    cancelOf: String(o.cancelOf||'').slice(0,80),
+    fixedId: String(o.fixedId||''),
+    matchBy: String(o.matchBy||''),
+    excludeTotals: !!o.excludeTotals,
+    nonConsume: !!o.nonConsume,
+    userEdited: !!o.userEdited,
     createdAt:b.createdAt, updatedAt:b.updatedAt, updatedBy:b.updatedBy
   };
+}
+/* 합계에 넣을 금액 — 승인취소 0, 부분취소는 남은 금액 */
+function varAmount(v){
+  if(!v) return 0;
+  if(v.status==='ignored' || v.status==='canceled') return 0;
+  if(v.status==='partcancel' && v.netAmount!=null) return toNum(v.netAmount)||0;
+  return toNum(v.amount)||0;
+}
+/* 변동지출 합계 제외 여부 — 고정지출 실적에 매칭됐거나 소비가 아닌 기록 */
+function varCounted(v){
+  return !!v && !v.excludeTotals && !v.nonConsume && v.status!=='ignored';
 }
 function normLoan(o){
   o = o || {}; var b = baseRec(o);
@@ -4574,9 +4707,17 @@ function normSupport(o){
 }
 function normSettings(o){
   o = o || {};
+  var log = [];
+  if(Array.isArray(o.autoLog)){
+    log = o.autoLog.filter(function(x){ return x && typeof x==='object'; }).slice(0, AUTO_LOG_MAX).map(function(x){
+      return {at:Number(x.at)||0, id:String(x.id||''), act:String(x.act||''), amount:toNum(x.amount), memo:String(x.memo||'').slice(0,60), dev:String(x.dev||'')};
+    });
+  }
   return {
     startMonth: ymOK(o.startMonth) ? o.startMonth : '2026-12',
     memo: String(o.memo||'').slice(0,200),
+    autoOn: o.autoOn !== false,
+    autoLog: log,
     updatedAt: Number(o.updatedAt)||0
   };
 }
@@ -4660,6 +4801,7 @@ function decryptVaultAll(){
       VAULT_WARNED = true;
       toast('암호화된 항목 '+VAULT_FAIL+'개를 열지 못했어요 — 비밀번호를 확인해 주세요');
     }
+    if(Object.keys(autoRecs()).length) setTimeout(function(){ autoIngest(); }, 60);
     return true;
   });
 }
@@ -4748,7 +4890,10 @@ function cAll(month){
   var sav = DBV.saving.filter(function(x){ return x.on!==false && (!x.from || x.from<=month); });
   var savT = sumNums(sav.map(function(x){ return x.amount; }));
   var vars = DBV.variable.filter(function(v){ return String(v.date||'').slice(0,7)===month; });
-  var varT = sumNums(vars.map(function(v){ return v.amount; }));
+  var varsCalc = vars.filter(varCounted);
+  var varT = sumNums(varsCalc.map(varAmount));
+  var varAuto = varsCalc.filter(function(v){ return v.src==='auto'; }).length;
+  var varFixed = vars.filter(function(v){ return v.fixedId; }).length;
   var loanT = sumNums(allLoans().map(function(d){ return d.balance; }));
   var intT = sumNums(allLoans().map(function(d){ return d.monthly; }));
   var netsum = sumNums(DBV.assets.map(function(a){ return a.amount; }));
@@ -4756,7 +4901,7 @@ function cAll(month){
   return {
     month:month, per:per, cnt:cnt, net:netsum,
     inc:inc, incT:incT, fixed:fix, fixT:fixT, fixActual:fixActual, fixAny:fixAny,
-    sav:sav, savT:savT, vars:vars, varT:varT,
+    sav:sav, savT:savT, vars:vars, varsCalc:varsCalc, varT:varT, varAuto:varAuto, varFixed:varFixed,
     loans:allLoans(), loanT:loanT, intT:intT,
     available:available, left: available - varT
   };
@@ -4884,7 +5029,7 @@ function assetSummaryHTML(){
     + kpiBox('월 합산 고정수입','briefcase', c.incT, c.inc.length+'개 항목', 'main', 'data-act="asset-tab" data-v="cash"')
     + kpiBox('월 소비성 고정지출','bank', c.fixT, c.fixed.length+'개 항목', 'warn', 'data-act="asset-tab" data-v="cash"')
     + kpiBox('월 저축·투자','target', c.savT, c.sav.length+'개 항목', 's', 'data-act="asset-tab" data-v="saving"')
-    + kpiBox('월 변동지출','cal', c.varT, ymShort(m)+' 기록 '+c.vars.length+'건', 'h', 'data-act="asset-tab" data-v="cash"')
+    + kpiBox('월 변동지출','cal', c.varT, ymShort(m)+' 기록 '+c.varsCalc.length+'건'+(c.varAuto?' · 자동 '+c.varAuto+'건':''), 'h', 'data-act="asset-tab" data-v="cash"')
     + kpiBox('월 가용자금','coins', c.available, '변동지출 반영 후', 'main', 'data-act="asset-tab" data-v="cash"')
     + kpiBox('총 대출잔액','bank', c.loanT, '전세대출 '+c.loans.length+'건', 'warn', 'data-act="asset-tab" data-v="housing"')
     + '</div>';
@@ -4969,7 +5114,7 @@ function catBarsHTML(month){
   var c = cAll(month);
   var sums = {};
   c.fixed.forEach(function(f){ var n = toNum(f.amount); if(n!=null) sums[f.cat] = (sums[f.cat]||0)+n; });
-  c.vars.forEach(function(v){ var n = toNum(v.amount); if(n!=null) sums[v.cat] = (sums[v.cat]||0)+n; });
+  c.varsCalc.forEach(function(v){ var n = varAmount(v); if(!n) return; var k = '지출 · '+(v.cat19 || v.cat); sums[k] = (sums[k]||0)+n; });
   var keys = Object.keys(sums).sort(function(a,b){ return sums[b]-sums[a]; });
   if(!keys.length) return '<div class="empty" style="padding:14px 0">이번 달 지출 기록이 없어요.</div>';
   var total = sumNums(keys.map(function(k){ return sums[k]; }));
@@ -5057,24 +5202,31 @@ function assetCashHTML(){
   h += '</div></div>';
 
   /* 변동지출 */
-  var byCat = catSums(c.vars, 'cat', 'amount');
+  var byCat = {};
+  c.varsCalc.forEach(function(v){ var n = varAmount(v); if(!n) return; var k = v.cat19 || v.cat; byCat[k] = (byCat[k]||0)+n; });
   h += '<div class="card"><div class="taskhead"><h2>변동지출</h2>'
-    + '<span class="chip line">'+esc(ymShort(m))+' '+wonOr(c.varT)+'</span><div class="sp"></div>'
+    + '<span class="chip line">'+esc(ymShort(m))+' '+wonOr(c.varT)+'</span>'
+    + (c.varAuto ? '<span class="chip brand">자동 '+c.varAuto+'건</span>' : '')
+    + '<div class="sp"></div>'
+    + '<button type="button" class="btn sm '+(autoOn()?'ghost':'')+'" data-act="auto-toggle" title="카드 문자 자동 연동을 켜고 끄기">'
+    +   '<svg class="ic sm"><use href="#i-'+(autoOn()?'check':'x')+'"/></svg>자동연동 '+(autoOn()?'켜짐':'꺼짐')+'</button>'
     + '<button type="button" class="btn primary sm" data-act="va-add"><svg class="ic sm"><use href="#i-plus"/></svg>지출 기록</button></div>'
     + '<div class="card-b">';
+  h += autoStatusLineHTML();
   if(!c.vars.length){
-    h += '<div class="empty" style="padding:14px 0">이 달 변동지출 기록이 없어요.<br>식비·외식·쇼핑·여행·경조사·생활용품을 날짜와 함께 남겨 보세요.</div>';
+    h += '<div class="empty" style="padding:14px 0">이 달 변동지출 기록이 없어요.<br>식비·외식·쇼핑·여행·경조사·생활용품을 날짜와 함께 남겨 보세요.<br>카드 승인 문자를 연동해 두면 여기에 자동으로 쌓여요.</div>';
   }else{
     var keys = Object.keys(byCat).sort(function(a,b){ return byCat[b]-byCat[a]; });
-    h += '<div class="chips" style="margin-bottom:9px">'
-      + keys.map(function(k){ return '<span class="fchip" style="cursor:default">'+esc(k)+' <span class="n">'+fmt(byCat[k])+'</span></span>'; }).join('')
-      + '</div>';
-    c.vars.forEach(function(v){
-      h += vrow({id:v.id, dot:ownerCls(v.payer), editAct:'va-edit', delAct:'va-del',
-        title: esc(v.memo || v.cat),
-        tags: [tag(v.cat,'line'), tag(mdw(v.date),'line'), '<span>'+esc(who(v.payer))+' 결제</span>'],
-        amt: fmt(v.amount), amtCls:'debt', amtNote:'원'});
-    });
+    if(keys.length){
+      h += '<div class="chips" style="margin-bottom:9px">'
+        + keys.map(function(k){ return '<span class="fchip" style="cursor:default">'+esc(k)+' <span class="n">'+fmt(byCat[k])+'</span></span>'; }).join('')
+        + '</div>';
+    }
+    h += varFilterChips(c);
+    var list = varFilterList(c.vars);
+    if(!list.length) h += '<div class="empty" style="padding:12px 0">이 조건에 맞는 기록이 없어요.</div>';
+    list.forEach(function(v){ h += varRowHTML(v); });
+    if(c.varFixed) h += '<p class="note" style="margin-top:9px">고정지출에 매칭된 카드 결제 '+c.varFixed+'건은 그 고정지출의 <b>실제 납부액</b>으로 들어가서 변동지출 합계에서 빠졌어요 — 예상과 실제를 비교할 때 한 번만 계산됩니다.</p>';
   }
   h += '</div></div>';
   return h;
@@ -5570,6 +5722,8 @@ function openFixedForm(id){
     + fld('사용', sel('on', [['1','포함'],['0','제외']], f&&f.on===false?'0':'1'))
     + '</div>'
     + switchHTML('annual', f&&f.annual, '연 단위 비용이에요 (월 환산 예산으로 계산)')
+    + switchHTML('multi', f&&f.multi, '월 여러 번 결제해요 (주유비·교통비처럼 누적해 비교)')
+    + fld('자동 매칭 키워드', input('match', f?f.match:'', '예: GS칼텍스,주유 — 비우면 항목명으로 찾아요', 'maxlength="120"'), '카드 문자 가맹점 이름에 이 말이 있으면 이 항목의 실제 납부액으로 잡아요.')
     + fld('메모', input('memo', f?f.memo:'', '예: 연 93만원 ÷ 12', 'maxlength="200"'))
     + '<p class="formnote">예상 금액은 매달 자동으로 불러오고, 실제 납부액은 이번 달 기록으로 따로 남겨요.</p>';
   openSheet({
@@ -5588,6 +5742,8 @@ function openFixedForm(id){
         id: f?f.id:vId('fx'), owner: isOwnerSel(v.owner), cat: v.cat, name: String(v.name).trim(),
         amount: toNum(v.amount), paid: paid, from: v.from||DBV.settings.startMonth,
         annual: form.querySelector('[name=annual]').checked, on: v.on!=='0',
+        multi: form.querySelector('[name=multi]') ? form.querySelector('[name=multi]').checked : !!(f&&f.multi),
+        match: String(v.match||'').trim(),
         memo: String(v.memo||'').trim(), order: f?f.order:nextOrder(DBV.fixed),
         createdAt: f?f.createdAt:now, updatedAt: now
       });
@@ -5634,23 +5790,49 @@ function openSavingForm(id){
   bindDel(id, function(){ removeVaultItem('saving', s.id, s.name, s); toast('저축 항목을 삭제했어요'); });
 }
 
+function autoLinkPaid(month, fixedId, amount, replace){
+  var f = findFixed(fixedId);
+  if(!f || !amount) return Promise.resolve(null);
+  var cfg = fixCfg(f);
+  var paid = JSON.parse(JSON.stringify(f.paid || {}));
+  var cur = paid[month]!=null ? Number(paid[month]) : 0;
+  if(replace || cfg.annual || !cfg.multi) paid[month] = amount;
+  else paid[month] = cur + amount;
+  var it = normFixed(Object.assign({}, f, {paid:paid}));
+  return autoSave('fixed', it, f, 'auto', S.author).then(function(){ return it; });
+}
 function openVariableForm(id){
   var v0 = id ? findVariable(id) : null;
   if(id && !v0) return;
   var isNew = !v0;
+  var autoRec = v0 && v0.src==='auto';
+  var fixedOpts = [['','연결 안 함']].concat((DBV.fixed||[]).filter(function(f){ return f.on!==false; }).map(function(f){
+    return [f.id, f.name+' · '+fmt(f.amount)+'원'];
+  }));
   var body = '<div class="fld-set">'
     + fld('날짜', dateInput('date', v0?v0.date:TODAY))
     + fld('금액 (원)', input('amount', v0?v0.amount:'', '0', 'inputmode="numeric"'))
     + '</div>'
     + '<div class="fld-set">'
-    + fld('카테고리', sel('cat', VAR_CATS.map(function(c){ return [c,c]; }), v0?v0.cat:'식비'))
+    + fld('카테고리 (19)', sel('cat19', VAR_CATS19.map(function(c){ return [c,c]; }), v0?(v0.cat19||cat19Of(v0)):'식비'))
     + fld('결제자', '<select name="payer">'+ownerSel(v0?v0.payer:S.author)+'</select>')
     + '</div>'
+    + '<div class="fld-set">'
+    + fld('지출 귀속', '<select name="owner">'+ownerSel(v0?(v0.owner||v0.payer):S.author)+'</select>')
+    + fld('고정지출 연결', sel('fixedId', fixedOpts, v0?(v0.fixedId||''):''))
+    + '</div>'
     + fld('메모', input('memo', v0?v0.memo:'', '예: 장보기 · 점심', 'maxlength="120"'))
-    + '<p class="formnote">변동지출은 그 달 실제 잔여자금에서 빠져요.</p>';
+    + (autoRec ? '<div class="calcbox">'
+        + '<div><span class="lb">카드</span><span class="v">'+esc((v0.card||'카드')+(v0.cardLast4?' '+v0.cardLast4:''))+'</span></div>'
+        + '<div><span class="lb">승인번호</span><span class="v">'+esc(v0.approvalNo||'—')+'</span></div>'
+        + '<div><span class="lb">할부</span><span class="v">'+(v0.install?esc(v0.install+'개월'):'일시불')+'</span></div>'
+        + '<div><span class="lb">자동 수신</span><span class="v">'+esc(mdShort(v0.autoAt||v0.createdAt))+'</span></div>'
+        + '</div>'
+        + '<p class="formnote">자동으로 들어온 결제예요. 고친 금액·카테고리는 <b>그대로 유지</b>되고, 같은 결제가 다시 들어와도 덮어쓰지 않아요.'+(v0.userEdited?' (이미 수정됨)':'')+'</p>'
+      : '<p class="formnote">변동지출은 그 달 실제 잔여자금에서 빠져요. 고정지출에 연결하면 그 항목의 <b>실제 납부액</b>으로 들어가 변동지출 합계에서는 빠집니다(이중 계산 방지).</p>');
   openSheet({
-    title: isNew ? '변동지출 기록' : '변동지출 수정', mode: isNew ? 'new' : 'edit',
-    sub: isNew ? '식비·외식·쇼핑·여행·경조사·생활용품' : '',
+    title: isNew ? '변동지출 기록' : (autoRec?'자동 결제 수정':'변동지출 수정'), mode: isNew ? 'new' : 'edit',
+    sub: isNew ? '식비·외식·쇼핑·여행·경조사·생활용품' : (v0.memo||''),
     body: body, submit: isNew ? '기록' : '저장',
     extra: isNew ? '' : '<button type="button" class="btn danger" data-modal="del">삭제</button>',
     onSubmit: function(form){
@@ -5658,17 +5840,30 @@ function openVariableForm(id){
       var amount = toNum(v.amount);
       if(amount==null || amount<=0){ sheetError('금액을 0보다 크게 넣어 주세요.'); return false; }
       var now = Date.now();
-      var item = normVariable({
-        id: v0?v0.id:vId('va'), date: v.date||TODAY, amount: amount, cat: v.cat,
-        payer: isOwnerSel(v.payer), memo: String(v.memo||'').trim(),
+      var newFixed = String(v.fixedId||'');
+      var oldFixed = v0 ? v0.fixedId : '';
+      var item = normVariable(Object.assign({}, v0||{}, {
+        id: v0?v0.id:vId('va'), date: v.date||TODAY, amount: amount, cat19: v.cat19,
+        payer: isOwnerSel(v.payer), owner: isOwnerSel(v.owner),
+        memo: String(v.memo||'').trim(),
+        fixedId: newFixed,
+        excludeTotals: newFixed ? true : (v0 ? !!v0.nonConsume : false),
+        userEdited: autoRec ? true : (v0 ? v0.userEdited : false),
         createdAt: v0?v0.createdAt:now, updatedAt: now
-      });
+      }));
+      if(oldFixed && oldFixed!==newFixed) autoFixedPaidDelta(String(v0.date||'').slice(0,7), oldFixed, -varAmount(v0), S.author);
+      if(newFixed && newFixed!==oldFixed) autoLinkPaid(String(item.date).slice(0,7), newFixed, amount, false);
       saveVaultItem('variable', item, isNew?'add':'edit', v0||null);
-      closeSheet(); renderAll(); toast(isNew?'변동지출을 기록했어요':'수정했어요');
+      closeSheet(); renderAll(); toast(isNew?'변동지출을 기록했어요':(autoRec?'고친 내용을 저장했어요':'수정했어요'));
       return true;
     }
   });
-  bindDel(id, function(){ removeVaultItem('variable', v0.id, v0.memo||v0.cat, v0); toast('기록을 삭제했어요'); });
+  bindDel(id, function(){
+    if(v0.fixedId) autoFixedPaidDelta(String(v0.date||'').slice(0,7), v0.fixedId, -varAmount(v0), S.author);
+    removeVaultItem('variable', v0.id, v0.memo||v0.cat19||v0.cat, v0);
+    if(v0.src==='auto' && v0.autoId) autoTombstone(v0.autoId, 'deleted');
+    toast('기록을 삭제했어요');
+  });
 }
 
 function openLoanForm(id){
@@ -6004,13 +6199,71 @@ function csvSaving(){
 }
 function csvVariable(month){
   var m = month || S.cashMonth || ymNow();
-  var rows = [['날짜','카테고리','금액(원)','결제자','메모']];
-  DBV.variable.filter(function(v){ return String(v.date||'').slice(0,7)===m; })
-    .slice().sort(function(a,b){ return String(a.date).localeCompare(String(b.date)); })
-    .forEach(function(v){ rows.push([v.date, v.cat, v.amount, ownerName(v.payer), v.memo]); });
-  var sum = sumNums(DBV.variable.filter(function(v){ return String(v.date||'').slice(0,7)===m; }).map(function(v){ return v.amount; }));
-  rows.push(['합계','', sum,'','']);
+  var list = DBV.variable.filter(function(v){ return String(v.date||'').slice(0,7)===m; })
+    .slice().sort(function(a,b){ return String(a.date).localeCompare(String(b.date)); });
+  var rows = [['날짜','카테고리(19)','대분류','금액(원)','합계반영(원)','결제자','지출귀속','카드사','끝4','할부(개월)','승인번호','가맹점','출처','상태','고정지출','사용자수정','메모']];
+  list.forEach(function(v){
+    var fx = v.fixedId ? (findFixed(v.fixedId)||{}).name || '' : '';
+    rows.push([v.date, v.cat19||v.cat, v.cat, v.amount, varCounted(v)?varAmount(v):0,
+      ownerName(v.payer), ownerName(v.owner||v.payer), v.card||'', v.cardLast4||'', v.install||'',
+      v.approvalNo||'', v.merchant||'', v.src==='auto'?'자동':'수동',
+      v.status==='canceled'?'승인취소':v.status==='partcancel'?'부분취소':v.status==='ignored'?'제외':'정상',
+      fx, v.userEdited?'Y':'', v.memo||'']);
+  });
+  var sum = sumNums(list.filter(varCounted).map(varAmount));
+  rows.push(['합계','','',sumNums(list.map(function(v){ return v.amount; })),sum,'','','','','','','','','','','','']);
   downloadCSV('핑핑_변동지출_'+m+'.csv', rows);
+}
+function csvAuto(){
+  var list = DBV.variable.filter(function(v){ return v.src==='auto'; })
+    .slice().sort(function(a,b){ return String(b.date).localeCompare(String(a.date)); });
+  var rows = [['날짜','승인시각','카드사','끝4','금액(원)','반영액(원)','카테고리(19)','결제자','귀속','할부','승인번호','가맹점','상태','고정지출','자동ID','사용자수정']];
+  list.forEach(function(v){
+    rows.push([v.date, v.autoAt?mdShort(v.autoAt):'', v.card||'', v.cardLast4||'', v.amount, varCounted(v)?varAmount(v):0,
+      v.cat19||v.cat, ownerName(v.payer), ownerName(v.owner||v.payer), v.install||'일시불',
+      v.approvalNo||'', v.merchant||'', v.status, v.fixedId?((findFixed(v.fixedId)||{}).name||''):'', v.autoId||'', v.userEdited?'Y':'']);
+  });
+  if(!list.length) rows.push(['','','','','','','','','','','','','','','','아직 자동으로 들어온 결제가 없어요']);
+  downloadCSV('핑핑_자동연동기록_'+TODAY+'.csv', rows);
+}
+function xlsTable(title, rows){
+  return '<h3>'+esc(title)+'</h3><table border="1" cellspacing="0" cellpadding="4">'
+    + rows.map(function(r, i){
+        var tg = i ? 'td' : 'th';
+        return '<tr>'+r.map(function(c){ return '<'+tg+'>'+esc(c==null?'':c)+'</'+tg+'>'; }).join('')+'</tr>';
+      }).join('') + '</table><br>';
+}
+function exportXls(){
+  var m = S.cashMonth || ymNow();
+  var aRows = [['소유자','분류','항목명','금액(원)','현금화','금융기관','만기일','메모']];
+  DBV.assets.slice().sort(byOrder).forEach(function(a){
+    aRows.push([ownerName(a.owner), a.cat, a.name, a.amount==null?'':a.amount, a.liquid==='no'?'어려움':'가능', a.inst, a.maturity, a.memo]);
+  });
+  aRows.push(['합계','','', sumNums(DBV.assets.map(function(a){ return a.amount; })),'','','','']);
+  var fRows = [['소유자','카테고리','항목명','예상 월액(원)','실제('+m+')','차이(원)','연 환산','매칭 키워드']];
+  DBV.fixed.forEach(function(f){
+    var act = (f.paid && f.paid[m]!=null) ? Number(f.paid[m]) : null;
+    fRows.push([ownerName(f.owner), f.cat, f.name, f.amount, act==null?'':act, act==null?'':act-(Number(f.amount)||0), f.annual?'Y':'', f.match||fixCfg(f).kw.join(',')]);
+  });
+  var vRows = [['날짜','카테고리(19)','금액(원)','반영액(원)','결제자','카드사','할부','가맹점','출처','고정지출','메모']];
+  cAll(m).vars.slice().sort(function(a,b){ return String(a.date).localeCompare(String(b.date)); }).forEach(function(v){
+    vRows.push([v.date, v.cat19||v.cat, v.amount, varCounted(v)?varAmount(v):0, ownerName(v.payer), v.card||'', v.install||'일시불', v.merchant||'', v.src==='auto'?'자동':'수동', v.fixedId?((findFixed(v.fixedId)||{}).name||''):'', v.memo||'']);
+  });
+  vRows.push(['합계','', sumNums(cAll(m).vars.map(function(v){ return v.amount; })), cAll(m).varT,'','','','','','','']);
+  var y = S.closeY || Number(TODAY.slice(0,4));
+  var cRows = [['월','수입(원)','소비성 고정지출(원)','변동지출(원)','저축·투자(원)','실제 잔여(원)','순자산 변화(원)','마감']];
+  for(var i=1;i<=12;i++){
+    var ymr = y+'-'+(i<10?'0':'')+i;
+    var sn = snapshotOf(ymr), cc = cAll(ymr);
+    var inc = sn?(sn.income||0):cc.incT, fix = sn?(sn.fixed||0):cc.fixT;
+    var vv = sn?(sn.variable||0):cc.varT, sav = sn?(sn.saving||0):cc.savT;
+    cRows.push([i+'월', inc, fix, vv, sav, inc-fix-vv-sav, inc-fix-vv, sn?'마감':'']);
+  }
+  var html = '<html><head><meta charset="utf-8"><title>핑핑 자산관리</title></head><body>'
+    + '<h2>핑핑 자산관리 · '+esc(TODAY)+'</h2>'
+    + xlsTable('자산', aRows) + xlsTable('고정지출', fRows) + xlsTable('변동지출('+esc(m)+')', vRows) + xlsTable('연간 결산('+y+')', cRows)
+    + '</body></html>';
+  downloadFile('핑핑_자산관리_'+TODAY+'.xls', '\ufeff'+html, 'application/vnd.ms-excel;charset=utf-8');
 }
 function csvYear(){
   var y = S.closeY || Number(TODAY.slice(0,4));
@@ -6025,16 +6278,18 @@ function csvYear(){
   downloadCSV('핑핑_결산_'+y+'.csv', rows);
 }
 function csvMenu(){
-  var body = '<p class="formnote" style="margin-bottom:10px">엑셀에서 바로 열리는 CSV로 내려받아요(금액은 원 단위 숫자).</p>'
+  var body = '<p class="formnote" style="margin-bottom:10px">엑셀에서 바로 열리는 파일로 내려받아요(금액은 원 단위 숫자).</p>'
     + '<div class="chips">'
-    + '<button type="button" class="btn sm" data-act="csv-assets">자산</button>'
-    + '<button type="button" class="btn sm" data-act="csv-income">수입</button>'
-    + '<button type="button" class="btn sm" data-act="csv-fixed">고정지출</button>'
-    + '<button type="button" class="btn sm" data-act="csv-saving">저축·투자</button>'
-    + '<button type="button" class="btn sm" data-act="csv-var">변동지출(이번 달)</button>'
-    + '<button type="button" class="btn sm" data-act="csv-year">연간 결산</button>'
+    + '<button type="button" class="btn sm" data-act="csv-xls">엑셀 한 파일(.xls)</button>'
+    + '<button type="button" class="btn sm" data-act="csv-assets">자산 CSV</button>'
+    + '<button type="button" class="btn sm" data-act="csv-income">수입 CSV</button>'
+    + '<button type="button" class="btn sm" data-act="csv-fixed">고정지출 CSV</button>'
+    + '<button type="button" class="btn sm" data-act="csv-saving">저축·투자 CSV</button>'
+    + '<button type="button" class="btn sm" data-act="csv-var">변동지출 CSV</button>'
+    + '<button type="button" class="btn sm" data-act="csv-auto">자동연동 기록 CSV</button>'
+    + '<button type="button" class="btn sm" data-act="csv-year">연간 결산 CSV</button>'
     + '</div>';
-  openSheet({title:'CSV 내보내기', sub:'표로 정리해 엑셀에서 열 수 있어요', body:body, submit:'닫기',
+  openSheet({title:'내보내기', sub:'엑셀·CSV로 내려받아 보관할 수 있어요', body:body, submit:'닫기',
     onSubmit:function(){ closeSheet(); return true; }});
 }
 function backupPayload(){
@@ -6121,6 +6376,479 @@ function restorePayload(data){
 }
 
 /* ═════════════════════════════════════════════════════════
+   11-G. 자동 결제 연동 (MacroDroid → 중간 보안 API → autoTx)
+   ─────────────────────────────────────────────────────────
+   중간 API가 카드 승인·취소 문자를 정리해 pingping/autoTx/{id} 에 넣으면,
+   이 화면이 받아서 AML상의 vault(변동지출·고정지출 실적)에 반영한다.
+   · 받은 원본은 반영 후 바로 지운다(autoTx 노드는 임시 대기열).
+   · 지운 기록은 autoTxTombstones에 남겨 다시 살아나지 않게 한다.
+   · 사용자가 고친 기록(userEdited)은 자동이 다시 덮어쓰지 않는다.
+   ═════════════════════════════════════════════════════════ */
+var AUTO = {busy:false, pend:false, timer:null, saving:0};
+
+function autoOn(){ return !(DBV.settings && DBV.settings.autoOn===false); }
+function autoRecs(){ return (DB.auto && DB.auto.tx) || {}; }
+function autoTomb(){ return (DB.auto && DB.auto.tomb) || {}; }
+function autoMeta(){ return (DB.auto && DB.auto.meta) || {}; }
+function autoNorm(s){ return String(s||'').toLowerCase().replace(/[\s\-_.()\[\]]+/g,''); }
+function autoYmd(ts){
+  var d = ts ? new Date(Number(ts)) : new Date();
+  if(isNaN(d.getTime())) d = new Date();
+  return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+}
+function autoHm(ts){
+  var d = new Date(Number(ts)||Date.now());
+  return pad(d.getHours())+':'+pad(d.getMinutes());
+}
+function autoMonth(ts){ return autoYmd(ts).slice(0,7); }
+
+/* ── 자동연동 키: 비밀번호에서 다른 salt로 하나 더 파생 ── */
+function autoKeyFromBase(base){
+  var enc = new TextEncoder();
+  return crypto.subtle.deriveKey(
+      {name:'PBKDF2', salt:enc.encode(AUTO_SALT), iterations:VAULT_ITER, hash:'SHA-256'},
+      base, {name:'AES-GCM', length:256}, true, ['encrypt','decrypt'])
+    .then(function(k){
+      return crypto.subtle.exportKey('raw', k).then(function(raw){ ssSet(AUTO_KEY_SESSION, b64enc(raw)); AK = k; return k; });
+    });
+}
+function autoKeyLoad(){
+  var v = ssGet(AUTO_KEY_SESSION);
+  if(!v || !window.crypto || !crypto.subtle) return Promise.resolve(null);
+  return crypto.subtle.importKey('raw', b64dec(v), {name:'AES-GCM'}, false, ['encrypt','decrypt'])
+    .then(function(k){ AK = k; return k; }).catch(function(){ return null; });
+}
+function autoKeyB64(){ return ssGet(AUTO_KEY_SESSION) || ''; }
+function autoDecryptRec(enc){
+  if(!AK || !enc || !enc.i || !enc.d) return Promise.reject(new Error('자동연동 키가 없어요'));
+  return crypto.subtle.decrypt({name:'AES-GCM', iv:b64dec(enc.i)}, AK, b64dec(enc.d))
+    .then(function(buf){ return JSON.parse(new TextDecoder().decode(buf)); });
+}
+function autoEncryptRec(obj){   /* 검증·테스트·문서용 */
+  if(!AK) return Promise.reject(new Error('자동연동 키가 없어요'));
+  var iv = crypto.getRandomValues(new Uint8Array(12));
+  return crypto.subtle.encrypt({name:'AES-GCM', iv:iv}, AK, new TextEncoder().encode(JSON.stringify(obj)))
+    .then(function(ct){ return {e:1, i:b64enc(iv), d:b64enc(ct)}; });
+}
+
+/* ── 받은 레코드 → 공통 필드 ── */
+function autoDecode(rec){
+  if(!rec || typeof rec!=='object') return Promise.resolve(null);
+  var base = {
+    id: String(rec.id || ''),
+    deviceId: String(rec.deviceId || 'unknown'),
+    author: normAuthor(rec.author),
+    issuer: String(rec.issuer || AUTO_ISSUERS[String(rec.sender||'')] || '').slice(0,20),
+    cardLast4: String(rec.cardLast4 || '').slice(-4),
+    type: (rec.type==='cancel' || rec.type==='cardbill' || rec.type==='transfer') ? rec.type : 'approval',
+    approvedAt: Number(rec.approvedAt) || Number(rec.recvAt) || Date.now(),
+    amount: toNum(rec.amount),
+    install: Math.max(0, Math.min(36, Number(rec.install)||0)),
+    approvalNo: String(rec.approvalNo || '').slice(0,24),
+    merchant: String(rec.merchant || '').slice(0,60),
+    cancelOf: String(rec.cancelOf || '').slice(0,80),
+    cat19: (VAR_CATS19.indexOf(rec.cat19)>=0 ? rec.cat19 : ''),
+    owner: ownerOK(rec.owner) ? rec.owner : '',
+    enc: rec.enc || null
+  };
+  if(!base.enc) return Promise.resolve(base);
+  return autoDecryptRec(base.enc).then(function(p){
+    p = p || {};
+    ['amount','install','approvalNo','merchant','cat19','cancelOf','cardLast4','type','issuer','author'].forEach(function(k){
+      if(p[k]!=null && p[k]!=='') base[k] = (k==='amount'||k==='install') ? (toNum(p[k])||0) : p[k];
+    });
+    return base;
+  }).catch(function(){ return null; });
+}
+
+/* 가맹점 이름으로 19개 카테고리 추정 */
+var AUTO_CAT_RULES = [
+  {k:'배달음식', w:['배달','쿠팡이츠','배민','요기요','땡구매']},
+  {k:'카페·간식', w:['스타벅스','카페','커피','투썸','메가커피','빽다방','베이커리','파리바게뜨','던킨','공차','배스킨']},
+  {k:'외식', w:['식당','김밥','치킨','식당','고기','롯데리아','맥도날드','버거','한식','중식','일식','분식','포차','주점','정식','국밥','짜장','초밥','이자카야']},
+  {k:'식비', w:['마트','이마트','홈플러스','롯데마트','농협하나로','슈퍼','편의점','GS25','CU','세븐일레븐','반찬']},
+  {k:'주유비', w:['주유','오일','칼텍스','S-OIL','에너지','알뜰주유']},
+  {k:'교통비', w:['지하철','버스','티머니','택시','카카오T','기후동행','코레일','SRT','버스','공항']},
+  {k:'생활용품', w:['다이소','생활','세제','청소','화장지','생필품']},
+  {k:'쇼핑', w:['쇼핑','쿠팡','네이버페이','무신사','올리브영','11번가','오늘의집','마켓']},
+  {k:'의료비', w:['병원','의원','약국','치과','한의원','클리닉','의료']},
+  {k:'보험', w:['보험','생명','손해']},
+  {k:'통신비', w:['통신','SKT','KT','LGU','유플러스','알뜰폰','요금']},
+  {k:'구독료', w:['넷플릭스','유튜브','스포티파이','노션','챗GPT','OPENAI','구독','멤버십','쿠팡와우']},
+  {k:'자동차', w:['자동차','정비','세차','타이어','주차','하이패스','블루링크']},
+  {k:'취미·운동', w:['테니스','헬스','필라테스','요가','골프','수영','클라이밍','운동']},
+  {k:'여행', w:['여행','항공','호텔','숙소','리조트','야놀자','부킹']},
+  {k:'경조사', w:['축의','부의','경조','화환']},
+  {k:'결혼 준비', w:['웨딩','스튜디오','드레스','한복','예식','신혼']}
+];
+function autoGuessCat(merchant, issuer){
+  var t = autoNorm(merchant);
+  if(issuer && AUTO_NON_CONSUME_KW.some(function(k){ return autoNorm(merchant).indexOf(autoNorm(k))>=0; })) return '기타';
+  for(var i=0;i<AUTO_CAT_RULES.length;i++){
+    var r = AUTO_CAT_RULES[i];
+    for(var j=0;j<r.w.length;j++){ if(t.indexOf(autoNorm(r.w[j]))>=0) return r.k; }
+  }
+  return '미분류';
+}
+
+/* ── 고정지출 25개 매칭 ── */
+function fixCfg(f){
+  var def = FIX_MATCH_DEF[f.name] || {};
+  var kw = [];
+  if(f.match) kw = kw.concat(String(f.match).split(/[,+]/).map(function(s){ return s.trim(); }).filter(Boolean));
+  kw = kw.concat(def.kw || []);
+  if(!kw.length) kw = [String(f.name||'').replace(/\s+/g,'')];
+  return {kw:kw, multi: !!(f.multi || def.multi), annual: !!(f.annual || def.annual)};
+}
+function amtNear(a, b){
+  a = toNum(a); b = toNum(b);
+  if(a==null || b==null || b<=0) return false;
+  return Math.abs(a-b) <= Math.max(b*0.2, 1000);
+}
+function autoMatchFixed(f){
+  var month = autoMonth(f.approvedAt);
+  var text = autoNorm((f.merchant||'') + ' ' + (f.issuer||''));
+  var best = null;
+  (DBV.fixed || []).forEach(function(x){
+    if(x.on===false) return;
+    if(x.from && x.from > month) return;
+    var cfg = fixCfg(x);
+    var hits = cfg.kw.filter(function(k){ return autoNorm(k) && text.indexOf(autoNorm(k))>=0; });
+    if(!hits.length) return;
+    var paid = (x.paid && x.paid[month]!=null) ? Number(x.paid[month]) : null;
+    if(paid!=null && !cfg.multi && !cfg.annual) return;      /* 이번 달 1회 항목은 이미 반영됨 */
+    var near = amtNear(f.amount, x.amount);
+    if(!cfg.multi && !cfg.annual && !near) return;            /* 금액이 크게 다르면 매칭하지 않음 */
+    var score = hits.length*10 + (near ? 6 : 0) + (x.owner===f.author ? 2 : 0) + Math.min(4, Math.max.apply(null, hits.map(function(h){ return h.length; })));
+    if(!best || score > best.score) best = {fixed:x, cfg:cfg, near:near, score:score, paid:paid};
+  });
+  return best;
+}
+
+/* ── vault 저장 (자동 반영용 — updatedBy를 결제자로) ── */
+function logAuditBy(act, col, name, before, after, by){
+  var rec = normAudit({id:vId('ad'), at:Date.now(), by:normAuthor(by||S.author), act:act, col:col, name:name||'',
+    before: auditBrief(before), after: auditBrief(after)});
+  DBV.audit.unshift(rec);
+  if(DBV.audit.length>400) DBV.audit.length = 400;
+  return vaultPush('audit', rec.id, rec);
+}
+function autoSave(col, item, before, act, by){
+  item.updatedAt = Date.now();
+  item.updatedBy = by || item.updatedBy || S.author;
+  applyVaultRecord(col, item.id, item);
+  saveLocal();
+  logAuditBy(act||'auto', col, item.name || item.memo || item.cat || '', before, item, by);
+  AUTO.saving++;
+  return vaultPush(col, item.id, item).then(function(ok){ AUTO.saving--; return ok; });
+}
+function autoFixedPaidDelta(month, fixedId, delta, by){
+  var f = findFixed(fixedId);
+  if(!f || !delta) return Promise.resolve(null);
+  var paid = JSON.parse(JSON.stringify(f.paid || {}));
+  var cur = (paid[month]!=null ? Number(paid[month]) : 0) + delta;
+  if(cur > 0) paid[month] = cur; else delete paid[month];
+  var it = normFixed(Object.assign({}, f, {paid:paid}));
+  return autoSave('fixed', it, f, 'auto', by).then(function(){ return it; });
+}
+
+/* ── 반영 후 대기열 비우기 / 삭제 표식 ── */
+function autoAck(id){
+  DB.auto = DB.auto || {tx:{}, meta:{}, tomb:{}};
+  if(DB.auto.tx) delete DB.auto.tx[id];
+  return push('autoTx/'+encodeURIComponent(id), null);
+}
+function autoTombstone(id, extra){
+  if(!id) return Promise.resolve(false);
+  var rec = {at:Date.now(), by:S.author};
+  if(extra) rec.note = extra;
+  DB.auto = DB.auto || {tx:{}, meta:{}, tomb:{}};
+  DB.auto.tomb = DB.auto.tomb || {};
+  DB.auto.tomb[id] = rec;
+  return push('autoTxTombstones/'+encodeURIComponent(id), rec);
+}
+function autoLogAdd(entry){
+  var st = DBV.settings || normSettings({});
+  var log = (st.autoLog || []).slice();
+  log.unshift(entry);
+  st.autoLog = log.slice(0, AUTO_LOG_MAX);
+  DBV.settings = normSettings(st);
+  saveLocal();
+  return vaultPush('single', 'settings', DBV.settings);
+}
+
+/* ── 승인·취소 반영 ── */
+function autoFindByAuto(autoId, approvalNo){
+  var arr = DBV.variable || [];
+  for(var i=0;i<arr.length;i++){
+    var v = arr[i];
+    if(autoId && v.autoId===autoId) return v;
+    if(approvalNo && v.approvalNo && v.approvalNo===approvalNo) return v;
+  }
+  return null;
+}
+function autoApplyCancel(f, recId){
+  var orig = autoFindByAuto(f.cancelOf, f.cancelOf);
+  if(!orig){
+    return autoLogAdd({at:Date.now(), id:recId, act:'cancel-miss', amount:f.amount, memo:(f.merchant||'')+' 취소', dev:f.deviceId})
+      .then(function(){ return autoAck(recId); });
+  }
+  var before = JSON.parse(JSON.stringify(orig));
+  var cancels = Number(f.amount)||0;
+  var item = normVariable(Object.assign({}, orig));   /* userEdited 는 건드리지 않는다(취소는 자동 처리) */
+  if(cancels >= (Number(orig.amount)||0)){
+    item.status = 'canceled'; item.netAmount = 0;
+  }else{
+    item.status = 'partcancel'; item.netAmount = Math.max(0, (Number(orig.netAmount!=null?orig.netAmount:orig.amount)||0) - cancels);
+  }
+  if(item.fixedId && !before.userEdited){
+    /* 고정지출 실적에서도 취소 금액만큼 빼기 */
+    return autoFixedPaidDelta(autoMonth(f.approvedAt), item.fixedId, -cancels, f.author).then(function(){
+      return autoSave('variable', item, before, 'auto', f.author);
+    }).then(function(){
+      return autoLogAdd({at:Date.now(), id:recId, act:'cancel', amount:cancels, memo:(orig.memo||'')+' 취소', dev:f.deviceId});
+    }).then(function(){ return autoAck(recId); });
+  }
+  return autoSave('variable', item, before, 'auto', f.author).then(function(){
+    return autoLogAdd({at:Date.now(), id:recId, act:'cancel', amount:cancels, memo:(orig.memo||'')+' 취소', dev:f.deviceId});
+  }).then(function(){ return autoAck(recId); });
+}
+function autoApplyApproval(f, recId){
+  var month = autoMonth(f.approvedAt);
+  var merchant = String(f.merchant||'').trim();
+  var nonConsume = (f.type==='cardbill' || f.type==='transfer' ||
+    AUTO_NON_CONSUME_KW.some(function(k){ return autoNorm(merchant).indexOf(autoNorm(k))>=0; }));
+  var cat19 = f.cat19 && VAR_CATS19.indexOf(f.cat19)>=0 ? f.cat19 : autoGuessCat(merchant, f.issuer);
+  var match = nonConsume ? null : autoMatchFixed(f);
+  var vid = 'va-a-' + String(recId||('x'+Date.now())).replace(/[^A-Za-z0-9_-]/g,'');
+  var existing = autoFindByAuto(recId, f.approvalNo);
+  var before = existing ? JSON.parse(JSON.stringify(existing)) : null;
+  if(existing && existing.userEdited){
+    return autoLogAdd({at:Date.now(), id:recId, act:'skip', amount:f.amount, memo:merchant, dev:f.deviceId})
+      .then(function(){ return autoAck(recId); });
+  }
+  if(existing && (existing.status==='canceled' || existing.status==='partcancel')){
+    /* 이미 취소로 정리된 결제 — 승인 문자가 다시 와도 되살리지 않는다 */
+    return autoLogAdd({at:Date.now(), id:recId, act:'skip', amount:f.amount, memo:merchant, dev:f.deviceId})
+      .then(function(){ return autoAck(recId); });
+  }
+  var item = normVariable(Object.assign({}, existing || {}, {
+    id: existing ? existing.id : vid,
+    date: autoYmd(f.approvedAt),
+    amount: f.amount,
+    cat19: cat19,
+    payer: f.author,
+    owner: f.owner || f.author,
+    memo: merchant || (f.issuer||'카드')+' 승인',
+    src: 'auto',
+    status: existing ? existing.status : 'ok',
+    netAmount: existing ? existing.netAmount : null,
+    card: f.issuer, cardLast4: f.cardLast4,
+    approvalNo: f.approvalNo, merchant: merchant,
+    install: f.install,
+    autoId: recId, autoAt: Number(f.approvedAt)||Date.now(),
+    cancelOf: f.cancelOf,
+    fixedId: match ? match.fixed.id : (existing ? existing.fixedId : ''),
+    matchBy: match ? (match.near?'amount+keyword':'keyword') : (existing ? existing.matchBy : ''),
+    excludeTotals: match ? true : (existing ? existing.excludeTotals : false),
+    nonConsume: nonConsume,
+    userEdited: existing ? existing.userEdited : false
+  }));
+  var chain = Promise.resolve();
+  if(match){
+    var add = (match.cfg.multi && match.paid!=null) ? f.amount : (match.paid!=null ? 0 : f.amount);
+    if(add) chain = chain.then(function(){ return autoFixedPaidDelta(month, match.fixed.id, add, f.author); });
+  }
+  return chain.then(function(){ return autoSave('variable', item, before, existing?'auto':'auto-add', f.author); })
+    .then(function(){
+      return autoLogAdd({at:Date.now(), id:recId, act: nonConsume?'excluded':(match?'matched':(existing?'update':'add')),
+        amount:f.amount, memo:merchant, dev:f.deviceId, cat19:cat19});
+    })
+    .then(function(){ return autoAck(recId); });
+}
+function autoIngestOne(id){
+  var rec = autoRecs()[id];
+  if(!rec) return Promise.resolve();
+  if(!autoOn()) return Promise.resolve();
+  if(autoTomb()[id]) return autoAck(id);
+  return autoDecode(rec).then(function(f){
+    if(!f){ return; }                       /* 복호화 실패 → 키 확인 전까지 대기 */
+    if(!f.amount || f.amount<=0){ return autoAck(id); }
+    if(f.type==='cancel') return autoApplyCancel(f, id);
+    return autoApplyApproval(f, id);
+  }).catch(function(){ return; });
+}
+function autoIngest(force){
+  if(AUTO.busy){ AUTO.pend = true; return Promise.resolve(false); }
+  if(!VK || !DBV.loaded) return Promise.resolve(false);
+  if(!autoOn()) return Promise.resolve(false);
+  var ids = Object.keys(autoRecs());
+  if(!ids.length) return Promise.resolve(false);
+  AUTO.busy = true;
+  var chain = Promise.resolve(), n = 0;
+  ids.sort().forEach(function(id){ chain = chain.then(function(){ n++; return autoIngestOne(id); }); });
+  return chain.then(function(){
+    AUTO.busy = false;
+    renderAll();
+    if(AUTO.pend){ AUTO.pend = false; return autoIngest(true); }   /* 처리 중 들어온 기록 한 번 더 */
+    return true;
+  })
+    .catch(function(){ AUTO.busy = false; renderAll(); return false; });
+}
+function autoIngestSoon(){
+  clearTimeout(AUTO.pendT);
+  AUTO.pendT = setTimeout(function(){ autoIngest(); }, 400);
+}
+function autoApplyRemote(data){
+  DB.auto = DB.auto || {tx:{}, meta:{}, tomb:{}};
+  DB.auto.tx = {}; DB.auto.meta = {}; DB.auto.tomb = {};
+  var raw = data || {};
+  asList(raw.autoTx).forEach(function(x){ if(x && x.id) DB.auto.tx[x.id] = x; });
+  var m = raw.autoTxMeta || {};
+  Object.keys(m).forEach(function(k){ if(m[k] && typeof m[k]==='object') DB.auto.meta[k] = m[k]; });
+  var t = raw.autoTxTombstones || {};
+  Object.keys(t).forEach(function(k){ if(t[k]) DB.auto.tomb[k] = t[k]; });
+}
+function autoPoll(){
+  if(!dbURL() || !VK) return Promise.resolve(false);
+  return ensureFreshToken().then(function(){ return fetch(api('autoTx'), {cache:'no-store'}); })
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(tx){
+      DB.auto = DB.auto || {tx:{}, meta:{}, tomb:{}};
+      DB.auto.tx = {};
+      asList(tx).forEach(function(x){ if(x && x.id) DB.auto.tx[x.id] = x; });
+      return Promise.all([
+        fetch(api('autoTxTombstones'), {cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).catch(function(){ return null; }),
+        fetch(api('autoTxMeta'), {cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).catch(function(){ return null; })
+      ]);
+    })
+    .then(function(res){
+      var tomb = (res && res[0]) || {}, meta = (res && res[1]) || {};
+      DB.auto.tomb = {}; DB.auto.meta = {};
+      Object.keys(tomb).forEach(function(k){ DB.auto.tomb[k] = tomb[k]; });
+      Object.keys(meta).forEach(function(k){ if(meta[k] && typeof meta[k]==='object') DB.auto.meta[k] = meta[k]; });
+      saveLocal();
+      return autoIngest();
+    })
+    .catch(function(){ return false; });
+}
+function startAutoPoll(){
+  if(AUTO.timer) clearInterval(AUTO.timer);
+  AUTO.timer = setInterval(function(){
+    if(document.hidden) return;
+    if(!VK || !dbURL()) return;
+    if(Object.keys(autoRecs()).length || (Date.now() - (AUTO.lastPoll||0)) > AUTO_POLL_MS){
+      AUTO.lastPoll = Date.now();
+      autoPoll();
+    }
+  }, AUTO_POLL_MS);
+  document.addEventListener('visibilitychange', function(){
+    if(!document.hidden && VK && dbURL()) autoPoll();
+  });
+}
+
+/* ── 화면 조각 ── */
+function autoStatusLineHTML(){
+  var chips = [];
+  if(!autoOn()) chips.push('<span class="chip warn">자동연동 꺼짐 — 카드 문자가 와도 대기 상태로 남아요</span>');
+  var meta = autoMeta(), keys = Object.keys(meta);
+  if(!keys.length){
+    if(autoOn()) chips.push('<span class="chip line">카드 문자 자동연동 대기 — 아직 받은 결제 문자가 없어요</span>');
+  }else{
+    keys.sort().forEach(function(k){
+      var m = meta[k] || {};
+      var nm = String(m.name || m.deviceId || k);
+      var last = Number(m.lastOkAt)||0;
+      chips.push('<span class="chip '+(m.lastErr?'warn':'ok')+'" title="'+esc(String(m.lastErr||''))+'" style="cursor:default">'
+        + esc(nm)+' · '+(last? '최근 '+mdShort(last) : '기록 없음')+(m.lastErr?' · 오류':'')+'</span>');
+    });
+  }
+  if(!chips.length) return '';
+  return '<div class="chips" style="margin-bottom:10px">'+chips.join('')+'</div>';
+}
+function varFilterChips(c){
+  var cards = {};
+  (c.vars||[]).forEach(function(v){ if(v.card) cards[v.card]=1; });
+  var out = [['all','전체',''],['auto','자동',''],['manual','수동','']];
+  if(c.varFixed) out.push(['fixed','고정비 매칭','']);
+  if((c.vars||[]).some(function(v){ return v.nonConsume || v.status!=='ok'; })) out.push(['excl','제외·취소','']);
+  Object.keys(cards).forEach(function(k){ out.push(['card:'+k,k,'']); });
+  return '<div class="chips" style="margin-bottom:9px">' + out.map(function(o){
+    var on = (S.vaFilter||'all')===o[0];
+    return '<button type="button" class="fchip" data-act="va-filter" data-v="'+esc(o[0])+'" style="cursor:pointer;'+(on?'font-weight:800;border-color:var(--brand);color:var(--brand)':'')+'">'+esc(o[1])+'</button>';
+  }).join('') + '</div>';
+}
+function varFilterList(list){
+  var f = S.vaFilter || 'all';
+  if(f==='all') return list;
+  if(f==='auto') return list.filter(function(v){ return v.src==='auto'; });
+  if(f==='manual') return list.filter(function(v){ return v.src!=='auto'; });
+  if(f==='fixed') return list.filter(function(v){ return !!v.fixedId; });
+  if(f==='excl') return list.filter(function(v){ return v.nonConsume || v.status!=='ok' || v.excludeTotals; });
+  if(f.indexOf('card:')===0) return list.filter(function(v){ return v.card===f.slice(5); });
+  return list;
+}
+function varRowHTML(v){  var tags = [tag(v.cat19 || v.cat, 'line'), tag(mdw(v.date), 'line'), '<span>'+esc(who(v.payer))+' 결제</span>'];
+  if(v.src==='auto') tags.push(tag('자동', 'brand'));
+  if(v.card) tags.push('<span class="chip line">'+esc(v.card)+(v.cardLast4?' '+esc(v.cardLast4):'')+'</span>');
+  if(v.install>0) tags.push(tag(v.install+'개월 할부', 'warn'));
+  if(v.owner && v.owner!==v.payer) tags.push(tag(who(v.owner)+' 귀속', 'line'));
+  if(v.fixedId) tags.push(tag('고정비 매칭 · 합계 제외', 'ok'));
+  if(v.nonConsume) tags.push(tag('소비 아님 · 합계 제외', 'line'));
+  if(v.status==='canceled') tags.push(tag('승인취소', 'warn'));
+  else if(v.status==='partcancel') tags.push(tag('부분취소', 'warn'));
+  if(v.userEdited) tags.push(tag('사용자 수정', 'line'));
+  var amt = varAmount(v);
+  return vrow({id:v.id, dot:ownerCls(v.payer), editAct:'va-edit', delAct:'va-del',
+    title: esc(v.memo || v.cat19 || v.cat),
+    tags: tags,
+    amt: (v.status==='canceled' ? '<s>'+fmt(v.amount)+'</s> 0' : fmt(amt)), amtCls:'debt', amtNote:'원'});
+}
+
+/* ── 자동연동 상황·키 안내 시트 ── */
+function autoLogLabel(act){
+  return {add:'신규', 'auto-add':'신규', update:'갱신', matched:'고정지출 반영', excluded:'합계 제외', cancel:'승인취소', 'cancel-miss':'원거래 없음', skip:'사용자 수정 보호'} [act] || act || '반영';
+}
+function openAutoLogSheet(){
+  var st = normSettings(DBV.settings || {});
+  var log = st.autoLog || [];
+  var meta = autoMeta(), keys = Object.keys(meta).sort();
+  var body = '<div class="chips" style="margin-bottom:10px">'
+    + '<span class="chip '+(st.autoOn!==false?'ok':'warn')+'">자동연동 '+(st.autoOn!==false?'켜져 있어요':'꺼져 있어요')+'</span>'
+    + '<button type="button" class="btn sm" data-act="auto-toggle">'+(st.autoOn!==false?'끄기':'켜기')+'</button>'
+    + '<button type="button" class="btn sm" data-act="auto-now">지금 확인</button>'
+    + '</div>';
+  body += '<div class="calcbox">';
+  if(!keys.length) body += '<div><span class="lb">기기</span><span class="v">등록된 기기 기록 없음</span></div>';
+  keys.forEach(function(k){
+    var m = meta[k] || {};
+    body += '<div><span class="lb">'+esc(String(m.name||k))+'</span><span class="v">'+(m.lastOkAt?'최근 '+mdShort(m.lastOkAt):'기록 없음')+(m.lastErr?' · 오류: '+esc(String(m.lastErr).slice(0,40)):'')+'</span></div>';
+  });
+  var waiting = Object.keys(autoRecs()).length;
+  body += '<div><span class="lb">대기 중인 기록</span><span class="v">'+waiting+'건</span></div>';
+  body += '</div>';
+  body += '<p class="formnote" style="margin:8px 0 6px"><b>최근 자동 반영</b> — 받은 문자는 반영 뒤 바로 지우고, 정리한 내용만 남겨요.</p>';
+  if(!log.length) body += '<div class="empty" style="padding:12px 0">아직 자동으로 반영된 결제가 없어요.</div>';
+  log.forEach(function(e){
+    body += '<div class="audrow"><span class="w">'+esc(autoLogLabel(e.act))+'</span>'
+      + '<span class="d">'+esc(e.memo||'')+(e.amount?' · '+fmt(e.amount)+'원':'')+(e.cat19?' · '+esc(e.cat19):'')+'</span>'
+      + '<span class="t">'+esc(mdShort(e.at))+'</span></div>';
+  });
+  openSheet({title:'자동 결제 연동', sub:'카드 승인·취소 문자를 대시보드에 바로 반영해요', body:body, submit:'닫기',
+    onSubmit:function(){ closeSheet(); return true; }});
+}
+function openAutoKeySheet(){
+  var k = autoKeyB64();
+  var body = '<p class="formnote" style="margin-bottom:10px">중간 보안 API(Cloudflare Worker)에 넣을 <b>AUTOKEY</b>예요. 로그인 비밀번호에서 따로 파생된 키로, 이 값이 있어야 API가 카드 금액을 암호화해 DB에 넣을 수 있어요.</p>'
+    + fld('자동연동 키 (AUTOKEY)', '<input name="autokey" type="text" readonly value="'+esc(k)+'" onclick="this.select()">', 'Cloudflare Worker → Settings → Variables → AUTOKEY 에 붙여 넣으세요.')
+    + '<div class="chips" style="margin:8px 0 4px"><button type="button" class="btn sm" data-act="auto-key-copy">키 복사</button></div>'
+    + '<p class="note" style="margin-top:10px"><b>주의</b> — 이 키는 저장소·공개 채팅에 올리지 말고 Worker 비밀값으로만 넣어 주세요. 비밀번호를 바꾸면 키도 바뀌므로, 바꿔야 할 때는 새 키로 Worker 설정도 함께 고쳐 주세요.</p>'
+    + '<p class="note">결제 원문 문자는 Worker가 저장하지 않아요. 승인번호·금액·가맹점만 암호문으로 DB에 들어가고, 이 화면이 반영한 뒤 지웁니다.</p>';
+  openSheet({title:'자동연동 키', sub:'Worker 비밀값으로만 넣어 주세요', body:body, submit:'닫기',
+    onSubmit:function(){ closeSheet(); return true; }});
+}
+
+/* ═════════════════════════════════════════════════════════
    11-F. 동작 처리
    ═════════════════════════════════════════════════════════ */
 function handleV2Act(act, el){
@@ -6151,8 +6879,33 @@ function handleV2Act(act, el){
     case 'va-add': openVariableForm(); return true;
     case 'va-edit': openVariableForm(el.getAttribute('data-id') || (el.closest('[data-id]')||{}).getAttribute('data-id')); return true;
     case 'va-del': id = el.getAttribute('data-id') || (el.closest('[data-id]')||{}).getAttribute('data-id');
-      (function(x){ if(!x) return; confirmDelete('이 지출 기록을 삭제할까요?', (x.memo||x.cat)+' · '+fmt(x.amount)+'원', function(){ removeVaultItem('variable', x.id, x.memo||x.cat, x); toast('삭제했어요'); }); })(findVariable(id));
+      (function(x){ if(!x) return;
+        var sub = (x.memo||x.cat19||x.cat)+' · '+fmt(x.amount)+'원'+(x.src==='auto' ? ' · 자동으로 들어온 결제라 다시 살아나지 않게 삭제 표식을 남겨 둘게요.' : '');
+        confirmDelete('이 지출 기록을 삭제할까요?', sub, function(){
+          if(x.fixedId) autoFixedPaidDelta(String(x.date||'').slice(0,7), x.fixedId, -varAmount(x), S.author);
+          removeVaultItem('variable', x.id, x.memo||x.cat19||x.cat, x);
+          if(x.src==='auto' && x.autoId) autoTombstone(x.autoId, 'deleted');
+          toast('삭제했어요');
+        });
+      })(findVariable(id));
       return true;
+    case 'va-filter': S.vaFilter = el.getAttribute('data-v')||'all'; renderAssets(); return true;
+    case 'auto-toggle':
+      (function(){
+        var st = normSettings(DBV.settings || {});
+        st.autoOn = !(st.autoOn!==false);
+        DBV.settings = st;
+        saveVaultSingle('settings', st).then(function(){
+          renderAll();
+          toast(st.autoOn ? '카드 문자 자동연동을 켰어요' : '자동연동을 잴어요 — 새 결제는 대기 상태로 남아요');
+          if(st.autoOn) autoPoll();
+        });
+      })();
+      return true;
+    case 'auto-now': autoPoll(); toast('자동연동 기록을 확인하는 중이에요'); return true;
+    case 'auto-log': openAutoLogSheet(); return true;
+    case 'auto-key': openAutoKeySheet(); return true;
+    case 'auto-key-copy': copyText(autoKeyB64()); return true;
     case 'loan-add': openLoanForm(); return true;
     case 'loan-edit': openLoanForm(el.getAttribute('data-id') || (el.closest('[data-id]')||{}).getAttribute('data-id')); return true;
     case 'loan-del': id = el.getAttribute('data-id') || (el.closest('[data-id]')||{}).getAttribute('data-id');
@@ -6219,6 +6972,8 @@ function handleV2Act(act, el){
     case 'csv-saving': csvSaving(); return true;
     case 'csv-var': csvVariable(); return true;
     case 'csv-year': csvYear(); return true;
+    case 'csv-xls': exportXls(); return true;
+    case 'csv-auto': csvAuto(); return true;
     case 'backup-export': backupExport(); return true;
     case 'backup-restore': backupRestoreSheet(); return true;
   }
@@ -6344,7 +7099,7 @@ function init(){
 }
 
 window.PP = {
-  version: '2.0',
+  version: '2.1',
   get db(){ return DB; },
   get vault(){ return DBV; },
   calc: function(m){ return cAll(m); },
@@ -6352,7 +7107,20 @@ window.PP = {
   state: S,
   sha256: sha256,
   render: renderAll,
-  sync: function(){ return {status:SYNC.status, base:SYNC.base}; }
+  sync: function(){ return {status:SYNC.status, base:SYNC.base}; },
+  auto: {
+    on: autoOn,
+    ingest: autoIngest,
+    poll: autoPoll,
+    key: autoKeyB64,
+    enc: autoEncryptRec,
+    decode: autoDecode,
+    match: autoMatchFixed,
+    state: function(){
+      return {tx:Object.keys(autoRecs()).length, tomb:Object.keys(autoTomb()).length,
+        meta:autoMeta(), log:(DBV.settings||{}).autoLog||[], busy:AUTO.busy};
+    }
+  }
 };
 
 init();
