@@ -1222,6 +1222,7 @@ body{font-size:15px;line-height:1.55;letter-spacing:-0.012em}
 .invh .fdel{display:flex;gap:0}
 .invh .fdel .iconbtn{width:25px;height:25px}
 .invup{color:var(--ok)} .invdown{color:var(--danger)}
+@media (max-width:560px){ .page-head.asset-head>div:first-child{flex:1 1 100%} }
 </style>
 </head>
 <body>
@@ -6769,7 +6770,7 @@ function assetInvestHTML(){
       + '<button type="button" class="btn sm" data-act="bs-import">뱅샐 가져오기</button></div></div></div>';
   }else{
     h += '<div class="sumgrid" style="margin-bottom:10px">'
-      + '<div><span class="lb">총 투자자산 (주식+예수금)</span><span class="v">'+esc(fmt(tot.total))+'</span></div>'
+      + '<div><span class="lb">총 투자자산</span><span class="v">'+esc(fmt(tot.total))+'</span></div>'
       + '<div><span class="lb">주식 평가금액</span><span class="v">'+esc(fmt(tot.stock))+'</span></div>'
       + '<div><span class="lb">예수금</span><span class="v">'+esc(fmt(tot.cash))+'</span></div>'
       + '<div><span class="lb">총 매입금</span><span class="v">'+(tot.anyCost ? esc(fmt(tot.cost)) : '—')+'</span></div>'
@@ -6990,7 +6991,7 @@ function renderAssets(){
   var known = ASSET_TABS.some(function(t){ return t[0]===S.assetTab; });
   if(!known) S.assetTab = 'summary';
   var h = '';
-  h += '<div class="page-head"><div><h1>자산관리</h1>'
+  h += '<div class="page-head asset-head"><div><h1>자산관리</h1>'
      + '<div class="sub">부부 합산 기준 · '+esc(fullD(TODAY))+' · 모든 금액은 원 단위로 저장해요</div></div>'
      + '<div class="acts">'
      +   '<button type="button" class="btn sm" data-act="bs-import"><svg class="ic sm"><use href="#i-link"/></svg>뱅샐 가져오기</button>'
@@ -7254,7 +7255,7 @@ function assetTrendCardsHTML(){
   var pts = assetNetSeries(months12);
   var realN = pts.filter(function(p){ return p.real; }).length;
   var rows6 = assetTrendMonths(6).map(assetMonthData);
-  var curNet = sumNums((DBV.assets||[]).map(function(a){ return a.amount; }));
+  var curNet = cAll(ymNow()).net;
   var h = '<div class="trendgrid">';
   /* 부부 합산 순자산 추이 */
   var sub1 = pts.length>1 ? (months12[0].slice(2).replace('-','.')+' ~ '+months12[months12.length-1].slice(2).replace('-','.')+' · '+pts.length+'개월'+(realN?' · 실측 '+realN+'개월':'')) : ymLabel(pts[0].ym)+(realN?' · 실측 1개월':'');
