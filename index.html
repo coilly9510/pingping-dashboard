@@ -1092,6 +1092,65 @@ body{font-size:15px;line-height:1.55;letter-spacing:-0.012em}
 .sheet-h p{font-size:12.5px}
 .fld>span,.fld>label{font-size:12.8px}
 .formnote{font-size:12px}
+
+/* ── 월별 추이 · 카드사별 합계 · 카테고리 증감 (v4) ─────── */
+.trendgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:14px;min-width:0}
+@media (max-width:900px){ .trendgrid{grid-template-columns:minmax(0,1fr)} }
+.trend-svg{display:block;width:100%;max-width:560px;height:auto;margin:0 auto}
+.trend-svg .gline{stroke:var(--line);stroke-width:1;stroke-dasharray:2 3}
+.trend-svg .axis0{stroke:var(--line);stroke-width:1}
+.trend-svg .ax{fill:var(--muted);font-weight:700}
+.trend-svg .vl{fill:var(--ink2);font-weight:800}
+.trend-svg .area{fill:var(--brand);opacity:.08}
+.trend-svg .ln{fill:none;stroke:var(--brand);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.trend-svg .dot{fill:var(--brand);stroke:var(--card);stroke-width:1.4}
+.trend-svg .b-inc{fill:var(--brand)}
+.trend-svg .b-con{fill:var(--danger)}
+.trend-svg .b-sav{fill:var(--s)}
+.chart-legend{display:flex;flex-wrap:wrap;gap:5px 12px;margin-bottom:4px;font-size:11px;font-weight:750;color:var(--ink2);min-width:0}
+.chart-legend span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.chart-legend i{display:inline-block;width:9px;height:9px;border-radius:3px;flex:0 0 auto}
+.chart-legend i.brand{background:var(--brand)}
+.chart-legend i.danger{background:var(--danger)}
+.chart-legend i.s{background:var(--s)}
+.cardsum{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line2);min-width:0}
+.cardsum .finbar-l small{font-weight:700;color:var(--muted)}
+.cardsum-line{font-size:11.5px;font-weight:750;color:var(--ink2);margin-top:5px;line-height:1.55;overflow-wrap:anywhere}
+.cbar{margin-bottom:12px;min-width:0}
+.cbar.plain{margin-bottom:8px}
+.cbar:last-of-type{margin-bottom:0}
+.cbar-h{display:flex;align-items:baseline;gap:7px;margin-bottom:5px;min-width:0}
+.cbar-h .nm{font-size:12.5px;font-weight:850;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 0 auto}
+.cbar-h .st{font-size:10.8px;font-weight:750;color:var(--muted);min-width:0;flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cbar-h .amt{margin-left:auto;font-size:12.5px;font-weight:850;font-variant-numeric:tabular-nums;white-space:nowrap;flex:0 0 auto}
+.cbar-h .amt small{font-size:10.5px;font-weight:700;color:var(--muted);margin-left:3px}
+.ctrack{position:relative;height:9px;border-radius:999px;background:var(--card3);overflow:hidden;min-width:0}
+.ctrack i{display:block;height:100%;border-radius:999px;background:var(--brand);transition:width .3s}
+.ctrack i.ok{background:var(--ok)}
+.ctrack .ctick{position:absolute;top:0;bottom:0;width:1.5px;background:var(--muted);opacity:.55}
+.ctiers{position:relative;height:14px;margin-top:2px;font-size:10px;font-weight:750;color:var(--muted);font-variant-numeric:tabular-nums}
+.ctiers span{position:absolute;top:0;white-space:nowrap}
+.momhead{display:grid;grid-template-columns:minmax(0,0.9fr) minmax(0,1fr) auto;gap:8px;padding:0 0 5px;border-bottom:1px solid var(--line);font-size:10.5px;font-weight:800;color:var(--muted);min-width:0}
+.momhead span:nth-child(2),.momhead span:nth-child(3){text-align:right}
+.momrow{display:grid;grid-template-columns:minmax(0,0.9fr) minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line2);min-width:0}
+.momrow:last-of-type{border-bottom:0}
+.momcat{min-width:0}
+.momcat .nm{display:block;font-size:12.5px;font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.momamt{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:0}
+.momamt b{font-size:12.5px;font-weight:850;color:var(--ink)}
+.momamt small{display:block;font-size:10.5px;font-weight:700;color:var(--muted);margin-top:1px}
+.momd{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:0}
+.momd b{display:block;font-size:12px;font-weight:850}
+.momd small{display:block;font-size:10.5px;font-weight:750;opacity:.85;margin-top:1px}
+.momd.up{color:var(--danger)} .momd.down{color:var(--ok)} .momd.flat{color:var(--muted)}
+.finbar-l .momd{font-size:11.5px}
+@media (max-width:560px){
+  .cbar-h{gap:5px;flex-wrap:wrap}
+  .cbar-h .st{order:3;flex:1 1 100%;white-space:normal;overflow:visible}
+  .momhead,.momrow{grid-template-columns:minmax(0,0.8fr) minmax(0,1fr) auto;gap:6px}
+  .momcat .nm{font-size:12px}
+  .momamt b{font-size:12px}
+}
 </style>
 </head>
 <body>
@@ -5197,6 +5256,115 @@ function snapshotOf(month){
   return (DBV.snapshots||[]).filter(function(s){ return s.month===month; })[0] || null;
 }
 
+/* ── 월별 추이 · 카테고리 증감 · 카드사별 합계 (v4) ─────── */
+function wonCompact(n){
+  if(n==null || n==='' || isNaN(Number(n))) return '—';
+  var v = Number(n), sign = v<0 ? '-' : '', a = Math.abs(v);
+  function noTrailZeros(x){ var t = String(x); if(t.indexOf('.')>=0) t = t.replace(/0+$/, '').replace(/\.$/, ''); return t; }
+  if(a >= 100000000){
+    return sign + noTrailZeros(Math.round(a/1000000)/100) + '억';
+  }
+  if(a >= 10000){
+    var man = Math.round(a/10000);
+    if(man >= 10000) return sign + noTrailZeros(Math.round(a/1000000)/100) + '억';
+    return sign + fmt(man) + '만';
+  }
+  return sign + fmt(Math.round(a));
+}
+/* 한 달의 수입·지출·저축 — 마감한 달은 스냅샷, 아직이면 현재 계산값 */
+function assetMonthData(month){
+  var sn = snapshotOf(month), c = cAll(month);
+  var inc = sn ? (sn.income||0) : c.incT;
+  var fix = sn ? (sn.fixed||0) : c.fixT;
+  var vv  = sn ? (sn.variable||0) : c.varT;
+  var sav = sn ? (sn.saving||0) : c.savT;
+  return {ym:month, inc:inc, fix:fix, vv:vv, consume:fix+vv, sav:sav, netd:inc-fix-vv, closed:!!sn};
+}
+/* 최근 n개월(가계부 시작 월 ~ 이번 달, 최대 n개월) — 오름차순 YYYY-MM */
+function assetTrendMonths(n){
+  var now = ymNow();
+  var start = (DBV.settings && ymOK(DBV.settings.startMonth)) ? DBV.settings.startMonth : now;
+  if(start > now) start = now;
+  var win = ymAdd(now, -(Math.max(1, n||1) - 1));
+  var from = start > win ? start : win;
+  var out = [], guard = 0;
+  for(var ym=from; ym<=now && guard<24; ym=ymAdd(ym, 1), guard++) out.push(ym);
+  if(!out.length) out.push(now);
+  return out;
+}
+/* 현재 자산 합계에서 매달 순자산Δ(수입−고정−변동)를 거꾸로 빼서 만든 추정 순자산 추이 */
+function assetNetSeries(months){
+  var out = [], n = months ? months.length : 0;
+  if(!n) return out;
+  var cur = sumNums((DBV.assets||[]).map(function(a){ return a.amount; }));
+  var vals = new Array(n);
+  vals[n-1] = cur;
+  for(var i=n-2; i>=0; i--){
+    vals[i] = vals[i+1] - assetMonthData(months[i+1]).netd;
+  }
+  for(var j=0; j<n; j++) out.push({ym:months[j], val:vals[j]});
+  return out;
+}
+function varCatSums(month){
+  var out = {}, c = cAll(month);
+  c.varsCalc.forEach(function(v){
+    var n = varAmount(v); if(!n) return;
+    var k = v.cat19 || v.cat || '기타';
+    out[k] = (out[k]||0) + n;
+  });
+  return out;
+}
+function catMoMData(month){
+  month = month || ymNow();
+  var prev = ymAdd(month, -1);
+  var cur = varCatSums(month), old = varCatSums(prev), seen = {};
+  Object.keys(cur).forEach(function(k){ seen[k]=1; });
+  Object.keys(old).forEach(function(k){ seen[k]=1; });
+  var list = Object.keys(seen).map(function(k){
+    var a = cur[k]||0, b = old[k]||0, d = a-b;
+    return {cat:k, cur:a, prev:b, diff:d, rate: b>0 ? Math.round(d/b*1000)/10 : null};
+  }).filter(function(x){ return x.cur || x.prev; });
+  list.sort(function(x, y){
+    return (y.cur - x.cur) || (Math.abs(y.diff) - Math.abs(x.diff)) || String(x.cat).localeCompare(String(y.cat));
+  });
+  var totCur = 0, totPrev = 0;
+  list.forEach(function(x){ totCur += x.cur; totPrev += x.prev; });
+  return {month:month, prevMonth:prev, list:list, totalCur:totCur, totalPrev:totPrev, totalDiff:totCur-totPrev};
+}
+
+/* 카드사 이름 정규화 — 실제 기록의 card 문자열은 표기가 제각각일 수 있어 묶어서 센다 */
+var CARD_TIERS = [
+  {name:'신한카드', tiers:[50,100]},
+  {name:'롯데카드', tiers:[40,80]},
+  {name:'NH농협카드', tiers:[30,70]},
+  {name:'삼성카드', tiers:[30]}
+];
+var CARD_OTHER = '기타·현금';
+function cardIssuerOf(raw){
+  var t = String(raw==null ? '' : raw).trim();
+  if(!t) return CARD_OTHER;
+  var u = t.toUpperCase().replace(/ /g, '');
+  if(u.indexOf('신한')>=0 || u.indexOf('SHINHAN')>=0) return '신한카드';
+  if(u.indexOf('롯데')>=0 || u.indexOf('LOTTE')>=0) return '롯데카드';
+  if(u.indexOf('농협')>=0 || u.indexOf('NONGHYUP')>=0 || u.indexOf('NH')===0) return 'NH농협카드';
+  if(u.indexOf('삼성')>=0 || u.indexOf('SAMSUNG')>=0) return '삼성카드';
+  if(u.indexOf('현대')>=0 || u.indexOf('HYUNDAI')>=0) return '현대카드';
+  return CARD_OTHER;
+}
+function cardMonthSummary(month){
+  month = month || ymNow();
+  var c = cAll(month), map = {}, total = 0, count = 0;
+  c.varsCalc.forEach(function(v){
+    var n = varAmount(v); if(!n) return;
+    var name = cardIssuerOf(v.card);
+    if(!map[name]) map[name] = {name:name, amount:0, count:0};
+    map[name].amount += n; map[name].count += 1;
+    total += n; count += 1;
+  });
+  var list = Object.keys(map).map(function(k){ return map[k]; }).sort(function(a, b){ return b.amount - a.amount; });
+  return {month:month, map:map, list:list, total:total, count:count};
+}
+
 /* ── 공용 HTML 조각 ───────────────────────────────────── */
 function kpiBox(label, icon, val, sub, cls, attrs){
   var h = '<div class="kpi acc '+(cls||'')+'"'+(attrs?' '+attrs+' role="button" tabindex="0" style="cursor:pointer"':'')+'>';
@@ -5336,10 +5504,13 @@ function assetSummaryHTML(){
     + '</div></div>';
   h += '</div>';
 
+  h += assetTrendCardsHTML();
+
   h += '<div class="splitcard">' + supportCard() + auditCard(6) + '</div>';
 
-  h += '<div class="card"><div class="card-h"><h2>이번 달 지출 구성</h2><span class="card-sub">고정 + 변동</span></div><div class="card-b">'
-    + catBarsHTML(m) + '</div></div>';
+  h += '<div class="card" style="margin-bottom:14px"><div class="card-h"><h2>이번 달 지출 구성</h2><span class="card-sub">고정 + 변동</span></div><div class="card-b">'
+    + catBarsHTML(m) + cardSummaryLineHTML(m) + '</div></div>';
+  h += catMoMHTML(m);
   return h;
 }
 function supportCard(){
@@ -5394,6 +5565,244 @@ function catBarsHTML(month){
     h += '<div class="cfr"><span class="l">'+esc(k)+'</span><div class="cfb"><i class="danger" style="width:'+w+'%"></i></div>'
       + '<span class="v">'+fmt(sums[k])+' <span class="muted" style="font-weight:700">'+pct(sums[k],total)+'%</span></span></div>';
   });
+  return h;
+}
+
+/* ── 월별 추이 차트 · 카테고리 증감 · 카드사별 합계 HTML (v4) ── */
+function signedWon(n){
+  var v = Math.round(Number(n)||0);
+  return (v>0?'+':(v<0?'-':'')) + fmt(Math.abs(v)) + '원';
+}
+function signedPct(r){
+  if(r==null) return '—';
+  return (r>0?'+':(r<0?'-':'')) + Math.abs(r) + '%';
+}
+function svgNetLine(points){
+  var W=360, H=188, L=48, R=14, T=26, B=30;
+  var plotW=W-L-R, plotH=H-T-B, bottom=T+plotH, n=points.length;
+  var h = '';
+  if(n===1){
+    var v0 = Number(points[0].val)||0, cx = L+plotW/2, cy = T+plotH/2;
+    h += '<line class="axis0" x1="'+L+'" y1="'+cy.toFixed(1)+'" x2="'+(W-R)+'" y2="'+cy.toFixed(1)+'"/>';
+    h += '<circle cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="8" fill="var(--brand)" opacity=".14"/>';
+    h += '<circle class="dot" cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="4"><title>'+esc(ymLabel(points[0].ym)+' '+fmt(v0)+'원')+'</title></circle>';
+    h += '<text class="vl" x="'+cx.toFixed(1)+'" y="'+(cy-14).toFixed(1)+'" text-anchor="middle" font-size="11">'+esc(wonCompact(v0))+'</text>';
+    h += '<text class="ax" x="'+cx.toFixed(1)+'" y="'+(cy+22).toFixed(1)+'" text-anchor="middle" font-size="10.5">'+esc(ymLabel(points[0].ym))+'</text>';
+    return '<svg class="trend-svg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc('부부 합산 순자산 첫 기록 '+ymLabel(points[0].ym)+' '+fmt(v0)+'원')+'">'+h+'</svg>';
+  }
+  var vals = points.map(function(p){ return Number(p.val)||0; });
+  var mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals);
+  var span = mx-mn, pad = span>0 ? span*0.18 : Math.max(Math.abs(mx)*0.02, 10000);
+  var yMin = mn-pad, yMax = mx+pad;
+  if(mn>=0 && yMin<0) yMin = 0;
+  if(yMax<=yMin) yMax = yMin+1;
+  function X(i){ return L + plotW*i/(n-1); }
+  function Y(v){ return T + plotH*(yMax-v)/(yMax-yMin); }
+  var ticks = [mx];
+  if(Math.abs(mx-mn)>0.5){ ticks.push((mx+mn)/2); ticks.push(mn); }
+  ticks.forEach(function(tv, ti){
+    var yy = Y(tv);
+    h += '<line class="'+(ti===ticks.length-1 && ticks.length>1 ? 'axis0' : 'gline')+'" x1="'+L+'" y1="'+yy.toFixed(1)+'" x2="'+(W-R)+'" y2="'+yy.toFixed(1)+'"/>';
+    h += '<text class="ax" x="'+(L-5)+'" y="'+(yy+3).toFixed(1)+'" text-anchor="end" font-size="9.5">'+esc(wonCompact(Math.round(tv)))+'</text>';
+  });
+  var dLine = '', dArea = 'M '+X(0).toFixed(1)+' '+bottom.toFixed(1);
+  points.forEach(function(p, i){
+    var px = X(i).toFixed(1), py = Y(vals[i]).toFixed(1);
+    dLine += (i ? ' L ' : 'M ') + px + ' ' + py;
+    dArea += ' L ' + px + ' ' + py;
+  });
+  dArea += ' L ' + X(n-1).toFixed(1) + ' ' + bottom.toFixed(1) + ' Z';
+  h += '<path class="area" d="'+dArea+'"/>';
+  h += '<path class="ln" d="'+dLine+'"/>';
+  points.forEach(function(p, i){
+    var px = X(i), py = Y(vals[i]);
+    h += '<circle class="dot" cx="'+px.toFixed(1)+'" cy="'+py.toFixed(1)+'" r="'+(n>8?2.4:2.9)+'"><title>'+esc(ymLabel(p.ym)+' · '+fmt(vals[i])+'원')+'</title></circle>';
+  });
+  points.forEach(function(p, i){
+    if(n>6 && i!==0 && i!==n-1) return;
+    var px = X(i), py = Y(vals[i]);
+    var anchor = i===0 ? 'start' : (i===n-1 ? 'end' : 'middle');
+    var lx = px + (i===0 ? 2 : (i===n-1 ? -2 : 0));
+    h += '<text class="vl" x="'+lx.toFixed(1)+'" y="'+Math.max(11, py-7).toFixed(1)+'" text-anchor="'+anchor+'" font-size="9.5">'+esc(wonCompact(vals[i]))+'</text>';
+  });
+  var step = Math.max(1, Math.ceil((n-1)/5));
+  var idxs = [0];
+  for(var k=step; k<n-1; k+=step) idxs.push(k);
+  idxs.push(n-1);
+  if(idxs.length>2 && idxs[idxs.length-1]-idxs[idxs.length-2] < step) idxs.splice(idxs.length-2, 1);
+  idxs.forEach(function(i){
+    h += '<text class="ax" x="'+X(i).toFixed(1)+'" y="'+(bottom+17).toFixed(1)+'" text-anchor="'+(i===0?'start':(i===n-1?'end':'middle'))+'" font-size="10">'+esc(ymShort(points[i].ym))+'</text>';
+  });
+  return '<svg class="trend-svg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc('최근 '+n+'개월 부부 합산 순자산 추이 '+ymLabel(points[0].ym)+' '+fmt(vals[0])+'원에서 '+ymLabel(points[n-1].ym)+' '+fmt(vals[n-1])+'원')+'">'+h+'</svg>';
+}
+function niceAxisMax(v){
+  if(!(v>0)) return 1;
+  var p = Math.pow(10, Math.floor(Math.log(v)/Math.LN10));
+  var f = v/p;
+  var nf = f<=1 ? 1 : (f<=2 ? 2 : (f<=2.5 ? 2.5 : (f<=5 ? 5 : 10)));
+  return nf*p;
+}
+function svgMonthBars(rows){
+  var W=360, H=192, L=48, R=10, T=18, B=30;
+  var plotW=W-L-R, plotH=H-T-B, bottom=T+plotH, n=rows.length;
+  var h = '';
+  var mx = 0;
+  rows.forEach(function(r){ mx = Math.max(mx, r.inc||0, r.consume||0, r.sav||0); });
+  if(!(mx>0)){
+    return '<div class="empty" style="padding:18px 12px">아직 월별 수입·지출 기록이 없어서 비교 차트를 그릴 수 없어요.</div>';
+  }
+  var top = niceAxisMax(mx);
+  function Y(v){ return T + plotH*(top-v)/top; }
+  [top, top/2].forEach(function(tv){
+    var yy = Y(tv);
+    h += '<line class="gline" x1="'+L+'" y1="'+yy.toFixed(1)+'" x2="'+(W-R)+'" y2="'+yy.toFixed(1)+'"/>';
+    h += '<text class="ax" x="'+(L-5)+'" y="'+(yy+3).toFixed(1)+'" text-anchor="end" font-size="9.5">'+esc(wonCompact(Math.round(tv)))+'</text>';
+  });
+  h += '<line class="axis0" x1="'+L+'" y1="'+bottom+'" x2="'+(W-R)+'" y2="'+bottom+'"/>';
+  h += '<text class="ax" x="'+(L-5)+'" y="'+(bottom+3)+'" text-anchor="end" font-size="9.5">0</text>';
+  var groupW = plotW/n;
+  var bw = Math.min(13, Math.max(5, groupW*0.2));
+  var gap = Math.min(3, Math.max(1.5, groupW*0.045));
+  var series = [['inc','b-inc','수입'],['consume','b-con','소비성 지출'],['sav','b-sav','저축·투자']];
+  rows.forEach(function(r, i){
+    var gx = L + i*groupW + (groupW - (bw*3 + gap*2))/2;
+    series.forEach(function(s, si){
+      var val = Number(r[s[0]])||0;
+      if(val<=0) return;
+      var hh = Math.max(1.5, plotH*val/top);
+      h += '<rect class="'+s[1]+'" x="'+(gx+si*(bw+gap)).toFixed(1)+'" y="'+(bottom-hh).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+hh.toFixed(1)+'" rx="2"><title>'+esc(ymLabel(r.ym)+' '+s[2]+' '+fmt(val)+'원')+'</title></rect>';
+    });
+    h += '<text class="ax" x="'+(L + i*groupW + groupW/2).toFixed(1)+'" y="'+(bottom+17)+'" text-anchor="middle" font-size="10">'+esc(ymShort(r.ym))+'</text>';
+  });
+  return '<svg class="trend-svg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc('최근 '+n+'개월 월별 수입·소비성 지출·저축·투자 막대 차트')+'">'+h+'</svg>';
+}
+function assetTrendCardsHTML(){
+  var months12 = assetTrendMonths(12);
+  var pts = assetNetSeries(months12);
+  var rows6 = assetTrendMonths(6).map(assetMonthData);
+  var curNet = sumNums((DBV.assets||[]).map(function(a){ return a.amount; }));
+  var h = '<div class="trendgrid">';
+  /* 부부 합산 순자산 추이 */
+  var sub1 = pts.length>1 ? (months12[0].slice(2).replace('-','.')+' ~ '+months12[months12.length-1].slice(2).replace('-','.')+' · '+pts.length+'개월') : ymLabel(pts[0].ym);
+  h += '<div class="card"><div class="card-h"><h2>부부 합산 순자산 추이</h2><span class="card-sub">'+esc(sub1)+'</span></div><div class="card-b">';
+  if(!(DBV.assets||[]).length){
+    h += '<div class="empty" style="padding:18px 12px">자산 항목이 없어서 순자산 추이를 그릴 수 없어요.<br><b>상세 자산</b>에서 통장·예금·투자를 추가해 주세요.</div>';
+  }else{
+    h += svgNetLine(pts);
+    h += '<p class="note" style="margin-top:8px">';
+    if(pts.length===1){
+      h += '기록이 있는 달이 <b>'+esc(ymLabel(pts[0].ym))+' 하나</b>예요. 다음 달부터 두 점이 이어지며 추이선이 그려져요.';
+    }else{
+      h += '지금 자산 합계 <b>'+esc(wonOr(curNet))+'</b>을 기준으로, 매달 순자산Δ(수입 − 고정 − 변동지출)를 거꾸로 빼서 그린 <b>추정 추이</b>예요. 대시보드의 부부 합산 순자산(자산 합계)과 같은 기준이고, 자산 평가액 변동은 반영하지 않아요.';
+    }
+    h += '</p>';
+  }
+  h += '</div></div>';
+  /* 월별 수입 · 소비성 지출 · 저축·투자 */
+  h += '<div class="card"><div class="card-h"><h2>월별 수입 · 지출 · 저축</h2><span class="card-sub">최근 '+rows6.length+'개월</span></div><div class="card-b">';
+  h += '<div class="chart-legend"><span><i class="brand"></i>수입</span><span><i class="danger"></i>소비성 지출(고정+변동)</span><span><i class="s"></i>저축·투자</span></div>';
+  h += svgMonthBars(rows6);
+  var last = rows6[rows6.length-1];
+  h += '<p class="note" style="margin-top:8px">'+esc(ymLabel(last.ym))+' 기준 · 수입 <b>'+esc(wonOr(last.inc))+'</b> · 소비성 지출 <b>'+esc(wonOr(last.consume))+'</b> · 저축·투자 <b>'+esc(wonOr(last.sav))+'</b>';
+  if(rows6.length===1) h += '<br>기록이 쌓이면 최근 6개월을 나란히 비교할 수 있어요.';
+  h += '</p></div></div>';
+  h += '</div>';
+  return h;
+}
+function catMoMHTML(month){
+  month = month || ymNow();
+  var d = catMoMData(month);
+  var h = '<div class="card" style="margin-bottom:14px"><div class="card-h"><h2>이번 달 변동지출 전월 대비</h2>'
+    + '<span class="card-sub">'+esc(ymShort(d.prevMonth))+' → '+esc(ymShort(d.month))+'</span></div><div class="card-b">';
+  if(!d.list.length){
+    h += '<div class="empty" style="padding:16px 12px">'+esc(ymShort(month))+'과 전월('+esc(ymShort(d.prevMonth))+')에 변동지출 기록이 없어요.<br>지출을 기록하면 카테고리별로 전월과 비교해 보여 드려요.</div></div></div>';
+    return h;
+  }
+  var totCls = d.totalDiff>0 ? 'up' : (d.totalDiff<0 ? 'down' : 'flat');
+  var totRate = d.totalPrev>0 ? Math.round(d.totalDiff/d.totalPrev*1000)/10 : null;
+  h += '<div class="finbar-l" style="margin-bottom:10px"><span>'+esc(ymLabel(month))+' 변동지출 합계</span><b>'+esc(wonOr(d.totalCur))+' <span class="momd '+totCls+'">'+esc(signedWon(d.totalDiff))+(totRate==null ? '' : ' · '+esc(signedPct(totRate)))+'</span></b></div>';
+  h += '<div class="momhead"><span>카테고리</span><span>이번 달 · 전월</span><span>증감</span></div>';
+  d.list.forEach(function(x){
+    var cls = x.diff>0 ? 'up' : (x.diff<0 ? 'down' : 'flat');
+    var rateTxt = x.rate==null ? (x.cur>0 ? '신규' : '—') : signedPct(x.rate);
+    h += '<div class="momrow">'
+      + '<div class="momcat"><span class="nm">'+esc(x.cat)+'</span></div>'
+      + '<div class="momamt"><b>'+fmt(x.cur)+'원</b><small>전월 '+fmt(x.prev)+'원</small></div>'
+      + '<div class="momd '+cls+'"><b>'+esc(signedWon(x.diff))+'</b><small>'+esc(rateTxt)+'</small></div>'
+      + '</div>';
+  });
+  h += '<p class="note" style="margin-top:9px">이번 달과 전월에 기록된 변동지출(고정지출에 연결된 결제 제외)을 19개 세분화 카테고리 기준으로 비교했어요. 금액이 큰 카테고리부터 보여 주고, 지출이 늘면 빨강 · 줄면 초록이에요.</p>';
+  h += '</div></div>';
+  return h;
+}
+function cardSummaryLineHTML(month){
+  month = month || ymNow();
+  var cs = cardMonthSummary(month);
+  var parts = [];
+  CARD_TIERS.concat([{name:'현대카드', tiers:[]}]).forEach(function(t){
+    var r = cs.map[t.name];
+    if(r && r.count) parts.push(t.name.replace('카드','')+' '+wonCompact(r.amount)+'원');
+  });
+  var o = cs.map[CARD_OTHER];
+  if(o && o.count) parts.push(CARD_OTHER+' '+wonCompact(o.amount)+'원');
+  var h = '<div class="cardsum">'
+    + '<div class="finbar-l"><span>이번 달 카드사별 결제 <small>(변동지출 기준)</small></span><b>'+esc(wonOr(cs.total))+' · '+cs.count+'건</b></div>';
+  if(!cs.count){
+    h += '<p class="note" style="margin-top:6px">이번 달에는 카드 결제(변동지출) 기록이 없어요.</p>';
+  }else{
+    h += '<div class="cardsum-line">'+esc(parts.join(' · '))+'</div>';
+  }
+  h += '<div style="margin-top:7px"><button type="button" class="btn sm ghost" data-act="card-go-cash" style="min-height:28px;font-size:11.5px;padding:0 9px">카드사별 합계·참고 구간 보기 →</button></div>';
+  h += '</div>';
+  return h;
+}
+function cardSectionHTML(month){
+  month = month || ymNow();
+  var cs = cardMonthSummary(month);
+  var h = '<div class="card" style="margin-bottom:14px"><div class="card-h"><h2>카드사별 결제 합계</h2>'
+    + '<span class="card-sub">실적 참고 구간 · '+esc(ymLabel(month))+'</span></div><div class="card-b">';
+  h += '<div class="finbar-l" style="margin-bottom:10px"><span>'+esc(month===ymNow() ? '이번 달' : '이 달')+' 카드 결제 합계 <small>(변동지출 기준)</small></span>'
+    + '<b>'+esc(wonOr(cs.total))+' · '+cs.count+'건</b></div>';
+  if(!cs.count){
+    h += '<div class="empty" style="padding:16px 12px">'+esc(ymShort(month))+'에는 카드 결제(변동지출) 기록이 없어요.<br>카드 승인 문자를 연동하거나 지출을 기록하면 카드사별 합계와 <b>참고 실적 구간</b>이 여기에 표시돼요.</div>';
+  }else{
+    CARD_TIERS.forEach(function(t){
+      var r = cs.map[t.name] || {amount:0, count:0};
+      var maxT = t.tiers[t.tiers.length-1] * 10000;
+      var w = maxT>0 ? Math.max(0, Math.min(100, r.amount/maxT*100)) : 0;
+      var next = null;
+      for(var i=0; i<t.tiers.length; i++){ if(r.amount < t.tiers[i]*10000){ next = t.tiers[i]; break; } }
+      var reached = next===null || t.tiers[0]*10000 <= r.amount;
+      var st, okCls = '';
+      if(!r.count){ st = '결제 기록 없음'; }
+      else if(next===null){ st = t.tiers[t.tiers.length-1]+'만 구간 달성'; okCls = 'ok'; }
+      else { st = next+'만까지 '+wonCompact(next*10000 - r.amount)+'원 남음'; if(reached) okCls = 'ok'; }
+      h += '<div class="cbar">'
+        + '<div class="cbar-h"><span class="nm">'+esc(t.name)+'</span>'
+        + '<span class="st">'+esc(st)+'</span>'
+        + '<span class="amt">'+esc(wonOr(r.amount))+'<small>'+r.count+'건</small></span></div>'
+        + '<div class="ctrack" aria-hidden="true"><i class="'+okCls+'" style="width:'+w.toFixed(1)+'%"></i>';
+      t.tiers.forEach(function(tr){
+        if(tr < t.tiers[t.tiers.length-1]) h += '<span class="ctick" style="left:'+(tr/t.tiers[t.tiers.length-1]*100).toFixed(1)+'%"></span>';
+      });
+      h += '</div><div class="ctiers"><span style="left:0">0</span>';
+      t.tiers.forEach(function(tr){
+        var pos = tr/t.tiers[t.tiers.length-1]*100;
+        if(pos>=99.9) h += '<span style="right:0">'+tr+'만</span>';
+        else h += '<span style="left:'+pos.toFixed(1)+'%;transform:translateX(-50%)">'+tr+'만</span>';
+      });
+      h += '</div></div>';
+    });
+    ['현대카드', CARD_OTHER].forEach(function(name){
+      var r = cs.map[name]; if(!r || !r.count) return;
+      var sub = name===CARD_OTHER ? '기타 카드·현금·카드사 미기재' : '참고 구간 없음';
+      h += '<div class="cbar plain"><div class="cbar-h"><span class="nm">'+esc(name)+'</span><span class="st">'+esc(sub)+'</span>'
+        + '<span class="amt">'+esc(wonOr(r.amount))+'<small>'+r.count+'건</small></span></div></div>';
+    });
+  }
+  h += '<p class="note" style="margin-top:10px"><b>참고 구간</b>은 카드사 공식 실적 기준이 아니라 이 화면에 기록된 결제 합계를 비교하려고 둔 기준이에요(신한 50·100만 / 롯데 40·80만 / NH농협 30·70만 / 삼성 30만원). 실제 실적과 남은 금액은 카드사 앱에서 확인해 주세요. '
+    + '고정지출에 연결된 카드 결제는 고정지출의 실제 납부액으로 들어가 이 합계에서 빠졌고, 고정지출 항목에는 카드사 정보가 없어 따로 더하지 않았어요.</p>';
+  h += '</div></div>';
   return h;
 }
 
@@ -5499,6 +5908,7 @@ function assetCashHTML(){
     if(c.varFixed) h += '<p class="note" style="margin-top:9px">고정지출에 매칭된 카드 결제 '+c.varFixed+'건은 그 고정지출의 <b>실제 납부액</b>으로 들어가서 변동지출 합계에서 빠졌어요 — 예상과 실제를 비교할 때 한 번만 계산됩니다.</p>';
   }
   h += '</div></div>';
+  h += cardSectionHTML(m);
   return h;
 }
 
@@ -7229,6 +7639,7 @@ function handleV2Act(act, el){
     case 'cash-prev': S.cashMonth = ymAdd(S.cashMonth||ymNow(), -1); renderAssets(); return true;
     case 'cash-next': S.cashMonth = ymAdd(S.cashMonth||ymNow(), 1); renderAssets(); return true;
     case 'cash-now': S.cashMonth = ymNow(); renderAssets(); return true;
+    case 'card-go-cash': S.assetTab = 'cash'; S.cashMonth = ymNow(); renderAssets(); window.scrollTo({top:0,behavior:'smooth'}); return true;
     case 'close-prev': S.closeY = (S.closeY||Number(TODAY.slice(0,4)))-1; renderAssets(); return true;
     case 'close-next': S.closeY = (S.closeY||Number(TODAY.slice(0,4)))+1; renderAssets(); return true;
     case 'close-now': S.closeY = Number(TODAY.slice(0,4)); renderAssets(); return true;
