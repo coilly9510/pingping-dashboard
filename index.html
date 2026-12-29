@@ -5151,11 +5151,11 @@ function normInvestHolding(o){
 }
 function normInvestAccount(o){
   o = o || {};
-  var cashKrw = toNum(o.cashKrw), cashUsd = toNum(o.cashUsd), usdRate = toNum(o.usdRate);
+  var cashKrw = toNum(o.cashKrw), cashUsd = rateNum(o.cashUsd), usdRate = rateNum(o.usdRate);
   if(o.cash && typeof o.cash==='object'){
     if(cashKrw==null) cashKrw = toNum(o.cash.krw);
-    if(cashUsd==null) cashUsd = toNum(o.cash.usd);
-    if(usdRate==null) usdRate = toNum(o.cash.usdRate!=null ? o.cash.usdRate : o.cash.rate);
+    if(cashUsd==null) cashUsd = rateNum(o.cash.usd);
+    if(usdRate==null) usdRate = rateNum(o.cash.usdRate!=null ? o.cash.usdRate : o.cash.rate);
   }
   return {
     aid: String(o.aid || o.id || vId('ac')),
@@ -6881,7 +6881,7 @@ function openInvestAccountForm(recId, aid){
       var before = findInvest(id);
       var cp = before ? JSON.parse(JSON.stringify(before)) : {id:id, owner:ow, month:mo, accounts:[], source:'manual'};
       var acc = normInvestAccount({aid: ex ? ex.aid : undefined, name:name, broker:v.broker, kind:v.kind,
-        cashKrw:toNum(v.cashKrw)||0, cashUsd:toNum(v.cashUsd)||0, usdRate:toNum(v.usdRate)||0,
+        cashKrw:toNum(v.cashKrw)||0, cashUsd:rateNum(v.cashUsd)||0, usdRate:rateNum(v.usdRate)||0,
         realized:toNum(v.realized)||0, dividends:toNum(v.dividends)||0, deposits:toNum(v.deposits)||0,
         memo:v.memo, holdings: ex ? ex.holdings : []});
       if(ex) cp.accounts = cp.accounts.map(function(a){ return a.aid===ex.aid ? acc : a; });
