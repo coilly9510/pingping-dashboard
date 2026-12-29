@@ -1465,6 +1465,13 @@ function rateNum(v){
   var n = parseFloat(s);
   return isNaN(n) ? null : Math.round(n*100)/100;
 }
+function decNum(v){
+  if(v==null) return null;
+  var s = String(v).replace(/[^0-9.\-]/g,'');
+  if(!s || s==='-' || s==='.') return null;
+  var n = parseFloat(s);
+  return isNaN(n) ? null : Math.round(n*100)/100;
+}
 function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
 function who(a){ return PEOPLE[a] || '혜진'; }
 function whoCls(a){ return a==='seongsu' ? 's' : 'h'; }
@@ -5132,11 +5139,11 @@ function normBudget(o){
 /* 투자 상세 (⑦) — 소유자·월별 스냅샷. 계좌(증권사·종류·예수금) 아래 종목(수량·평균단가·현재가·평가금액·손익) */
 function normInvestHolding(o){
   o = o || {};
-  var qty = rateNum(o.qty)||0, avg = rateNum(o.avg), price = rateNum(o.price);
-  var value = rateNum(o.value); if(value==null) value = (price!=null ? qty*price : 0);
+  var qty = decNum(o.qty)||0, avg = decNum(o.avg), price = decNum(o.price);
+  var value = decNum(o.value); if(value==null) value = (price!=null ? qty*price : 0);
   var cost = avg!=null ? qty*avg : null;
-  var pnl = rateNum(o.pnl); if(pnl==null && cost!=null) pnl = value - cost;
-  var pnlPct = rateNum(o.pnlPct); if(pnlPct==null && cost!=null && cost>0 && pnl!=null) pnlPct = Math.round(pnl/cost*1000)/10;
+  var pnl = decNum(o.pnl); if(pnl==null && cost!=null) pnl = value - cost;
+  var pnlPct = decNum(o.pnlPct); if(pnlPct==null && cost!=null && cost>0 && pnl!=null) pnlPct = Math.round(pnl/cost*1000)/10;
   return {
     hid: String(o.hid || o.id || vId('hd')),
     name: String(o.name||'종목').slice(0,50),
