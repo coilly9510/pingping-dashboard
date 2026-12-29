@@ -5132,11 +5132,11 @@ function normBudget(o){
 /* 투자 상세 (⑦) — 소유자·월별 스냅샷. 계좌(증권사·종류·예수금) 아래 종목(수량·평균단가·현재가·평가금액·손익) */
 function normInvestHolding(o){
   o = o || {};
-  var qty = toNum(o.qty)||0, avg = toNum(o.avg), price = toNum(o.price);
-  var value = toNum(o.value); if(value==null) value = (price!=null ? qty*price : 0);
+  var qty = rateNum(o.qty)||0, avg = rateNum(o.avg), price = rateNum(o.price);
+  var value = rateNum(o.value); if(value==null) value = (price!=null ? qty*price : 0);
   var cost = avg!=null ? qty*avg : null;
-  var pnl = toNum(o.pnl); if(pnl==null && cost!=null) pnl = value - cost;
-  var pnlPct = toNum(o.pnlPct); if(pnlPct==null && cost!=null && cost>0 && pnl!=null) pnlPct = Math.round(pnl/cost*1000)/10;
+  var pnl = rateNum(o.pnl); if(pnl==null && cost!=null) pnl = value - cost;
+  var pnlPct = rateNum(o.pnlPct); if(pnlPct==null && cost!=null && cost>0 && pnl!=null) pnlPct = Math.round(pnl/cost*1000)/10;
   return {
     hid: String(o.hid || o.id || vId('hd')),
     name: String(o.name||'종목').slice(0,50),
@@ -6350,7 +6350,7 @@ function bsParseImport(text){
     var ms = {}; blocks.forEach(function(b){ if(ms[b.month]) out.errors.push('같은 달이 두 번 들어 있어요: '+b.month); ms[b.month] = 1; });
   }
   out.ok = out.errors.length===0;
-  out.data = {owner:owner, month:month, exportedAt:String(obj.exportedAt||'').slice(0,40), credit:credit, net:net, blocks:blocks, subs:subs, invest:invest};
+  out.data = {owner:owner, month:month, exportedAt:String(obj.exportedAt||'').slice(0,40), credit:credit, net:net, blocks:blocks.filter(function(b){ return b.cards.length || b.categories.length || b.income.length || b.fixedActual.length; }), subs:subs, invest:invest};
   return out;
 }
 function bsPreviewHTML(res){
@@ -6618,7 +6618,7 @@ function investAccountCalc(a){
     if(h.pnl!=null){ pnl += h.pnl; anyPnl = true; }
   });
   var cashKrw = Number(a.cashKrw)||0, cashUsd = Number(a.cashUsd)||0, usdRate = Number(a.usdRate)||0;
-  var cashUsdKrw = cashUsd*usdRate, cash = cashKrw + cashUsdKrw;
+  var cashUsdKrw = Math.round(cashUsd*usdRate), cash = cashKrw + cashUsdKrw;
   return {aid:a.aid, name:a.name, broker:a.broker, kind:a.kind, memo:a.memo, holdings:a.holdings||[],
     stock:stock, cash:cash, cashKrw:cashKrw, cashUsd:cashUsd, usdRate:usdRate, cashUsdKrw:cashUsdKrw,
     total:stock+cash, cost:anyCost ? cost : null, pnl:anyPnl ? pnl : null,
@@ -6636,7 +6636,7 @@ function investCalc(rec){
     out.realized += c.realized; out.dividends += c.dividends; out.deposits += c.deposits;
   });
   out.pnlPct = (out.anyCost && out.cost>0) ? Math.round(out.pnl/out.cost*1000)/10 : null;
-  out.depositPnl = out.deposits>0 ? (out.total + out.realized + out.dividends - out.deposits) : null;
+  out.depositPnl = out.deposits>0 ? (out.total - out.deposits) : null;
   out.depositPct = out.deposits>0 ? Math.round(out.depositPnl/out.deposits*1000)/10 : null;
   return out;
 }
@@ -6680,7 +6680,7 @@ function investMonthCalc(month){
     out.accounts += c.accounts.length; out.owners.push(r.owner);
   });
   out.pnlPct = (out.anyCost && out.cost>0) ? Math.round(out.pnl/out.cost*1000)/10 : null;
-  out.depositPnl = out.deposits>0 ? (out.total + out.realized + out.dividends - out.deposits) : null;
+  out.depositPnl = out.deposits>0 ? (out.total - out.deposits) : null;
   out.depositPct = out.deposits>0 ? Math.round(out.depositPnl/out.deposits*1000)/10 : null;
   return out;
 }
@@ -6782,7 +6782,7 @@ function assetInvestHTML(){
       + '<div><span class="lb">총 입금 대비 손익</span><span class="v '+(tot.depositPnl>0?'invup':(tot.depositPnl<0?'invdown':''))+'">'+(tot.depositPnl!=null ? esc((tot.depositPnl>0?'+':'')+fmt(tot.depositPnl))+(tot.depositPct!=null ? ' ('+(tot.depositPct>0?'+':'')+tot.depositPct+'%)' : '') : '—')+'</span></div>'
       + '</div>';
     h += '<div class="bgtop"><span>실현손익(누적) '+esc(wonOr(tot.realized))+'</span><span>배당금(누적) '+esc(wonOr(tot.dividends))+'</span><span>누적 입금액 '+esc(tot.deposits ? wonOr(tot.deposits) : '—')+'</span></div>';
-    h += '<p class="note" style="margin:-2px 0 12px">평가손익 = 평가금액 − (평균단가 × 수량), 수익률 = 평가손익 ÷ 매입금이에요. 총 입금 대비 손익 = 현재 투자자산 + 누적 실현손익 + 배당금 − 누적 입금액이에요. 국내/해외는 종목의 시장 칸에, 일반·ISA·연금저축은 계좌 종류 칸에 적어요.</p>';
+    h += '<p class="note" style="margin:-2px 0 12px">평가손익 = 평가금액 − (평균단가 × 수량), 수익률 = 평가손익 ÷ 매입금이에요. 총 입금 대비 손익 = 현재 투자자산 − 누적 입금액(넣은 돈 − 뺀 돈)이에요. 국내/해외는 종목의 시장 칸에, 일반·ISA·연금저축은 계좌 종류 칸에 적어요.</p>';
     recs.forEach(function(r){
       var rc = investCalc(r);
       h += '<div class="card" style="margin-bottom:14px"><div class="taskhead"><h2>투자 계좌</h2>'
