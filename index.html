@@ -1144,6 +1144,8 @@ body{font-size:15px;line-height:1.55;letter-spacing:-0.012em}
 .momd small{display:block;font-size:10.5px;font-weight:750;opacity:.85;margin-top:1px}
 .momd.up{color:var(--danger)} .momd.down{color:var(--ok)} .momd.flat{color:var(--muted)}
 .finbar-l .momd{font-size:11.5px}
+.momtop{flex-wrap:wrap;row-gap:2px}
+.momtop>span{word-break:keep-all}
 @media (max-width:560px){
   .cbar-h{gap:5px;flex-wrap:wrap}
   .cbar-h .st{order:3;flex:1 1 100%;white-space:normal;overflow:visible}
@@ -5586,8 +5588,8 @@ function svgNetLine(points){
     h += '<line class="axis0" x1="'+L+'" y1="'+cy.toFixed(1)+'" x2="'+(W-R)+'" y2="'+cy.toFixed(1)+'"/>';
     h += '<circle cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="8" fill="var(--brand)" opacity=".14"/>';
     h += '<circle class="dot" cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="4"><title>'+esc(ymLabel(points[0].ym)+' '+fmt(v0)+'원')+'</title></circle>';
-    h += '<text class="vl" x="'+cx.toFixed(1)+'" y="'+(cy-14).toFixed(1)+'" text-anchor="middle" font-size="11">'+esc(wonCompact(v0))+'</text>';
-    h += '<text class="ax" x="'+cx.toFixed(1)+'" y="'+(cy+22).toFixed(1)+'" text-anchor="middle" font-size="10.5">'+esc(ymLabel(points[0].ym))+'</text>';
+    h += '<text class="vl" x="'+cx.toFixed(1)+'" y="'+(cy-14).toFixed(1)+'" text-anchor="middle" font-size="12">'+esc(wonCompact(v0))+'</text>';
+    h += '<text class="ax" x="'+cx.toFixed(1)+'" y="'+(cy+22).toFixed(1)+'" text-anchor="middle" font-size="11.5">'+esc(ymLabel(points[0].ym))+'</text>';
     return '<svg class="trend-svg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc('부부 합산 순자산 첫 기록 '+ymLabel(points[0].ym)+' '+fmt(v0)+'원')+'">'+h+'</svg>';
   }
   var vals = points.map(function(p){ return Number(p.val)||0; });
@@ -5603,7 +5605,7 @@ function svgNetLine(points){
   ticks.forEach(function(tv, ti){
     var yy = Y(tv);
     h += '<line class="'+(ti===ticks.length-1 && ticks.length>1 ? 'axis0' : 'gline')+'" x1="'+L+'" y1="'+yy.toFixed(1)+'" x2="'+(W-R)+'" y2="'+yy.toFixed(1)+'"/>';
-    h += '<text class="ax" x="'+(L-5)+'" y="'+(yy+3).toFixed(1)+'" text-anchor="end" font-size="9.5">'+esc(wonCompact(Math.round(tv)))+'</text>';
+    if(!(ticks.length>1 && ti===ticks.length-1)) h += '<text class="ax" x="'+(L-5)+'" y="'+(yy+3).toFixed(1)+'" text-anchor="end" font-size="10.5">'+esc(wonCompact(Math.round(tv)))+'</text>';
   });
   var dLine = '', dArea = 'M '+X(0).toFixed(1)+' '+bottom.toFixed(1);
   points.forEach(function(p, i){
@@ -5623,7 +5625,7 @@ function svgNetLine(points){
     var px = X(i), py = Y(vals[i]);
     var anchor = i===0 ? 'start' : (i===n-1 ? 'end' : 'middle');
     var lx = px + (i===0 ? 2 : (i===n-1 ? -2 : 0));
-    h += '<text class="vl" x="'+lx.toFixed(1)+'" y="'+Math.max(11, py-7).toFixed(1)+'" text-anchor="'+anchor+'" font-size="9.5">'+esc(wonCompact(vals[i]))+'</text>';
+    h += '<text class="vl" x="'+lx.toFixed(1)+'" y="'+Math.max(12, py-7).toFixed(1)+'" text-anchor="'+anchor+'" font-size="10.5">'+esc(wonCompact(vals[i]))+'</text>';
   });
   var step = Math.max(1, Math.ceil((n-1)/5));
   var idxs = [0];
@@ -5631,7 +5633,7 @@ function svgNetLine(points){
   idxs.push(n-1);
   if(idxs.length>2 && idxs[idxs.length-1]-idxs[idxs.length-2] < step) idxs.splice(idxs.length-2, 1);
   idxs.forEach(function(i){
-    h += '<text class="ax" x="'+X(i).toFixed(1)+'" y="'+(bottom+17).toFixed(1)+'" text-anchor="'+(i===0?'start':(i===n-1?'end':'middle'))+'" font-size="10">'+esc(ymShort(points[i].ym))+'</text>';
+    h += '<text class="ax" x="'+X(i).toFixed(1)+'" y="'+(bottom+17).toFixed(1)+'" text-anchor="'+(i===0?'start':(i===n-1?'end':'middle'))+'" font-size="11">'+esc(ymShort(points[i].ym))+'</text>';
   });
   return '<svg class="trend-svg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc('최근 '+n+'개월 부부 합산 순자산 추이 '+ymLabel(points[0].ym)+' '+fmt(vals[0])+'원에서 '+ymLabel(points[n-1].ym)+' '+fmt(vals[n-1])+'원')+'">'+h+'</svg>';
 }
@@ -5656,10 +5658,10 @@ function svgMonthBars(rows){
   [top, top/2].forEach(function(tv){
     var yy = Y(tv);
     h += '<line class="gline" x1="'+L+'" y1="'+yy.toFixed(1)+'" x2="'+(W-R)+'" y2="'+yy.toFixed(1)+'"/>';
-    h += '<text class="ax" x="'+(L-5)+'" y="'+(yy+3).toFixed(1)+'" text-anchor="end" font-size="9.5">'+esc(wonCompact(Math.round(tv)))+'</text>';
+    h += '<text class="ax" x="'+(L-5)+'" y="'+(yy+3).toFixed(1)+'" text-anchor="end" font-size="10.5">'+esc(wonCompact(Math.round(tv)))+'</text>';
   });
   h += '<line class="axis0" x1="'+L+'" y1="'+bottom+'" x2="'+(W-R)+'" y2="'+bottom+'"/>';
-  h += '<text class="ax" x="'+(L-5)+'" y="'+(bottom+3)+'" text-anchor="end" font-size="9.5">0</text>';
+  h += '<text class="ax" x="'+(L-5)+'" y="'+(bottom+3)+'" text-anchor="end" font-size="10.5">0</text>';
   var groupW = plotW/n;
   var bw = Math.min(13, Math.max(5, groupW*0.2));
   var gap = Math.min(3, Math.max(1.5, groupW*0.045));
@@ -5672,7 +5674,7 @@ function svgMonthBars(rows){
       var hh = Math.max(1.5, plotH*val/top);
       h += '<rect class="'+s[1]+'" x="'+(gx+si*(bw+gap)).toFixed(1)+'" y="'+(bottom-hh).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+hh.toFixed(1)+'" rx="2"><title>'+esc(ymLabel(r.ym)+' '+s[2]+' '+fmt(val)+'원')+'</title></rect>';
     });
-    h += '<text class="ax" x="'+(L + i*groupW + groupW/2).toFixed(1)+'" y="'+(bottom+17)+'" text-anchor="middle" font-size="10">'+esc(ymShort(r.ym))+'</text>';
+    h += '<text class="ax" x="'+(L + i*groupW + groupW/2).toFixed(1)+'" y="'+(bottom+17)+'" text-anchor="middle" font-size="11">'+esc(ymShort(r.ym))+'</text>';
   });
   return '<svg class="trend-svg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc('최근 '+n+'개월 월별 수입·소비성 지출·저축·투자 막대 차트')+'">'+h+'</svg>';
 }
@@ -5720,7 +5722,7 @@ function catMoMHTML(month){
   }
   var totCls = d.totalDiff>0 ? 'up' : (d.totalDiff<0 ? 'down' : 'flat');
   var totRate = d.totalPrev>0 ? Math.round(d.totalDiff/d.totalPrev*1000)/10 : null;
-  h += '<div class="finbar-l" style="margin-bottom:10px"><span>'+esc(ymLabel(month))+' 변동지출 합계</span><b>'+esc(wonOr(d.totalCur))+' <span class="momd '+totCls+'">'+esc(signedWon(d.totalDiff))+(totRate==null ? '' : ' · '+esc(signedPct(totRate)))+'</span></b></div>';
+  h += '<div class="finbar-l momtop" style="margin-bottom:10px"><span>'+esc(ymLabel(month))+' 변동지출 합계</span><b>'+esc(wonOr(d.totalCur))+' <span class="momd '+totCls+'">'+esc(signedWon(d.totalDiff))+(totRate==null ? '' : ' · '+esc(signedPct(totRate)))+'</span></b></div>';
   h += '<div class="momhead"><span>카테고리</span><span>이번 달 · 전월</span><span>증감</span></div>';
   d.list.forEach(function(x){
     var cls = x.diff>0 ? 'up' : (x.diff<0 ? 'down' : 'flat');
